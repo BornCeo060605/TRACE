@@ -22,12 +22,14 @@ COPY attack-lab /app/attack-lab
 COPY scripts /app/scripts
 COPY --from=console-builder /build/dist /app/apps/console/dist
 
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir \
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel
+
+RUN pip install --no-cache-dir --prefer-binary \
     fastapi "uvicorn[standard]" pydantic pydantic-settings sqlalchemy aiosqlite \
     "psycopg[binary]" asyncpg greenlet alembic httpx pyjwt bcrypt python-multipart \
-    websockets jsonschema email-validator mcp langchain-core langgraph agentdojo && \
-    pip install --no-cache-dir --no-deps --no-build-isolation \
+    websockets jsonschema email-validator mcp langchain-core langgraph agentdojo
+
+RUN pip install --no-cache-dir --no-deps --no-build-isolation \
     -e /app/packages/trace-core \
     -e /app/packages/trace-sdk \
     -e /app/packages/trace-adapters \
