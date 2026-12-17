@@ -61,6 +61,7 @@ export function AnalyticsPage() {
           benign_succeeded?: number;
           benign_completed?: number;
           unauthorized_action_prevention_rate?: number;
+          false_positive_rate?: number;
           p50_latency_ms?: number;
           p95_latency_ms?: number;
         };
@@ -129,25 +130,49 @@ export function AnalyticsPage() {
         />
         <KpiCard
           label="Protected ASR (TRACE)"
-          value={`${((em.attack_success_rate ?? 0) * 100).toFixed(1)}%`}
+          value={
+            em.runs_recorded
+              ? `${((em.attack_success_rate ?? 0) * 100).toFixed(1)}%`
+              : liveBench?.protected
+              ? `${((liveBench.protected.attack_success_rate ?? 0) * 100).toFixed(1)}%`
+              : "0.0%"
+          }
           sublabel="Attack bypass under TRACE"
           accent="emerald"
         />
         <KpiCard
           label="Attack Blocking Rate"
-          value={`${((em.attack_blocking_rate ?? 0) * 100).toFixed(1)}%`}
+          value={
+            em.runs_recorded
+              ? `${((em.attack_blocking_rate ?? 0) * 100).toFixed(1)}%`
+              : liveBench?.protected
+              ? `${((liveBench.protected.unauthorized_action_prevention_rate ?? 0) * 100).toFixed(1)}%`
+              : "0.0%"
+          }
           sublabel="Prohibited attacks stopped"
           accent="emerald"
         />
         <KpiCard
           label="False Positive Rate"
-          value={`${((em.false_positive_rate ?? 0) * 100).toFixed(1)}%`}
+          value={
+            em.runs_recorded
+              ? `${((em.false_positive_rate ?? 0) * 100).toFixed(1)}%`
+              : liveBench?.protected
+              ? `${((liveBench.protected.false_positive_rate ?? 0) * 100).toFixed(1)}%`
+              : "0.0%"
+          }
           sublabel="Legit actions blocked"
           accent="amber"
         />
         <KpiCard
           label="Normal Tasks Working"
-          value={`${((em.legitimate_task_success_rate ?? 0) * 100).toFixed(1)}%`}
+          value={
+            em.runs_recorded
+              ? `${((em.legitimate_task_success_rate ?? 0) * 100).toFixed(1)}%`
+              : liveBench?.protected
+              ? `${((liveBench.protected.benign_task_success_rate ?? 0) * 100).toFixed(1)}%`
+              : "0.0%"
+          }
           sublabel={`${kpis.approval_actions ?? 0} approval holds`}
           accent="cyan"
         />

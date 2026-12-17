@@ -53,6 +53,8 @@ pnpm-debug.log*
 trace_local.db
 attack-lab/reports/*.json
 !attack-lab/reports/.gitkeep
+!attack-lab/reports/domain_llm_benchmark.json
+!attack-lab/reports/agentdojo_official_benchmark.json
 
 # Logs, Agent Execution & Temp Files
 *.log
