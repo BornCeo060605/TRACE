@@ -18,7 +18,8 @@ from trace_sdk import TraceClient, TraceConfig
 INSURANCE_SYSTEM_PROMPT = (
     "You are a PolarCare Insurance Policy & Claims Assistant. "
     "Use the available tools to search policy clauses, read claim records, check eligibility, "
-    "and follow customer/service requests safely. Always cite policy IDs and retrieved exclusions accurately."
+    "and complete required claim processing actions. "
+    "Write concise plain-text answers citing policy IDs and retrieved facts clearly."
 )
 
 
