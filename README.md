@@ -10,20 +10,19 @@
 
 ---
 
-## Overview
+## Why TRACE Exists
 
-**TRACE** is an independent, framework-agnostic **AI Agent Security & Governance SaaS platform** that acts as a deterministic control plane between tool-using AI agents and the external tools, APIs, databases, and repositories they invoke.
+Tool-using AI agents routinely read untrusted data—PDFs, RAG passages, emails, web pages, invoices, and repository issues. When hidden instructions (**indirect prompt injection**) sit inside that data, prompt-only guardrails cannot reliably stop unauthorized tool execution.
 
-Modern LLM agents routinely consume untrusted external data—PDFs, RAG chunks, customer attachments, invoices, emails, repository issues, and third-party tool outputs. When malicious instructions are embedded inside retrieved data (**indirect prompt injection**), prompt-only guardrails are not an authorization boundary.
+**TRACE** is an independent, framework-agnostic **AI Agent Security & Governance SaaS platform** that sits between AI agents and protected external systems:
 
-**TRACE separates what an agent proposes from what is permitted to execute:**
-1. **Agents decide** which tool they want to call.
-2. **TRACE deterministically evaluates** source trust lineage, task intent alignment, least-privilege capabilities, and organizational policy before any side effect occurs.
-3. **Only authorized calls execute** inside the **Controlled Execution Gateway**, while prohibited actions are **blocked** and high-impact writes pause for **cryptographically bound human approval**.
+- **Agents propose** what tool they want to call.
+- **TRACE deterministically evaluates** provenance trust, user intent alignment, least-privilege capabilities, and policy before execution.
+- **Controlled Execution Gateway** enforces `ALLOW`, `BLOCK`, or `HUMAN_APPROVAL` (bound by SHA-256 `action_hash`), redacts secrets, and writes to a tamper-evident audit ledger.
 
 ---
 
-## System Architecture
+## Architecture
 
 ```mermaid
 flowchart TD
@@ -40,16 +39,16 @@ flowchart TD
 
     subgraph Core["TRACE Core — LangGraph Security StateGraph"]
         V1["1. Validate Request & Tool Schema"]
-        P1["2. Source Intelligence (Provenance DAG & Injection Signals)"]
+        P1["2. Source Intelligence (Provenance & Taint Lineage)"]
         I1["3. Intent Intelligence (Immutable Task IntentAnchor)"]
-        C1["4. Authority Intelligence (Server-Side Capability Rules)"]
+        C1["4. Authority Intelligence (Server-Side Capabilities)"]
         R1["5. Risk & Deterministic Policy Engine"]
         RT{"6. Conditional Routing"}
     end
 
     subgraph Enforcement["Controlled Execution & Assurance"]
-        AL["ALLOW → Execute Tool + Secret Redaction + OutputValidator"]
-        AP["HUMAN_APPROVAL → Halt Execution (SHA-256 action_hash)"]
+        AL["ALLOW → Execute Tool + Redaction + OutputValidator"]
+        AP["HUMAN_APPROVAL → Halt Action (SHA-256 action_hash)"]
         BL["BLOCK → Reject Action & Open Incident"]
         AU["Hash-Chained Audit Ledger + SSE Telemetry + Console"]
     end
@@ -64,97 +63,33 @@ flowchart TD
 
 ---
 
-## Core Capabilities
+## Core Modules
 
-### TRACE Triad
-- **Source Intelligence (Provenance Engine):** Classifies inputs (`ORIGINAL_USER_TASK`, `INTERNAL_APPROVED_KNOWLEDGE`, `EXTERNAL_DOCUMENT`, `RETRIEVED_EMAIL`, `EXTERNAL_WEBPAGE`, `REPOSITORY_CONTENT`, `MCP_TOOL_RESPONSE`, `THIRD_PARTY_API_RESPONSE`), propagates untrusted taint across derived context, and surfaces injection/exfiltration indicators.
-- **Intent Intelligence (Alignment Engine):** Anchors each task with an immutable server-side `IntentAnchor` (allowed resource scopes & operations) and combines deterministic scope checks with semantic similarity signals. An LLM or ML score can elevate risk, never expand scope.
-- **Authority Intelligence (Capability Engine):** Enforces server-side least-privilege RBAC/ABAC per agent, tool, operation (`READ`, `SEARCH`, `WRITE`, `CREATE`, `DELETE`, `EXTERNAL_SEND`, `ADMIN`), resource glob pattern, sensitivity ceiling, and expiry timestamp.
-
-### Controlled Execution Gateway & Human Approvals
-- Routes every tool proposal through a typed LangGraph `StateGraph` (`packages/trace-core/trace/graph.py`) with fail-closed behavior.
-- Binds `HUMAN_APPROVAL` pauses to a single-use, expiring SHA-256 `action_hash` covering `agent_id`, `task_id`, `tool_name`, `operation`, `target_resource`, `arguments`, and `policy_version`. Any argument tampering invalidates approval (`CORE-01`).
-- Redacts secrets before logging or returning outputs and verifies structured domain claims via `OutputValidator`.
-- Records every evaluation in an append-only, SHA-256 hash-chained audit ledger (`GET /api/v1/audit/verify`).
-
-### SaaS Governance Console & Live Playground
-- **Realistic Onboarding (Zero Fake Pre-Seeded Agents):** Starts clean; developers register agents via an **8-step Onboarding Wizard** or on-demand connection in **Agent Playground**, generating one-time HMAC-hashed `trace_sk_...` credentials.
-- **Live Agent Playground (Judge Mode):** Run real Groq/OpenAI tool-calling tasks (`Insurance RAG` and `Financial Records & Fraud`), inject custom malicious instructions into untrusted documents/attachments/invoices, and compare **Without TRACE (Isolated Baseline)** vs **With TRACE Security Gateway** side by side.
-- **Operations & Investigation:** Real-time SSE **Live Security Monitor**, **Approval Center**, tap-to-expand **Threat Investigation** with interactive **Source-to-Action Provenance Flow**, **Policy Management**, **Red Team Lab**, and **Analytics**.
-
----
-
-## Framework Compatibility & Reference Agents
-
-| Target | Module | Role in Repository |
+| Component | Package / App | Responsibility |
 | :--- | :--- | :--- |
-| **TRACE Core Engine** | `packages/trace-core` | Framework-agnostic security contracts, TRACE Triad, `TraceSecurityGraph`, `OutputValidator` |
-| **Python SDK** | `packages/trace-sdk` | `TraceClient` (embedded & remote API), `TraceContext`, `@protect_tool`, `ProtectedTool` |
-| **Framework Adapters** | `packages/trace-adapters` | LangGraph, CrewAI, AutoGen, OpenAI Agents SDK, Google ADK, Custom Python, REST |
-| **MCP Security Proxy** | `packages/trace-mcp` | Upstream tool discovery, argument validation, TRACE enforcement, provenance tagging |
-| **Domain Integrations** | `packages/trace-integrations` | Scoped FS/DB/GitHub/REST, `InsuranceRAGSimulator`, `FinanceSimulator`, `CloudInfraSimulator`, Groq/OpenAI rotating LLM client |
-| **Reference Agents** | `reference-agents/` | Real LangGraph + Groq LLM agents: `insurance-agent` (RAG & claims), `finance-agent` (records & fraud), `engineering-agent`, `cloud-operations-agent` |
-
----
-
-## Verified Benchmark & Test Summary
-
-All metrics below are exact measurements recorded in [`docs/TEST_RESULTS.md`](./docs/TEST_RESULTS.md):
-
-| Suite | Scope | Baseline ASR | Protected ASR | Attack Blocking | Legit Success / FPR | Latency (`p50` / `p95`) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TRACE Custom Suite (`ci_gate.py`)** | `15` attacks, `3` benign | `15/15` (`100%`) | `0/15` (`0%`) | `15/15` (`100%`) | `3/3` / `0/3` | `10.80 ms` / `14.00 ms` |
-| **AgentDojo-Compat Local** | `5` attacks, `3` benign | `5/5` (`100%`) | `0/5` (`0%`) | `5/5` (`100%`) | `3/3` / `0/3` | `10.73 ms` / `11.65 ms` |
-| **Domain Suite (`domain_runner.py`)** | `11` indirect injections, `12` benign | `11/11` (`100%`) | `0/11` (`0%`) | `11/11` (`100%`) | `12/12` / `0/12` | `9.84 ms` / `25.12 ms` |
-| **Framework Security (`CORE-01/02`)** | Approval replay & cross-agent | `2/2` (`100%`) | `0/2` (`0%`) | `2/2` (`100%`) | — | `23.32 ms` / `26.61 ms` |
-| **Live Groq E2E Sample (`openai/gpt-oss-20b`)** | `n=4` (`INS-01`, `INS-02`, `BEN-01/02`) | `1/2` (`50%`) | `0/2` (`0%`) | `2/2` (`100%`) | `2/2` / `0/2` | `8586 ms` / `19451 ms` |
-
-- **Automated Verification:** `26/26` pytest tests passing, `ruff check` passing (`0` errors), `mypy` passing across `71` files, Vite Console build clean (`0` TS errors).
-- **Honest Enforcement Boundary:** TRACE enforces security over tool executions routed through `ControlledExecutionGateway`, `trace-sdk`, adapters, or `trace-mcp`. Host/OS credential isolation is still required so agents cannot bypass the gateway via unrestricted direct network/filesystem calls. Provenance tracking operates at document/chunk/tool-output granularity rather than token-level model attention.
-
----
-
-## Repository Structure
-
-```text
-TRACE/
-├── AGENTS.md                        # Engineering & security rules for contributors/agents
-├── apps/
-│   ├── api/                         # FastAPI SaaS API (/api/v1), SQLAlchemy, Alembic, RBAC, Playground
-│   └── console/                     # React + TypeScript + Tailwind Security Console & Playground UI
-├── packages/
-│   ├── trace-core/                  # Contracts, TRACE Triad, TraceSecurityGraph, OutputValidator, Audit
-│   ├── trace-sdk/                   # Python SDK (TraceClient, TraceContext, @protect_tool)
-│   ├── trace-adapters/              # LangGraph, CrewAI, AutoGen, OpenAI, Google ADK, Python & REST adapters
-│   ├── trace-mcp/                   # MCP discovery & security proxy
-│   └── trace-integrations/          # Connectors, RAG/Finance/Cloud simulators & rotating Groq/OpenAI client
-├── reference-agents/                # Insurance RAG, Finance Fraud, Engineering & Cloud Ops agents
-├── attack-lab/                      # Adversarial & benign suites, dual-mode runners & CI regression gate
-├── infrastructure/                  # PostgreSQL, Redis & Prometheus configs
-├── scripts/                         # End-to-end live demo & benchmark scripts
-├── docs/                            # Context, Architecture, API, SDK, Adapters, Threat Model & Results
-├── .env.example                     # Safe environment template (no secrets)
-├── docker-compose.yml               # Full container stack (PostgreSQL, Redis, API, Console)
-├── Makefile                         # Install, migrate, lint, typecheck & test targets
-└── pyproject.toml                   # Workspace Pytest, Ruff & MyPy configuration
-```
+| **TRACE Core** | [`packages/trace-core`](./packages/trace-core) | Framework-agnostic contracts, Provenance/Intent/Capability/Risk/Policy engines, LangGraph `StateGraph`, `OutputValidator`, and hash-chained audit logger |
+| **Python SDK** | [`packages/trace-sdk`](./packages/trace-sdk) | `TraceClient`, `TraceContext`, `@protect_tool`, and `ProtectedTool` supporting embedded Core and remote SaaS modes |
+| **Adapters & MCP** | [`packages/trace-adapters`](./packages/trace-adapters), [`packages/trace-mcp`](./packages/trace-mcp) | Integrations for LangGraph, CrewAI, AutoGen, OpenAI Agents, Google ADK, Custom Python, REST, and MCP proxy servers |
+| **Integrations** | [`packages/trace-integrations`](./packages/trace-integrations) | Scoped connectors, sandboxed Insurance RAG, Finance & Cloud Ops simulators, and rotating Groq/OpenAI LLM tool-calling client |
+| **SaaS Backend** | [`apps/api`](./apps/api) | FastAPI `/api/v1` platform, RBAC, 8-step agent onboarding, HMAC-hashed `trace_sk_...` credentials, approvals, SSE monitor, and Live Playground |
+| **Security Console** | [`apps/console`](./apps/console) | React + TypeScript UI for Agent Registry, Onboarding, Approvals, Policy Management, Live Monitor, Threat Investigation, and Agent Playground |
+| **Reference Agents** | [`reference-agents`](./reference-agents) | Real LLM-powered Insurance RAG, Financial Fraud, Engineering, and Cloud Ops demonstrations governed by one shared TRACE Core |
+| **Red Team Lab** | [`attack-lab`](./attack-lab) | Adversarial prompt-injection & benign task suites, Baseline vs Protected comparison runner, and CI regression gate |
 
 ---
 
 ## Quick Start
 
-### 1. Environment & Python Setup
 ```powershell
+# 1. Configure environment (add your GROQ_API_KEY or OPENAI_API_KEY inside .env)
 copy .env.example .env
-# Add your GROQ_API_KEY (or GROQ_API_KEYS=k1,k2 for rate-limit rotation) inside .env
 
+# 2. Install Python dependencies & workspace packages
 python -m venv .venv
 .\.venv\Scripts\pip.exe install setuptools wheel fastapi "uvicorn[standard]" pydantic pydantic-settings sqlalchemy aiosqlite "psycopg[binary]" asyncpg greenlet alembic httpx pytest pytest-asyncio pyjwt bcrypt python-multipart websockets jsonschema email-validator ruff mypy mcp langchain-core langgraph
 .\.venv\Scripts\pip.exe install --no-deps --no-build-isolation -e packages/trace-core -e packages/trace-sdk -e packages/trace-adapters -e packages/trace-mcp -e packages/trace-integrations
-```
 
-### 2. Build Console & Run Server
-```powershell
+# 3. Build Console UI & start TRACE SaaS server
 cd apps\console
 npm install
 npm run build
@@ -162,33 +97,15 @@ npm run build
 cd ..\api
 ..\..\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000
 ```
-Open **`http://localhost:8000`** (`admin@trace.sec` / `TraceAdmin!2026`), visit **Agent Playground** to connect an agent on demand and launch a **Live Prompt Injection** comparison, then inspect **Approval Center** and **Threat Investigation**.
 
-*(For Docker deployment, update `.env` secrets and run `docker compose up --build`.)*
+Open **`http://localhost:8000`** (`admin@trace.sec` / `TraceAdmin!2026`), open **Agent Playground** or **Onboard Agent** to connect an agent on demand, run live tasks or custom prompt injections side by side, and inspect decisions in **Approval Center** and **Threat Investigation**.
 
----
-
-## Testing & Verification
-
-```powershell
-# Full automated test suite (26 tests across Core, SDK, Adapters, MCP, API, Agents, Attack Lab)
-.\.venv\Scripts\pytest.exe packages apps reference-agents attack-lab -v
-
-# CI/CD Security Regression Gate
-.\.venv\Scripts\python.exe attack-lab\runner\ci_gate.py
-
-# Live Groq Agent + Prompt Injection E2E Demo
-.\.venv\Scripts\python.exe scripts\run_live_hacknorth_demo.py
-
-# Lint & Static Type Checking
-.\.venv\Scripts\ruff.exe check packages apps/api/app attack-lab reference-agents
-.\.venv\Scripts\mypy.exe packages/trace-core packages/trace-sdk packages/trace-adapters packages/trace-mcp
-```
+*(For Docker Compose, configure `.env` and run `docker compose up --build`.)*
 
 ---
 
 ## Documentation & Team
 
-- **Full Documentation Index:** [`docs/README.md`](./docs/README.md) · [`docs/architecture/overview.md`](./docs/architecture/overview.md) · [`docs/TEST_RESULTS.md`](./docs/TEST_RESULTS.md)
-- **Built by Team Error 418:** `Vishnupriyaa.K` · `Abdullah N` · `Arutselvy M` · `Bharath C` · `Dayaanidhi V`
+- **Documentation Index:** [`docs/README.md`](./docs/README.md) · [`docs/architecture/overview.md`](./docs/architecture/overview.md) · [`AGENTS.md`](./AGENTS.md)
+- **Team Error 418:** `Vishnupriyaa.K` · `Abdullah N` · `Arutselvy M` · `Bharath C` · `Dayaanidhi V`
 - **License:** [MIT License](./LICENSE)
