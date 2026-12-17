@@ -26,7 +26,7 @@ Tool-using AI agents routinely read untrusted data—PDFs, RAG passages, emails,
 
 ![TRACE System Architecture](./docs/architecture/trace-architecture.svg)
 
-*Architecture diagram generated with Archify (`TRACE Control Plane` enforces provenance, intent anchoring, capabilities, deterministic policy, single-use `action_hash` approvals, and hash-chained auditing across both Remote SaaS API and Embedded SDK modes).*
+
 
 ---
 
