@@ -24,42 +24,9 @@ Tool-using AI agents routinely read untrusted data—PDFs, RAG passages, emails,
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    subgraph Agents["AI Agent Ecosystems"]
-        A1["LangGraph / LangChain"]
-        A2["CrewAI · AutoGen · OpenAI Agents · Google ADK"]
-        A3["MCP Clients · Custom Python · REST Agents"]
-    end
+![TRACE System Architecture](./docs/architecture/trace-architecture.svg)
 
-    subgraph Connect["TRACE Connect (Integration Layer)"]
-        AD["Framework Adapters & MCP Proxy"]
-        SDK["Python SDK (TraceClient / @protect_tool) & REST /api/v1"]
-    end
-
-    subgraph Core["TRACE Core — LangGraph Security StateGraph"]
-        V1["1. Validate Request & Tool Schema"]
-        P1["2. Source Intelligence (Provenance & Taint Lineage)"]
-        I1["3. Intent Intelligence (Immutable Task IntentAnchor)"]
-        C1["4. Authority Intelligence (Server-Side Capabilities)"]
-        R1["5. Risk & Deterministic Policy Engine"]
-        RT{"6. Conditional Routing"}
-    end
-
-    subgraph Enforcement["Controlled Execution & Assurance"]
-        AL["ALLOW → Execute Tool + Redaction + OutputValidator"]
-        AP["HUMAN_APPROVAL → Halt Action (SHA-256 action_hash)"]
-        BL["BLOCK → Reject Action & Open Incident"]
-        AU["Hash-Chained Audit Ledger + SSE Telemetry + Console"]
-    end
-
-    A1 & A2 & A3 --> AD & SDK
-    AD & SDK --> V1 --> P1 --> I1 --> C1 --> R1 --> RT
-    RT -->|Permitted| AL
-    RT -->|Approval Required| AP
-    RT -->|Denied / Tainted| BL
-    AL & AP & BL --> AU
-```
+*Architecture diagram generated with Archify (`TRACE Control Plane` enforces provenance, intent anchoring, capabilities, deterministic policy, single-use `action_hash` approvals, and hash-chained auditing across both Remote SaaS API and Embedded SDK modes).*
 
 ---
 
