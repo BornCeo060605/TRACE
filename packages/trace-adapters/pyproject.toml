@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trace-adapters"
+version = "0.1.0"
+description = "TRACE Framework Adapters — Translate framework tool calls into TRACE standard security contracts"
+requires-python = ">=3.12"
+dependencies = [
+    "trace-core>=0.1.0",
+    "trace-sdk>=0.1.0",
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+langgraph = ["langchain-core>=0.3", "langgraph>=0.2"]
+crewai = ["crewai>=0.80"]
+autogen = ["autogen-agentchat>=0.4"]
+openai-agents = ["openai-agents>=0.0.10"]
+google-adk = ["google-adk>=0.1"]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23"]
+
+[tool.setuptools.packages.find]
+include = ["trace_adapters*"]

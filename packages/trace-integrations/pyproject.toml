@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trace-integrations"
+version = "0.1.0"
+description = "TRACE Tool Integrations — Real connectors and sandboxed simulators for protected execution"
+requires-python = ">=3.12"
+dependencies = [
+    "trace-core>=0.1.0",
+    "httpx>=0.27",
+    "pydantic>=2.6",
+]
+
+[tool.setuptools.packages.find]
+include = ["trace_integrations*"]

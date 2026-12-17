@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: trace-postgres
+    environment:
+      POSTGRES_USER: trace
+      POSTGRES_PASSWORD: trace_dev_password
+      POSTGRES_DB: trace
+    ports:
+      - "5432:5432"
+    volumes:
+      - trace_pg_data:/var/lib/postgresql/data
+      - ./infrastructure/database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trace -d trace"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: trace-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - trace_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: trace-api
+    restart: unless-stopped
+    env_file:
+      - .env.example
+    environment:
+      TRACE_DATABASE_URL: postgresql+asyncpg://trace:trace_dev_password@postgres:5432/trace
+      TRACE_DATABASE_SYNC_URL: postgresql+psycopg://trace:trace_dev_password@postgres:5432/trace
+      TRACE_REDIS_URL: redis://redis:6379/0
+      TRACE_ENABLE_REDIS: "true"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  console:
+    build:
+      context: .
+      dockerfile: apps/console/Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8000/api/v1
+    container_name: trace-console
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  trace_pg_data:
+  trace_redis_data:

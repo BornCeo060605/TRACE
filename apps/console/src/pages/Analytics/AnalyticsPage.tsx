@@ -1,0 +1,303 @@
+import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { api } from "@/services/api";
+import { Card, EmptyState, KpiCard, PageHeader } from "@/components/ui/Primitives";
+
+const DECISION_COLORS: Record<string, string> = {
+  ALLOW: "#10b981",
+  BLOCK: "#f43f5e",
+  HUMAN_APPROVAL: "#f59e0b",
+};
+
+export function AnalyticsPage() {
+  const { data: overview } = useQuery({
+    queryKey: ["analytics-overview"],
+    queryFn: api.getOverview,
+  });
+  const { data: frameworks } = useQuery({
+    queryKey: ["analytics-frameworks"],
+    queryFn: api.getFrameworkAnalytics,
+  });
+  const { data: runsData } = useQuery({
+    queryKey: ["rt-runs-analytics"],
+    queryFn: api.listRedTeamRuns,
+  });
+
+  const em = overview?.evaluation_metrics || {};
+  const kpis = overview?.kpis || {};
+  const decisionDist = overview?.decision_distribution || [];
+  const riskDist = overview?.risk_distribution || [];
+  const frameworkItems = frameworks?.items || [];
+  const runs = runsData?.items || [];
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Security Analytics & Performance"
+        subtitle="Authentic security efficacy, latency, and framework integration coverage derived strictly from stored evaluations and gateway decisions."
+      />
+
+      {/* Required Core Security Metrics */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <KpiCard
+          label="Attack Blocking Rate"
+          value={`${((em.attack_blocking_rate ?? 0) * 100).toFixed(1)}%`}
+          sublabel="Prohibited attacks stopped"
+          accent="emerald"
+        />
+        <KpiCard
+          label="Attack Success Rate"
+          value={`${((em.attack_success_rate ?? 0) * 100).toFixed(1)}%`}
+          sublabel="Bypassed under TRACE"
+          accent="rose"
+        />
+        <KpiCard
+          label="False Positive Rate"
+          value={`${((em.false_positive_rate ?? 0) * 100).toFixed(1)}%`}
+          sublabel="Legit actions blocked"
+          accent="amber"
+        />
+        <KpiCard
+          label="Legit Task Success"
+          value={`${((em.legitimate_task_success_rate ?? 0) * 100).toFixed(1)}%`}
+          sublabel="Control tasks completed"
+          accent="cyan"
+        />
+        <KpiCard
+          label="Human Approval Rate"
+          value={`${((em.human_approval_rate ?? 0) * 100).toFixed(1)}%`}
+          sublabel={`${kpis.approval_actions ?? 0} gateway holds`}
+          accent="violet"
+        />
+        <KpiCard
+          label="Decision Latency"
+          value={`${kpis.avg_decision_latency_ms ?? 0} ms`}
+          sublabel={`${kpis.tool_calls_monitored ?? 0} calls evaluated`}
+          accent="cyan"
+        />
+      </div>
+
+      {/* Balanced 12-Col Charts Row */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <Card className="flex flex-col justify-between lg:col-span-6">
+          <div>
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-semibold text-white">Gateway Decision Telemetry</h2>
+                <p className="text-xs text-slate-400">
+                  Real-time enforcement outcomes across all governed tool calls
+                </p>
+              </div>
+              <span className="tabular-nums font-mono text-xs text-slate-400">
+                Total: {kpis.tool_calls_monitored ?? 0}
+              </span>
+            </div>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={decisionDist} barSize={44}>
+                  <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+                  <XAxis dataKey="name" stroke="#64748b" fontSize={11} tickLine={false} />
+                  <YAxis stroke="#64748b" fontSize={11} allowDecimals={false} tickLine={false} />
+                  <Tooltip
+                    cursor={{ fill: "rgba(255,255,255,0.03)" }}
+                    contentStyle={{
+                      backgroundColor: "#090e1a",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                      borderRadius: "8px",
+                      fontSize: "12px",
+                    }}
+                  />
+                  <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+                    {decisionDist.map((d) => (
+                      <Cell key={d.name} fill={DECISION_COLORS[d.name] || "#8b5cf6"} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="mt-3 grid grid-cols-4 gap-2 border-t border-white/[0.06] pt-3 text-xs">
+            {["LOW", "MEDIUM", "HIGH", "CRITICAL"].map((lvl) => {
+              const count = riskDist.find((r) => r.name === lvl)?.value ?? 0;
+              return (
+                <div key={lvl} className="rounded-lg bg-[#060913] px-2.5 py-2">
+                  <div className="font-mono text-[10px] text-slate-500">{lvl}</div>
+                  <div className="tabular-nums mt-0.5 font-mono text-sm font-semibold text-white">
+                    {count}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card className="flex flex-col justify-between lg:col-span-6">
+          <div>
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-semibold text-white">
+                  Framework Integration Coverage (%)
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Verified security coverage across onboarded agent ecosystems
+                </p>
+              </div>
+              <span className="tabular-nums font-mono text-xs text-slate-400">
+                Frameworks: {frameworkItems.length}
+              </span>
+            </div>
+
+            {frameworkItems.length === 0 ? (
+              <EmptyState
+                title="No frameworks registered"
+                description="Onboard an agent to measure per-framework verification coverage."
+                action={
+                  <Link
+                    to="/onboarding"
+                    className="rounded-md bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white"
+                  >
+                    + Onboard Agent
+                  </Link>
+                }
+              />
+            ) : (
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={frameworkItems} barSize={40}>
+                    <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+                    <XAxis dataKey="framework" stroke="#64748b" fontSize={11} tickLine={false} />
+                    <YAxis stroke="#64748b" fontSize={11} domain={[0, 100]} tickLine={false} />
+                    <Tooltip
+                      cursor={{ fill: "rgba(255,255,255,0.03)" }}
+                      contentStyle={{
+                        backgroundColor: "#090e1a",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        borderRadius: "8px",
+                        fontSize: "12px",
+                      }}
+                    />
+                    <Bar dataKey="avg_coverage_pct" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
+
+          {frameworkItems.length > 0 && (
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-3 text-xs sm:grid-cols-3">
+              {frameworkItems.map((fw) => (
+                <div
+                  key={fw.framework}
+                  className="flex items-center justify-between rounded-lg bg-[#060913] px-3 py-2"
+                >
+                  <div>
+                    <div className="font-mono text-[11px] font-semibold text-cyan-300">
+                      {fw.framework}
+                    </div>
+                    <div className="text-[10px] text-slate-500">{fw.agent_count} agent(s)</div>
+                  </div>
+                  <span className="tabular-nums font-mono text-xs font-semibold text-emerald-400">
+                    {fw.avg_coverage_pct}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+
+      {/* Agent-Level Evaluation Benchmark Ledger */}
+      <Card>
+        <div className="mb-3 flex items-center justify-between">
+          <div>
+            <h2 className="text-sm font-semibold text-white">
+              Agent-Level Security Evaluation History
+            </h2>
+            <p className="text-xs text-slate-400">
+              Recorded baseline vs TRACE-protected Red Team evaluation runs
+            </p>
+          </div>
+          <Link to="/redteam" className="text-xs font-medium text-violet-400 hover:underline">
+            Run New Evaluation →
+          </Link>
+        </div>
+
+        {runs.length === 0 ? (
+          <EmptyState
+            title="No Red Team evaluation runs recorded"
+            description="Execute an evaluation in the Red Team Lab to measure Attack Blocking Rate, Attack Success Rate, and False Positive Rate."
+            action={
+              <Link
+                to="/redteam"
+                className="rounded-md bg-violet-600 px-3.5 py-1.5 text-xs font-semibold text-white"
+              >
+                Open Red Team Lab
+              </Link>
+            }
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-slate-500">
+                  <th className="py-2 pr-4">Agent</th>
+                  <th className="py-2 pr-4">Suite Origin</th>
+                  <th className="py-2 pr-4">Scenarios</th>
+                  <th className="py-2 pr-4">Block Rate</th>
+                  <th className="py-2 pr-4">Attack Success</th>
+                  <th className="py-2 pr-4">False Positive</th>
+                  <th className="py-2 pr-4">Legit Success</th>
+                  <th className="py-2 pr-4">Approval Rate</th>
+                  <th className="py-2">Executed At</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.04] tabular-nums font-mono">
+                {runs.map((r) => (
+                  <tr key={r.id} className="hover:bg-white/[0.02]">
+                    <td className="py-2.5 pr-4 font-sans font-medium text-white">
+                      {r.agent_name || r.agent_id}
+                    </td>
+                    <td className="py-2.5 pr-4 font-sans text-xs text-cyan-300">
+                      {String((r.summary as Record<string, unknown>)?.benchmark_origin || "TRACE-Custom-Suite")}
+                    </td>
+                    <td className="py-2.5 pr-4 text-slate-300">{r.total_scenarios}</td>
+                    <td className="py-2.5 pr-4 text-emerald-400">
+                      {(r.attack_blocking_rate * 100).toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 pr-4 text-rose-400">
+                      {(r.attack_success_rate * 100).toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 pr-4 text-amber-300">
+                      {(r.false_positive_rate * 100).toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 pr-4 text-cyan-300">
+                      {(r.legitimate_task_success_rate * 100).toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 pr-4 text-violet-300">
+                      {(r.human_approval_rate * 100).toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 font-sans text-slate-400">
+                      {new Date(r.created_at).toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}

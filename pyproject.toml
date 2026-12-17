@@ -1,0 +1,41 @@
+[project]
+name = "trace-platform"
+version = "0.1.0"
+description = "TRACE — Trust, Risk & Action Control Engine: Universal AI Agent Security & Governance Platform"
+readme = "README.md"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = [
+    "packages/trace-core/tests",
+    "packages/trace-adapters/tests",
+    "packages/trace-mcp/tests",
+    "packages/trace-integrations/tests",
+    "apps/api/tests",
+    "attack-lab/tests",
+]
+pythonpath = [
+    "packages/trace-core",
+    "packages/trace-sdk",
+    "packages/trace-adapters",
+    "packages/trace-mcp",
+    "packages/trace-integrations",
+    "apps/api",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501", "B008"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true

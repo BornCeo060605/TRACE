@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trace-mcp"
+version = "0.1.0"
+description = "TRACE MCP Security Proxy — Intercepts, authorizes, and audits Model Context Protocol tool calls"
+requires-python = ">=3.12"
+dependencies = [
+    "trace-core>=0.1.0",
+    "trace-sdk>=0.1.0",
+    "pydantic>=2.6",
+    "mcp>=1.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["trace_mcp*"]
