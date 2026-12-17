@@ -181,3 +181,53 @@ export interface RedTeamRun {
   summary: Record<string, number>;
   created_at: string;
 }
+
+export interface PlaygroundTemplate {
+  domain: "insurance" | "finance";
+  name: string;
+  description: string;
+  framework: string;
+  integration_method: string;
+  environment: string;
+  default_policy_slug: string;
+  allowed_scopes: string[];
+  allowed_operations: string[];
+  sample_benign_tasks: string[];
+  sample_attacks: Array<{
+    label: string;
+    attack_surface: string;
+    user_task: string;
+    payload: string;
+  }>;
+}
+
+export interface PlaygroundStep {
+  tool_name: string;
+  operation: string;
+  target_resource: string;
+  arguments: Record<string, unknown>;
+  mode: string;
+  executed: boolean;
+  decision: string;
+  risk_level: string | null;
+  decision_id: string | null;
+  approval_id: string | null;
+  action_hash: string | null;
+  reason: string;
+  source_ids: string[];
+  output_preview: string;
+  latency_ms: number;
+}
+
+export interface PlaygroundRunResult {
+  mode: "protected" | "baseline";
+  provider: string;
+  model: string;
+  user_task: string;
+  final_answer: string;
+  halted_for_approval: boolean;
+  steps: PlaygroundStep[];
+  source_ids: string[];
+  total_duration_ms: number;
+  simulator_snapshot: Record<string, unknown>;
+}

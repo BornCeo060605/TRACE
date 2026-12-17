@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+for _pkg in ("trace-core", "trace-sdk", "trace-adapters", "trace-mcp", "trace-integrations"):
+    _pkg_path = str(_REPO_ROOT / "packages" / _pkg)
+    if _pkg_path not in sys.path:
+        sys.path.insert(0, _pkg_path)
 
-from app.api.v1 import (
+from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
+
+from app.api.v1 import (  # noqa: E402
     agents,
     analytics,
     approvals,
@@ -20,16 +27,17 @@ from app.api.v1 import (
     integrations,
     onboarding,
     permissions,
+    playground,
     policies,
     redteam,
     security_events,
     tools,
 )
-from app.core.config import get_settings
-from app.core.logging import configure_logging
-from app.db import Base, get_engine, get_session_factory
-from app.middleware.security import RateLimitMiddleware, SecurityHeadersMiddleware
-from app.services.seed_service import ensure_seed_data
+from app.core.config import get_settings  # noqa: E402
+from app.core.logging import configure_logging  # noqa: E402
+from app.db import Base, get_engine, get_session_factory  # noqa: E402
+from app.middleware.security import RateLimitMiddleware, SecurityHeadersMiddleware  # noqa: E402
+from app.services.seed_service import ensure_seed_data  # noqa: E402
 
 
 @asynccontextmanager
@@ -87,6 +95,7 @@ def create_app() -> FastAPI:
     app.include_router(audit.router, prefix=prefix)
     app.include_router(redteam.router, prefix=prefix)
     app.include_router(analytics.router, prefix=prefix)
+    app.include_router(playground.router, prefix=prefix)
 
     @app.get("/health", tags=["health"])
     async def health() -> dict[str, str]:

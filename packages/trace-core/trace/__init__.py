@@ -30,6 +30,7 @@ from trace.contracts import (
 from trace.gateway import ControlledExecutionGateway
 from trace.intent import IntentEngine
 from trace.models import ToolDefinition
+from trace.output_validation import OutputValidationResult, OutputValidator
 from trace.policy import PolicyEngine
 from trace.provenance import ProvenanceEngine
 from trace.risk import RiskEngine
@@ -51,6 +52,8 @@ __all__ = [
     "IntentAssessment",
     "IntentEngine",
     "OperationType",
+    "OutputValidationResult",
+    "OutputValidator",
     "PolicyEffect",
     "PolicyEngine",
     "PolicyRule",

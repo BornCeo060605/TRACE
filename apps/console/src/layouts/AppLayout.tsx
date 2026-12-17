@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Cpu,
   FileCode2,
+  FlaskConical,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -44,6 +45,7 @@ const NAV_GROUPS = [
     heading: "Assurance",
     items: [
       { to: "/redteam", label: "Red Team Lab", icon: ShieldAlert },
+      { to: "/playground", label: "Agent Playground", icon: FlaskConical },
       { to: "/analytics", label: "Analytics", icon: BarChart3 },
       { to: "/settings", label: "Settings", icon: Settings },
     ],

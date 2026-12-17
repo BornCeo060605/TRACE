@@ -33,7 +33,10 @@ from trace.intent.engine import IntentEngine
 from trace.policy.engine import PolicyEngine
 from trace.provenance.engine import ProvenanceEngine
 from trace.risk.engine import RiskEngine
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from trace.graph import TraceSecurityGraph
 
 AuthenticatorFn = Callable[[ActionRequest], bool]
 
@@ -54,6 +57,7 @@ class ControlledExecutionGateway:
         audit_logger: AuditLogger | None = None,
         authenticator: AuthenticatorFn | None = None,
         fail_closed: bool = True,
+        use_langgraph: bool = True,
     ) -> None:
         self.provenance = provenance_engine or ProvenanceEngine()
         self.intent = intent_engine or IntentEngine()
@@ -65,7 +69,16 @@ class ControlledExecutionGateway:
         self.audit = audit_logger or AuditLogger()
         self._authenticator = authenticator
         self.fail_closed = fail_closed
+        self.use_langgraph = use_langgraph
         self._decisions: dict[str, SecurityDecision] = {}
+        self._security_graph: TraceSecurityGraph | None = None
+        if self.use_langgraph:
+            try:
+                from trace.graph import TraceSecurityGraph
+
+                self._security_graph = TraceSecurityGraph(self)
+            except ImportError:
+                self._security_graph = None
 
     def get_decision(self, decision_id: str) -> SecurityDecision | None:
         return self._decisions.get(decision_id)
@@ -170,6 +183,13 @@ class ControlledExecutionGateway:
         policy: SecurityPolicy | None = None,
     ) -> ExecutionResult:
         """Execute the full 14-step TRACE Controlled Execution Gateway sequence."""
+        if self._security_graph is not None:
+            return await self._security_graph.ainvoke(
+                request,
+                intent_anchor=intent_anchor,
+                capability_rules=capability_rules,
+                policy=policy,
+            )
         started = time.perf_counter()
         try:
             decision = self.evaluate_only(

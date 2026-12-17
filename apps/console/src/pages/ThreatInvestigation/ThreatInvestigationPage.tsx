@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { api } from "@/services/api";
+import { ProvenanceFlowGraph } from "@/components/ui/ProvenanceFlowGraph";
 import {
   Card,
   DecisionBadge,
@@ -138,6 +139,12 @@ export function ThreatInvestigationPage() {
                   </div>
                   <RiskBadge risk={detail.incident.severity} />
                 </div>
+
+                <ProvenanceFlowGraph
+                  taskId={detail.incident.task_id}
+                  sources={detail.provenance_sources}
+                  timeline={detail.execution_timeline}
+                />
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>

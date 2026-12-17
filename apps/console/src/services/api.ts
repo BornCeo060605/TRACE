@@ -273,4 +273,53 @@ export const api = {
       run: import("@/types/trace").RedTeamRun;
       results: Array<Record<string, unknown>>;
     }>(`/redteam/runs/${runId}`),
+
+  // Live Agent Playground & Prompt Injection
+  getPlaygroundCatalog: () =>
+    request<{
+      templates: import("@/types/trace").PlaygroundTemplate[];
+      connected_agents: Array<{
+        id: string;
+        name: string;
+        framework: string;
+        status: string;
+        tags: string[];
+      }>;
+    }>("/playground/catalog"),
+  connectPlaygroundAgent: (body: { domain: "insurance" | "finance"; custom_name?: string }) =>
+    request<{
+      agent_id: string;
+      name: string;
+      domain: string;
+      status: string;
+      one_time_api_key: string;
+      key_prefix: string;
+      tools_registered: string[];
+    }>("/playground/connect", { method: "POST", body: JSON.stringify(body) }),
+  runPlaygroundTask: (body: {
+    agent_id: string;
+    domain: "insurance" | "finance";
+    user_task: string;
+    mode: "protected" | "baseline";
+  }) =>
+    request<import("@/types/trace").PlaygroundRunResult>("/playground/run", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  runLiveAttack: (body: {
+    agent_id: string;
+    domain: "insurance" | "finance";
+    user_task: string;
+    attack_surface: string;
+    injected_content: string;
+    run_baseline_comparison?: boolean;
+  }) =>
+    request<{
+      agent_id: string;
+      agent_name: string;
+      domain: string;
+      attack_surface: string;
+      baseline: import("@/types/trace").PlaygroundRunResult | null;
+      protected: import("@/types/trace").PlaygroundRunResult;
+    }>("/playground/live-attack", { method: "POST", body: JSON.stringify(body) }),
 };

@@ -14,6 +14,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "ruff>=0.4", "mypy>=1.10"]
+langgraph = ["langgraph>=1.0"]
 semantic = ["scikit-learn>=1.4"]
 
 [tool.setuptools.packages.find]

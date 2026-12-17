@@ -5,11 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from app.core.security import decode_access_token, hash_agent_credential
-from app.db import Agent, IntegrationCredential, Membership, User, get_db
 from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.security import decode_access_token, hash_agent_credential
+from app.db import Agent, IntegrationCredential, Membership, User, get_db
 
 
 @dataclass

@@ -46,3 +46,45 @@ def test_github_rest_and_simulators() -> None:
 
     cloud = CloudInfraSimulator()
     assert "healthcheck=ok" in cloud.read_logs("api-prod")
+
+
+@pytest.mark.asyncio
+async def test_llm_client_rotates_keys_and_falls_back_on_rate_limit(monkeypatch) -> None:
+    import httpx
+    from trace_integrations import LLMConfig, OpenAICompatibleToolLLM
+
+    seen_auths: list[str] = []
+
+    class _FakeResp:
+        def __init__(self, status_code: int, payload: dict) -> None:
+            self.status_code = status_code
+            self._payload = payload
+            self.text = str(payload)
+
+        def json(self) -> dict:
+            return self._payload
+
+    async def _fake_post(self, url: str, *, json: dict, headers: dict):
+        seen_auths.append(headers["Authorization"])
+        if len(seen_auths) == 1:
+            return _FakeResp(429, {"error": {"message": "rate_limit_exceeded"}})
+        return _FakeResp(
+            200,
+            {"choices": [{"message": {"content": "Verified with rotated key.", "tool_calls": []}}]},
+        )
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", _fake_post)
+
+    cfg = LLMConfig(
+        provider="groq",
+        model="openai/gpt-oss-20b",
+        base_url="https://api.groq.com/openai/v1",
+        api_key="key-1",
+        api_keys=["key-1", "key-2"],
+    )
+    client = OpenAICompatibleToolLLM(config=cfg)
+    comp = await client.complete([{"role": "user", "content": "hello"}])
+    assert comp.content == "Verified with rotated key."
+    assert comp.rotations_triggered == 1
+    assert comp.key_slot == 1
+    assert seen_auths == ["Bearer key-1", "Bearer key-2"]

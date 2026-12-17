@@ -16,6 +16,7 @@ import { SecurityMonitorPage } from "@/pages/SecurityMonitor/SecurityMonitorPage
 import { ApprovalCenterPage } from "@/pages/ApprovalCenter/ApprovalCenterPage";
 import { ThreatInvestigationPage } from "@/pages/ThreatInvestigation/ThreatInvestigationPage";
 import { RedTeamLabPage } from "@/pages/RedTeamLab/RedTeamLabPage";
+import { AgentPlaygroundPage } from "@/pages/AgentPlayground/AgentPlaygroundPage";
 import { AnalyticsPage } from "@/pages/Analytics/AnalyticsPage";
 import { SettingsPage } from "@/pages/Settings/SettingsPage";
 
@@ -86,6 +87,7 @@ export function App() {
             <Route path="/approvals" element={<ApprovalCenterPage />} />
             <Route path="/threats" element={<ThreatInvestigationPage />} />
             <Route path="/redteam" element={<RedTeamLabPage />} />
+            <Route path="/playground" element={<AgentPlaygroundPage />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/settings" element={<SettingsPage user={user} />} />
             <Route path="*" element={<Navigate to="/" replace />} />
