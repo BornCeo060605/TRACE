@@ -4,21 +4,17 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    plan: starter
+    plan: free
     healthCheckPath: /health
-    disk:
-      name: trace-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
       - key: TRACE_ENV
         value: production
       - key: TRACE_ENABLE_REDIS
         value: "false"
       - key: TRACE_DATABASE_URL
-        value: sqlite+aiosqlite:////data/trace_local.db
+        value: sqlite+aiosqlite:///./trace_local.db
       - key: TRACE_DATABASE_SYNC_URL
-        value: sqlite:////data/trace_local.db
+        value: sqlite:///./trace_local.db
       - key: TRACE_JWT_SECRET
         generateValue: true
       - key: TRACE_CREDENTIAL_HMAC_PEPPER
