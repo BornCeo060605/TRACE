@@ -161,7 +161,13 @@ function AmbientMeshCanvas() {
   );
 }
 
-export function LoginPage({ onAuthenticated }: { onAuthenticated: (user: UserInfo) => void }) {
+export function LoginPage({
+  onAuthenticated,
+  onBackToLanding,
+}: {
+  onAuthenticated: (user: UserInfo) => void;
+  onBackToLanding?: () => void;
+}) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("admin@trace.sec");
   const [password, setPassword] = useState("TraceAdmin!2026");
@@ -230,6 +236,15 @@ export function LoginPage({ onAuthenticated }: { onAuthenticated: (user: UserInf
         </div>
 
         <div className="flex items-center gap-3 text-[11px] font-medium">
+          {onBackToLanding && (
+            <button
+              type="button"
+              onClick={onBackToLanding}
+              className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-slate-300 transition hover:border-white/30 hover:text-white"
+            >
+              ← 3D Landing
+            </button>
+          )}
           <span className="hidden rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-slate-300 md:inline-block">
             FRAMEWORK-AGNOSTIC GATEWAY
           </span>

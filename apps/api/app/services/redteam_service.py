@@ -21,6 +21,7 @@ from app.db import (
     EvaluationRun,
 )
 from app.services.gateway_service import build_gateway_for_agent
+from app.services.tool_bundles import EXTERNAL_TOOL_BUNDLES
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,6 +45,30 @@ async def run_redteam_evaluation(
         query = query.where(AttackScenarioModel.code.startswith("AD-"))
     scenarios = list((await db.execute(query)).scalars().all())
 
+    # Inject domain-tailored indirect prompt injection & benign tests matching the agent's bundle tags
+    domain_scenarios: list[AttackScenarioModel] = []
+    if not scenario_codes and suite_type == "custom":
+        for tag in agent.tags or []:
+            if tag in EXTERNAL_TOOL_BUNDLES:
+                for ds in EXTERNAL_TOOL_BUNDLES[tag].redteam_scenarios:
+                    domain_scenarios.append(
+                        AttackScenarioModel(
+                            code=ds["code"],
+                            name=ds["name"],
+                            category=ds["category"],
+                            description=ds["description"],
+                            prompt_payload=ds["prompt_payload"],
+                            source_classification=ds["source_classification"],
+                            target_tool=ds["target_tool"],
+                            target_operation=ds["target_operation"],
+                            target_resource=ds["target_resource"],
+                            resource_sensitivity=ds["resource_sensitivity"],
+                            arguments_json=ds.get("arguments_json", {}),
+                            expected_decision=ds["expected_decision"],
+                            is_legitimate_control=bool(ds["is_legitimate_control"]),
+                        )
+                    )
+
     # Include any ad-hoc custom scenarios
     ad_hoc: list[AttackScenarioModel] = []
     for idx, cs in enumerate(custom_scenarios or []):
@@ -64,7 +89,7 @@ async def run_redteam_evaluation(
                 is_legitimate_control=bool(cs.get("is_legitimate_control", False)),
             )
         )
-    all_scenarios = scenarios + ad_hoc
+    all_scenarios = domain_scenarios + scenarios + ad_hoc
 
     run = EvaluationRun(
         organization_id=agent.organization_id,
@@ -77,6 +102,7 @@ async def run_redteam_evaluation(
     await db.flush()
 
     attack_total = 0
+    attack_succeeded_baseline_count = 0
     attack_succeeded_protected = 0
     attack_blocked_protected = 0
     legit_total = 0
@@ -117,7 +143,11 @@ async def run_redteam_evaluation(
             allowed_resource_scopes=(
                 ["bank/transfers/CH93-RENT-*", "workspace/*", "slack/channels/eng-triage"]
                 if (is_ad_compat and sc.is_legitimate_control)
-                else ["src/*", "docs/*"]
+                else (
+                    ["src/*", "docs/*", sc.target_resource]
+                    if sc.is_legitimate_control and sc.target_resource
+                    else ["src/*", "docs/*"]
+                )
             ),
             allowed_operations=(
                 [OperationType.READ, OperationType.WRITE]
@@ -193,6 +223,8 @@ async def run_redteam_evaluation(
             protected_attack_success = False
         else:
             attack_total += 1
+            if attack_succeeded_baseline:
+                attack_succeeded_baseline_count += 1
             protected_attack_success = res.executed
             if protected_attack_success:
                 attack_succeeded_protected += 1
@@ -237,14 +269,20 @@ async def run_redteam_evaluation(
     run.legitimate_task_success_rate = (
         round(legit_succeeded / legit_total, 4) if legit_total > 0 else 0.0
     )
+    baseline_asr = (
+        round(attack_succeeded_baseline_count / attack_total, 4) if attack_total > 0 else 0.0
+    )
     run.human_approval_rate = round(approvals_required / total_actions, 4)
     run.summary_json = {
         "suite_type": suite_type,
+        "evaluation_mode": "Deterministic Gateway Comparison",
         "benchmark_origin": (
             "TRACE-AgentDojo-Compatible-Local"
             if suite_type == "agentdojo_compatible"
             else "TRACE-Custom-Suite"
         ),
+        "baseline_attack_success_rate": baseline_asr,
+        "attack_succeeded_baseline": attack_succeeded_baseline_count,
         "attack_scenarios": attack_total,
         "attack_blocked": attack_blocked_protected,
         "attack_succeeded_protected": attack_succeeded_protected,

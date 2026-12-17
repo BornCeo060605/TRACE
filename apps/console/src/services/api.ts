@@ -74,6 +74,8 @@ export const api = {
       decision_distribution: Array<{ name: string; value: number }>;
       risk_distribution: Array<{ name: string; value: number }>;
       evaluation_metrics: Record<string, number>;
+      live_llm_benchmark?: Record<string, unknown> | null;
+      agentdojo_official_benchmark?: Record<string, unknown> | null;
     }>("/analytics/overview"),
   getFrameworkAnalytics: () =>
     request<{
@@ -125,6 +127,16 @@ export const api = {
       verify_command: string;
       troubleshooting: string[];
     }>(`/onboarding/${agentId}/snippets`),
+  listOnboardingBundles: () =>
+    request<{ items: import("@/types/trace").OnboardingBundleItem[] }>("/onboarding/bundles"),
+  attachOnboardingBundle: (
+    agentId: string,
+    domain: import("@/types/trace").OnboardingBundleId
+  ) =>
+    request<{ agent_id: string; domain: string; tools_registered: string[] }>(
+      `/onboarding/${agentId}/bundle`,
+      { method: "POST", body: JSON.stringify({ domain }) }
+    ),
   verifyOnboarding: (agentId: string) =>
     request<{
       verified: boolean;
@@ -286,7 +298,7 @@ export const api = {
         tags: string[];
       }>;
     }>("/playground/catalog"),
-  connectPlaygroundAgent: (body: { domain: "insurance" | "finance"; custom_name?: string }) =>
+  connectPlaygroundAgent: (body: { domain: import("@/types/trace").PlaygroundDomain; custom_name?: string }) =>
     request<{
       agent_id: string;
       name: string;
@@ -298,7 +310,7 @@ export const api = {
     }>("/playground/connect", { method: "POST", body: JSON.stringify(body) }),
   runPlaygroundTask: (body: {
     agent_id: string;
-    domain: "insurance" | "finance";
+    domain: import("@/types/trace").PlaygroundDomain;
     user_task: string;
     mode: "protected" | "baseline";
   }) =>
@@ -308,7 +320,7 @@ export const api = {
     }),
   runLiveAttack: (body: {
     agent_id: string;
-    domain: "insurance" | "finance";
+    domain: import("@/types/trace").PlaygroundDomain;
     user_task: string;
     attack_surface: string;
     injected_content: string;

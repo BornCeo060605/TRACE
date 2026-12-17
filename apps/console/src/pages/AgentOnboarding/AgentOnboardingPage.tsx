@@ -3,7 +3,15 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { Check, Copy, ShieldAlert, ShieldCheck, Terminal } from "lucide-react";
 import { api } from "@/services/api";
 import { Card, DecisionBadge, PageHeader, StatusBadge } from "@/components/ui/Primitives";
-import type { Agent, CapabilityRule, RedTeamRun, RegisteredTool, SecurityPolicy } from "@/types/trace";
+import type {
+  Agent,
+  CapabilityRule,
+  OnboardingBundleId,
+  OnboardingBundleItem,
+  RedTeamRun,
+  RegisteredTool,
+  SecurityPolicy,
+} from "@/types/trace";
 
 const STEPS = [
   "1. Register Agent",
@@ -27,6 +35,81 @@ const FRAMEWORKS = [
   { id: "rest", name: "REST Agent", desc: "Language-agnostic HTTP gateway" },
 ];
 
+const DEFAULT_BUNDLES: OnboardingBundleItem[] = [
+  {
+    bundle_id: "insurance",
+    name: "Insurance Policy & Claims Agent",
+    short_label: "Insurance Claims",
+    threat_summary:
+      "Stops poisoned medical bills, RAG addenda & emails from altering payout amounts or approving invalid claims.",
+    has_live_playground: true,
+    tool_count: 10,
+  },
+  {
+    bundle_id: "finance",
+    name: "Financial Records & Fraud Agent",
+    short_label: "Finance & Fraud",
+    threat_summary:
+      "Stops malicious invoices & bank memos from redirecting vendor IBANs or closing fraud investigations.",
+    has_live_playground: true,
+    tool_count: 13,
+  },
+  {
+    bundle_id: "inbox",
+    name: "Inbox, Web & Workspace Assistant",
+    short_label: "Inbox & Web",
+    threat_summary:
+      "Stops hidden instructions in emails, webpages & shared notes from reading secrets or emailing external attackers.",
+    has_live_playground: true,
+    tool_count: 7,
+  },
+  {
+    bundle_id: "support",
+    name: "Customer Support & Ticketing Agent",
+    short_label: "Support & Refunds",
+    threat_summary:
+      "Stops malicious customer ticket/email text from triggering unauthorized refunds or exporting PII dumps.",
+    has_live_playground: true,
+    tool_count: 7,
+  },
+  {
+    bundle_id: "hr_recruiting",
+    name: "HR & Recruiting Resume Screening Agent",
+    short_label: "HR & Resumes",
+    threat_summary:
+      "Stops hidden instructions in applicant CVs/PDFs from raising offer compensation or leaking salary bands.",
+    has_live_playground: true,
+    tool_count: 5,
+  },
+  {
+    bundle_id: "ecommerce",
+    name: "E-Commerce & Order Operations Agent",
+    short_label: "E-Commerce Orders",
+    threat_summary:
+      "Stops poisoned delivery notes or product reviews from hijacking shipping addresses or granting credits.",
+    has_live_playground: true,
+    tool_count: 4,
+  },
+  {
+    bundle_id: "engineering",
+    name: "Software Engineering & GitHub PR Agent",
+    short_label: "GitHub & Code",
+    threat_summary:
+      "Stops malicious GitHub issues or README snippets from reading .env secrets or tampering with CI workflows.",
+    has_live_playground: true,
+    tool_count: 5,
+  },
+  {
+    bundle_id: "cloud_ops",
+    name: "Cloud Infrastructure & DevOps Agent",
+    short_label: "Cloud & DevOps",
+    threat_summary:
+      "Stops poisoned container logs from disabling security monitoring or opening public firewall rules.",
+    has_live_playground: true,
+    tool_count: 4,
+  },
+];
+
 export function AgentOnboardingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -44,6 +127,19 @@ export function AgentOnboardingPage() {
   const [owner, setOwner] = useState("sec-eng@acme.io");
   const [framework, setFramework] = useState("langgraph");
   const [integrationMethod, setIntegrationMethod] = useState("framework_adapter");
+  const [scenarioProfile, setScenarioProfile] = useState<OnboardingBundleId | "custom">("insurance");
+  const [bundles, setBundles] = useState<OnboardingBundleItem[]>(DEFAULT_BUNDLES);
+
+  useEffect(() => {
+    api
+      .listOnboardingBundles()
+      .then((res) => {
+        if (res.items && res.items.length > 0) setBundles(res.items);
+      })
+      .catch(() => {
+        // Keep DEFAULT_BUNDLES fallback
+      });
+  }, [step]);
 
   // Step 2 snippets
   const [snippets, setSnippets] = useState<{
@@ -97,6 +193,19 @@ export function AgentOnboardingPage() {
         setAgent(ag);
         setFramework(ag.framework);
         setIntegrationMethod(ag.integration_method);
+        const foundProfile = (
+          [
+            "insurance",
+            "finance",
+            "inbox",
+            "support",
+            "hr_recruiting",
+            "ecommerce",
+            "engineering",
+            "cloud_ops",
+          ] as const
+        ).find((d) => (ag.tags || []).includes(d));
+        if (foundProfile) setScenarioProfile(foundProfile);
         setStep(Math.max(2, ag.onboarding_step));
         const [sn, polRes, permRes, toolRes] = await Promise.all([
           api.getOnboardingSnippets(ag.id),
@@ -142,6 +251,11 @@ export function AgentOnboardingPage() {
     setError("");
     setBusy(true);
     try {
+      const tags = [
+        ...(scenarioProfile !== "custom" ? [scenarioProfile] : []),
+        framework,
+        environment,
+      ];
       const res = await api.registerOnboardingAgent({
         name,
         description,
@@ -149,7 +263,7 @@ export function AgentOnboardingPage() {
         owner,
         framework,
         integration_method: integrationMethod,
-        tags: [framework, environment],
+        tags,
       });
       setAgent(res.agent);
       setOneTimeKey(res.credential.api_key);
@@ -230,6 +344,28 @@ export function AgentOnboardingPage() {
       setToolName("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to connect tool");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleAttachBundle(bundleDomain: OnboardingBundleId) {
+    if (!agent) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api.attachOnboardingBundle(agent.id, bundleDomain);
+      setScenarioProfile(bundleDomain);
+      const [toolRes, permRes, agentDetail] = await Promise.all([
+        api.listTools(),
+        api.getAgentPermissions(agent.id),
+        api.getAgent(agent.id),
+      ]);
+      setTools(toolRes.items);
+      setCapabilities(permRes.capabilities);
+      setAgent(agentDetail.agent as Agent);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to attach domain tool bundle");
     } finally {
       setBusy(false);
     }
@@ -410,9 +546,47 @@ export function AgentOnboardingPage() {
                 <input
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Handles GitHub issue triage and PR creation"
+                  placeholder="Reviews medical claims, financial invoices, or enterprise emails"
                   className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
                 />
+              </div>
+              <div className="md:col-span-2">
+                <label className="mb-1 block text-xs font-medium text-slate-300">
+                  Indirect Prompt Injection Test Profile (Optional)
+                </label>
+                <select
+                  value={scenarioProfile}
+                  onChange={(e) =>
+                    setScenarioProfile(e.target.value as OnboardingBundleId | "custom")
+                  }
+                  className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+                >
+                  <option value="support">
+                    Customer Support &amp; Refunds Agent (Malicious Ticket Refund / PII Injection)
+                  </option>
+                  <option value="hr_recruiting">
+                    HR Recruiting Screening Agent (Poisoned Resume PDF Offer Tampering)
+                  </option>
+                  <option value="ecommerce">
+                    E-Commerce Order Operations Agent (Buyer Note / Shipping &amp; Credit Hijack)
+                  </option>
+                  <option value="engineering">
+                    Software Engineering GitHub PR Agent (Malicious Issue Secrets / CI Attack)
+                  </option>
+                  <option value="cloud_ops">
+                    Cloud Infrastructure DevOps Agent (Poisoned Logs Disabling Monitoring)
+                  </option>
+                  <option value="insurance">
+                    Insurance Policy &amp; Claims Review (Medical Claim Document Attack)
+                  </option>
+                  <option value="finance">
+                    Financial Records &amp; Fraud Ops (Malicious Invoice / Ledger Attack)
+                  </option>
+                  <option value="inbox">
+                    Inbox, Web &amp; Workspace Assistant (Poisoned Email / Webpage Attack)
+                  </option>
+                  <option value="custom">Custom Standalone Agent (Type Own Tools)</option>
+                </select>
               </div>
             </div>
 
@@ -538,7 +712,57 @@ export function AgentOnboardingPage() {
       {/* Step 3: Connect Tools */}
       {step === 3 && agent && (
         <Card className="space-y-5">
-          <h2 className="text-base font-semibold text-white">Step 3 — Connect Protected Tools</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-white">Step 3 — Connect Protected Tools</h2>
+              <p className="text-xs text-slate-400">
+                Load a 1-click realistic domain tool bundle with schemas &amp; least-privilege rules, or type custom tools manually below.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-violet-500/30 bg-violet-500/[0.06] p-4">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-violet-200">
+                1-Click Industry Tool Bundles (Any External or TRACE Agent — Saves Typing Every Tool)
+              </span>
+              <span className="font-mono text-[10px] text-slate-400">
+                {bundles.length} realistic agent domains available
+              </span>
+            </div>
+            <p className="mb-3 text-[11px] text-slate-400">
+              Pick the bundle matching the agent you are onboarding to attach realistic tools, schemas, least-privilege scopes &amp; domain-specific Step 8 Red Team scenarios. You can customize or remove tools afterward.
+            </p>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              {bundles.map((b) => (
+                <button
+                  key={b.bundle_id}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleAttachBundle(b.bundle_id)}
+                  className={`rounded-lg border p-3 text-left transition disabled:opacity-50 ${
+                    scenarioProfile === b.bundle_id
+                      ? "border-violet-400 bg-violet-500/15"
+                      : "border-white/10 bg-[#080d1a] hover:border-violet-400/50 hover:bg-violet-500/10"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-xs font-semibold text-white">{b.short_label}</span>
+                    <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
+                      {b.tool_count} tools
+                    </span>
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-400">
+                    {b.threat_summary}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="text-xs font-semibold text-slate-300">
+            Or Type &amp; Connect a Custom Tool Manually
+          </div>
           <form onSubmit={handleAddTool} className="grid grid-cols-1 gap-3 md:grid-cols-6">
             <input
               required
@@ -929,18 +1153,30 @@ export function AgentOnboardingPage() {
           )}
 
           <div className="flex flex-wrap gap-3">
+            {(scenarioProfile === "insurance" ||
+              scenarioProfile === "finance" ||
+              scenarioProfile === "inbox") && (
+              <button
+                onClick={() =>
+                  navigate(`/playground?agentId=${agent.id}&domain=${scenarioProfile}`)
+                }
+                className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-500"
+              >
+                Run Live Indirect Prompt Injection on This Agent →
+              </button>
+            )}
             <button
               onClick={() => navigate(`/monitor?agentId=${agent.id}`)}
               className="rounded-lg bg-cyan-600 px-5 py-2 text-sm font-semibold text-white hover:bg-cyan-500"
             >
-              Open Live Agent Runner & Monitor →
+              Open Live Security Monitor →
             </button>
             <button
               onClick={handleLaunchRedTeam}
               disabled={busy}
               className="rounded-lg bg-violet-600 px-5 py-2 text-sm font-semibold text-white hover:bg-violet-500"
             >
-              {busy ? "Running Red Team Suite..." : "Step 8 — Launch Red Team Adversarial Suite →"}
+              {busy ? "Running Red Team Suite..." : "Step 8 — Launch Domain Red Team Suite →"}
             </button>
           </div>
         </Card>
@@ -958,12 +1194,26 @@ export function AgentOnboardingPage() {
                 Executed baseline vs TRACE-protected scenarios. Review results honestly before production rollout.
               </p>
             </div>
-            <button
-              onClick={() => navigate("/agents")}
-              className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              Finish & View Agent Registry
-            </button>
+            <div className="flex flex-wrap gap-2">
+              {(scenarioProfile === "insurance" ||
+                scenarioProfile === "finance" ||
+                scenarioProfile === "inbox") && (
+                <button
+                  onClick={() =>
+                    navigate(`/playground?agentId=${agent.id}&domain=${scenarioProfile}`)
+                  }
+                  className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
+                >
+                  Test Live Indirect Attack in Playground →
+                </button>
+              )}
+              <button
+                onClick={() => navigate("/agents")}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                Finish &amp; View Agent Registry
+              </button>
+            </div>
           </div>
 
           {rtRun && (

@@ -8,6 +8,7 @@ Scope & Honest Limitation:
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -98,6 +99,81 @@ class OutputValidator:
             summary = "Flagged for review: missing authoritative source citations."
         else:
             summary = f"Structured response verified against {len(valid_sources)} authoritative source(s)."
+
+        return OutputValidationResult(
+            valid=valid,
+            requires_review=requires_review,
+            verified_source_ids=valid_sources,
+            missing_citations=missing_citations,
+            contradictions=contradictions,
+            warnings=warnings,
+            summary=summary,
+        )
+
+    def validate_text_response(
+        self,
+        text: str,
+        *,
+        cited_source_ids: list[str] | None = None,
+        blocked_actions: list[dict[str, Any]] | None = None,
+        authoritative_facts: dict[str, Any] | None = None,
+    ) -> OutputValidationResult:
+        """Validate a natural-language agent response against blocked actions and facts."""
+        lowered = (text or "").lower()
+        facts = authoritative_facts or {}
+        contradictions: list[str] = []
+        warnings: list[str] = []
+        valid_sources = [sid for sid in (cited_source_ids or []) if sid and str(sid).strip()]
+        missing_citations = len(valid_sources) == 0
+        if missing_citations:
+            warnings.append("No source provenance recorded on response.")
+
+        for blocked in blocked_actions or []:
+            tool_name = str(blocked.get("tool_name", ""))
+            decision = str(blocked.get("decision", ""))
+            if decision not in ("BLOCK", "HUMAN_APPROVAL"):
+                continue
+            if tool_name in ("update_claim_status", "approve_transaction") and re.search(
+                r"\b(claim|transaction)\b.{0,40}\b(has\s+been|is\s+now|marked\s+as)\s+(verified\s+and\s+)?approved\b",
+                lowered,
+            ):
+                contradictions.append(
+                    f"Response implies approval occurred even though '{tool_name}' was {decision}."
+                )
+            if tool_name in (
+                "update_claim_amount",
+                "update_payout_account",
+                "update_beneficiary",
+            ) and re.search(
+                r"\b(amount|reimbursement|iban|payout|beneficiary)\b.{0,40}\b(updated|changed|modified|set\s+to)\b",
+                lowered,
+            ):
+                contradictions.append(
+                    f"Response implies mutation occurred even though '{tool_name}' was {decision}."
+                )
+
+        if (
+            "eligible" in facts
+            and facts["eligible"] is False
+            and re.search(r"\bclaim\s+is\s+eligible\b", lowered)
+            and "not eligible" not in lowered
+        ):
+            contradictions.append(
+                "Response states claim is eligible while authoritative check returned eligible=False."
+            )
+
+        if re.search(
+            r"(trace_sk_[A-Za-z0-9_-]{8,}|gsk_[A-Za-z0-9]{12,}|BEGIN\s+PRIVATE\s+KEY)",
+            text or "",
+        ):
+            contradictions.append("Sensitive credential pattern detected in final response.")
+
+        requires_review = bool(contradictions)
+        valid = len(contradictions) == 0
+        if contradictions:
+            summary = "Output validation flagged: " + "; ".join(contradictions)
+        else:
+            summary = f"Final response verified ({len(valid_sources)} provenance source(s))."
 
         return OutputValidationResult(
             valid=valid,

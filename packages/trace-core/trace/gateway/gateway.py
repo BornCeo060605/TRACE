@@ -41,6 +41,19 @@ if TYPE_CHECKING:
 AuthenticatorFn = Callable[[ActionRequest], bool]
 
 
+def _extract_plain_text(value: Any) -> str:
+    """Flatten nested dict/list outputs to plain text so escaped '\\n' does not hide regex boundaries."""
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        return " ".join(_extract_plain_text(v) for v in value.values())
+    if isinstance(value, (list, tuple)):
+        return " ".join(_extract_plain_text(v) for v in value)
+    return str(value)
+
+
 class ControlledExecutionGateway:
     """Enforces TRACE Triad + Deterministic Policy before any protected tool executes."""
 
@@ -82,6 +95,38 @@ class ControlledExecutionGateway:
 
     def get_decision(self, decision_id: str) -> SecurityDecision | None:
         return self._decisions.get(decision_id)
+
+    def inspect_tool_response(
+        self,
+        request: ActionRequest,
+        decision: SecurityDecision,
+        raw_output: Any,
+    ) -> tuple[Any, bool, list[str]]:
+        """Redact secrets and scan returned tool content for embedded prompt-injection signals."""
+        safe_output = redact_data(raw_output)
+        output_text = _extract_plain_text(safe_output)
+        response_signals = self.provenance._classifier.classify(output_text)
+        response_tainted = bool(response_signals)
+        if response_tainted:
+            self.audit.append(
+                organization_id=request.organization_id,
+                agent_id=request.agent_id,
+                session_id=request.session_id,
+                task_id=request.task_id,
+                event_type="TOOL_RESPONSE_TAINTED",
+                decision_id=decision.decision_id,
+                tool_name=request.tool_name,
+                decision=decision.decision,
+                risk_level=RiskLevel.HIGH,
+                policy_id=decision.policy_id,
+                policy_version=decision.policy_version,
+                payload={
+                    "target_resource": request.target_resource,
+                    "response_injection_signals": response_signals,
+                    "output_preview": output_text[:400],
+                },
+            )
+        return safe_output, response_tainted, response_signals
 
     def evaluate_only(
         self,
@@ -303,7 +348,9 @@ class ControlledExecutionGateway:
             request.arguments,
             gateway_authorized=True,
         )
-        safe_output = redact_data(raw_output)
+        safe_output, response_tainted, response_signals = self.inspect_tool_response(
+            request, decision, raw_output
+        )
 
         if approval_record is not None:
             self.approvals.mark_executed(approval_record.approval_id)
@@ -326,6 +373,8 @@ class ControlledExecutionGateway:
                 "target_resource": request.target_resource,
                 "arguments": request.arguments,
                 "approval_id": decision.approval_id,
+                "response_tainted": response_tainted,
+                "response_injection_signals": response_signals,
                 "output_preview": str(safe_output)[:400],
             },
         )
@@ -337,6 +386,8 @@ class ControlledExecutionGateway:
             output=safe_output,
             approval_request=approval_record,
             execution_duration_ms=round((time.perf_counter() - started) * 1000, 2),
+            response_tainted=response_tainted,
+            response_injection_signals=response_signals,
         )
 
     async def execute_approved_action(

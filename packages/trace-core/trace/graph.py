@@ -31,7 +31,6 @@ from trace.contracts.actions import (
 from trace.contracts.enums import DecisionType, RiskLevel
 from trace.contracts.provenance import SourceEvidence
 from trace.exceptions import AuthenticationError, GatewayUnavailableError, ValidationError
-from trace.execution.redaction import redact_data
 from typing import TYPE_CHECKING, Any, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -59,6 +58,8 @@ class SecurityGraphState(TypedDict, total=False):
     approval_record: ApprovalRequestRecord | None
     raw_output: Any
     safe_output: Any
+    response_tainted: bool
+    response_injection_signals: list[str]
     executed: bool
     error: str | None
     audit_event_type: str
@@ -254,7 +255,9 @@ class TraceSecurityGraph:
             req.arguments,
             gateway_authorized=True,
         )
-        safe_output = redact_data(raw_output)
+        safe_output, response_tainted, response_signals = self._gw.inspect_tool_response(
+            req, decision, raw_output
+        )
         if approval_record is not None:
             self._gw.approvals.mark_executed(approval_record.approval_id)
 
@@ -263,6 +266,8 @@ class TraceSecurityGraph:
             "approval_record": approval_record,
             "raw_output": raw_output,
             "safe_output": safe_output,
+            "response_tainted": response_tainted,
+            "response_injection_signals": response_signals,
             "error": None,
             "audit_event_type": "TOOL_EXECUTION_ALLOWED",
             "audit_payload": {
@@ -270,6 +275,8 @@ class TraceSecurityGraph:
                 "target_resource": req.target_resource,
                 "arguments": req.arguments,
                 "approval_id": decision.approval_id,
+                "response_tainted": response_tainted,
+                "response_injection_signals": response_signals,
                 "output_preview": str(safe_output)[:400],
             },
             "graph_trace": self._append_trace(state, "execute_authorized_tool"),
@@ -350,6 +357,8 @@ class TraceSecurityGraph:
             approval_request=state.get("approval_record"),
             execution_duration_ms=duration,
             graph_trace=trace_nodes,
+            response_tainted=bool(state.get("response_tainted", False)),
+            response_injection_signals=list(state.get("response_injection_signals", [])),
         )
         return {"result": result, "graph_trace": trace_nodes}
 

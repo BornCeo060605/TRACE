@@ -54,10 +54,13 @@ trace_local.db
 attack-lab/reports/*.json
 !attack-lab/reports/.gitkeep
 
-# Logs & OS / IDE
+# Logs, Agent Execution & Temp Files
 *.log
+*.tmp
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 .archify/
+.gemini/
+.antigravity/

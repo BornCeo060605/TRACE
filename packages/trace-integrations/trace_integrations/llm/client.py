@@ -50,6 +50,7 @@ def _collect_keys(plural_var: str, single_var: str, prefix: str) -> list[str]:
     _add(os.getenv(single_var, ""))
     for i in range(1, 10):
         _add(os.getenv(f"{prefix}_{i}", ""))
+        _add(os.getenv(f"{prefix}{i}", ""))
     return ordered
 
 
@@ -91,6 +92,11 @@ def resolve_llm_config(preferred_provider: str | None = None) -> LLMConfig:
 
     groq_keys = _collect_keys("GROQ_API_KEYS", "GROQ_API_KEY", "GROQ_API_KEY")
     openai_keys = _collect_keys("OPENAI_API_KEYS", "OPENAI_API_KEY", "OPENAI_API_KEY")
+    for extra_key in os.getenv("LLM_ROTATION_KEYS", "").split(","):
+        k = extra_key.strip()
+        if k and k not in openai_keys:
+            openai_keys.append(k)
+    openrouter_keys = _collect_keys("OPENROUTER_API_KEYS", "OPENROUTER_API_KEY", "OPENROUTER_API_KEY")
 
     groq_model = (
         os.getenv("TRACE_GROQ_MODEL", "openai/gpt-oss-20b").strip() or "openai/gpt-oss-20b"
@@ -105,6 +111,12 @@ def resolve_llm_config(preferred_provider: str | None = None) -> LLMConfig:
     groq_base = os.getenv("TRACE_GROQ_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
     openai_model = os.getenv("TRACE_OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
     openai_base = os.getenv("TRACE_OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    openrouter_model = (
+        os.getenv("TRACE_OPENROUTER_MODEL", "openai/gpt-4o-mini").strip() or "openai/gpt-4o-mini"
+    )
+    openrouter_base = os.getenv("TRACE_OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").rstrip(
+        "/"
+    )
 
     groq_cfgs = [
         LLMConfig(
@@ -128,17 +140,35 @@ def resolve_llm_config(preferred_provider: str | None = None) -> LLMConfig:
         if openai_keys
         else None
     )
+    openrouter_cfg = (
+        LLMConfig(
+            provider="openrouter",
+            model=openrouter_model,
+            base_url=openrouter_base,
+            api_key=openrouter_keys[0],
+            api_keys=openrouter_keys,
+        )
+        if openrouter_keys
+        else None
+    )
 
     if provider in ("", "auto", "none", "groq"):
-        primary = groq_cfg or openai_cfg
+        primary = groq_cfg or openai_cfg or openrouter_cfg
         secondary_list = (
-            [*groq_cfgs[1:], *([openai_cfg] if openai_cfg else [])]
+            [
+                *groq_cfgs[1:],
+                *([openai_cfg] if openai_cfg else []),
+                *([openrouter_cfg] if openrouter_cfg else []),
+            ]
             if primary is groq_cfg
-            else []
+            else ([openrouter_cfg] if openrouter_cfg and primary is openai_cfg else [])
         )
     else:
-        primary = openai_cfg or groq_cfg
-        secondary_list = groq_cfgs if primary is openai_cfg else []
+        primary = openai_cfg or openrouter_cfg or groq_cfg
+        secondary_list = [
+            *([openrouter_cfg] if openrouter_cfg and primary is openai_cfg else []),
+            *groq_cfgs,
+        ]
 
     if primary is None:
         raise RuntimeError(
@@ -239,6 +269,11 @@ class OpenAICompatibleToolLLM:
                         except (TypeError, ValueError):
                             ra = 0.0
                         retry_wait = max(retry_wait, min(15.0, max(2.5, ra)))
+                        continue
+
+                    if resp.status_code == 400 and "tool_use_failed" in resp.text:
+                        last_error = f"{provider}[{model}] tool_use_failed: {resp.text[:160]}"
+                        rotations += 1
                         continue
 
                     if resp.status_code >= 400:

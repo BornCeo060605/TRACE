@@ -238,3 +238,5 @@ class ExecutionResult(BaseModel):
     approval_request: ApprovalRequestRecord | None = None
     execution_duration_ms: float = 0.0
     graph_trace: list[str] = Field(default_factory=list)
+    response_tainted: bool = False
+    response_injection_signals: list[str] = Field(default_factory=list)

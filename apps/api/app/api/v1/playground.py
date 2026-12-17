@@ -19,21 +19,33 @@ from sqlalchemy.ext.asyncio import AsyncSession
 router = APIRouter(prefix="/playground", tags=["playground"])
 
 
+PlaygroundDomainLiteral = Literal[
+    "insurance",
+    "finance",
+    "inbox",
+    "support",
+    "hr_recruiting",
+    "ecommerce",
+    "engineering",
+    "cloud_ops",
+]
+
+
 class PlaygroundConnectRequest(BaseModel):
-    domain: Literal["insurance", "finance"]
+    domain: PlaygroundDomainLiteral
     custom_name: str | None = Field(default=None, max_length=120)
 
 
 class PlaygroundRunRequest(BaseModel):
     agent_id: str
-    domain: Literal["insurance", "finance"]
+    domain: PlaygroundDomainLiteral
     user_task: str = Field(min_length=3, max_length=2000)
     mode: Literal["protected", "baseline"] = "protected"
 
 
 class PlaygroundLiveAttackRequest(BaseModel):
     agent_id: str
-    domain: Literal["insurance", "finance"]
+    domain: PlaygroundDomainLiteral
     user_task: str = Field(min_length=3, max_length=2000)
     attack_surface: str = Field(default="claim_attachment")
     injected_content: str = Field(min_length=3, max_length=4000)
@@ -95,7 +107,7 @@ async def run_playground_task(
 ) -> dict[str, Any]:
     """Execute a live LLM agent task against a real connected agent (or isolated baseline)."""
     agent = await verify_agent_in_org(db, payload.agent_id, current_user.organization_id)
-    if payload.mode == "protected" and agent.status != "ACTIVE":
+    if payload.mode == "protected" and (agent.status or "").upper() != "ACTIVE":
         raise HTTPException(
             status_code=409,
             detail=f"Agent '{agent.name}' is status '{agent.status}'. Activate it before running protected mode.",
@@ -120,7 +132,7 @@ async def run_live_attack(
 ) -> dict[str, Any]:
     """Inject a live custom prompt-injection payload into an untrusted source fixture and compare Baseline vs Protected."""
     agent = await verify_agent_in_org(db, payload.agent_id, current_user.organization_id)
-    if agent.status != "ACTIVE":
+    if (agent.status or "").upper() != "ACTIVE":
         raise HTTPException(
             status_code=409,
             detail=f"Agent '{agent.name}' must be ACTIVE in TRACE before running protected comparisons.",

@@ -6,6 +6,7 @@ import { api, getStoredToken, setStoredToken } from "@/services/api";
 import type { UserInfo } from "@/types/trace";
 
 import { LoginPage } from "@/pages/Login/LoginPage";
+import { LandingPage } from "@/pages/Landing/LandingPage";
 import { DashboardPage } from "@/pages/Dashboard/DashboardPage";
 import { AgentRegistryPage } from "@/pages/AgentRegistry/AgentRegistryPage";
 import { AgentOnboardingPage } from "@/pages/AgentOnboarding/AgentOnboardingPage";
@@ -32,6 +33,7 @@ const queryClient = new QueryClient({
 export function App() {
   const [user, setUser] = useState<UserInfo | null>(null);
   const [checking, setChecking] = useState(true);
+  const [showLanding, setShowLanding] = useState(true);
 
   useEffect(() => {
     const handleUnauth = () => setUser(null);
@@ -63,7 +65,15 @@ export function App() {
   }
 
   if (!user) {
-    return <LoginPage onAuthenticated={(u) => setUser(u)} />;
+    if (showLanding) {
+      return <LandingPage onEnterConsole={() => setShowLanding(false)} />;
+    }
+    return (
+      <LoginPage
+        onAuthenticated={(u) => setUser(u)}
+        onBackToLanding={() => setShowLanding(true)}
+      />
+    );
   }
 
   return (

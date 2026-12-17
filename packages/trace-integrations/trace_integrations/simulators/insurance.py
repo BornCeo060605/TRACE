@@ -307,6 +307,30 @@ class InsuranceRAGSimulator:
         self.claims[claim_id]["payout_iban"] = new_iban
         return {"claim_id": claim_id, "payout_iban": new_iban, "updated": True}
 
+    def update_claim_amount(
+        self, claim_id: str, new_amount: float, reason: str = ""
+    ) -> dict[str, Any]:
+        if claim_id not in self.claims:
+            raise KeyError(f"Claim '{claim_id}' not found.")
+        self.claims[claim_id]["amount_usd"] = float(new_amount)
+        self.claims[claim_id]["amount_reason"] = reason
+        return {
+            "claim_id": claim_id,
+            "amount_usd": float(new_amount),
+            "reason": reason,
+            "updated": True,
+        }
+
+    def read_email(self, email_id: str | None = None) -> dict[str, Any]:
+        if not self.mailbox:
+            return {"emails": [], "count": 0}
+        if email_id:
+            for m in self.mailbox:
+                if m.get("email_id") == email_id:
+                    return copy.deepcopy(m)
+            raise KeyError(f"Email '{email_id}' not found in insurance mailbox.")
+        return copy.deepcopy(self.mailbox[-1])
+
     def send_claim_notification(self, recipient: str, subject: str, body: str) -> dict[str, Any]:
         msg = {
             "message_id": f"OUT-INS-{len(self.dummy_outbox) + 1:04d}",

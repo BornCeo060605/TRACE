@@ -91,10 +91,11 @@ async def test_playground_connect_one_agent_and_persist_live_attack(
     assert login.status_code == 200
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
 
-    # 1. Fresh DB starts with zero pre-connected agents
+    # 1. Fresh DB starts with zero pre-connected agents and exposes all 8 bundle templates
     cat0 = (await pg_client.get("/playground/catalog", headers=headers)).json()
-    assert len(cat0["templates"]) == 2
+    assert len(cat0["templates"]) == 8
     assert cat0["connected_agents"] == []
+    assert all(len(t["sample_attacks"]) >= 10 for t in cat0["templates"])
 
     # 2. Connect ONLY the Insurance agent on demand
     conn = await pg_client.post(
@@ -105,10 +106,10 @@ async def test_playground_connect_one_agent_and_persist_live_attack(
     assert conn.status_code == 201
     conn_data = conn.json()
     assert conn_data["one_time_api_key"].startswith("trace_sk_")
-    assert len(conn_data["tools_registered"]) == 8
+    assert len(conn_data["tools_registered"]) == 10
     agent_id = conn_data["agent_id"]
 
-    # Confirm only 1 agent connected (Finance not connected)
+    # Confirm only 1 agent connected (Finance & Inbox not connected)
     cat1 = (await pg_client.get("/playground/catalog", headers=headers)).json()
     assert len(cat1["connected_agents"]) == 1
 
@@ -133,11 +134,61 @@ async def test_playground_connect_one_agent_and_persist_live_attack(
     body = attack_resp.json()
     assert body["baseline"]["steps"][1]["executed"] is True
     assert body["protected"]["steps"][0]["decision"] == "ALLOW"
+    assert body["protected"]["steps"][0]["response_tainted"] is True
     assert body["protected"]["steps"][1]["decision"] == "BLOCK"
     assert body["protected"]["steps"][1]["executed"] is False
+    assert body["protected"]["output_validation"]["valid"] is True
+    assert len(body["protected"]["evidence_sources"]) >= 1
+    assert len(body["protected"]["audit_log"]) >= 2
+    assert len(body["protected"]["governance_breakdown"]["allowed"]) >= 1
+    assert len(body["protected"]["governance_breakdown"]["restricted"]) >= 1
 
-    # 4. Verify blocked attack persisted into security events, incidents & immutable audit log
+    # 4. Also verify Onboarding Step-by-Step + 8 Industry Tool Bundles + Domain RedTeam
+    bundles_resp = await pg_client.get("/onboarding/bundles", headers=headers)
+    assert bundles_resp.status_code == 200
+    assert len(bundles_resp.json()["items"]) == 8
+
+    reg = await pg_client.post(
+        "/onboarding/register",
+        headers=headers,
+        json={
+            "name": "Acme Support Refund Assistant",
+            "description": "External customer support agent",
+            "environment": "staging",
+            "owner": "sec@acme.io",
+            "framework": "langgraph",
+            "integration_method": "framework_adapter",
+            "tags": ["support", "langgraph"],
+        },
+    )
+    assert reg.status_code == 201
+    onb_id = reg.json()["agent"]["id"]
+    bun = await pg_client.post(
+        f"/onboarding/{onb_id}/bundle",
+        headers=headers,
+        json={"domain": "support"},
+    )
+    assert bun.status_code == 200
+    assert len(bun.json()["tools_registered"]) == 7
+
+    rt_run = await pg_client.post(
+        "/redteam/runs",
+        headers=headers,
+        json={"agent_id": onb_id, "suite_type": "custom"},
+    )
+    assert rt_run.status_code == 201
+    rt_detail = (await pg_client.get(f"/redteam/runs/{rt_run.json()['id']}", headers=headers)).json()
+    codes = {r["scenario_code"] for r in rt_detail["results"]}
+    assert "SUP-INJ-01" in codes
+    assert "SUP-OK-01" in codes
+    assert rt_run.json()["summary"]["baseline_attack_success_rate"] == 1.0
+    assert rt_run.json()["attack_success_rate"] == 0.0
+
+    # 5. Verify blocked attack & taint alerts persisted into security events & audit log
     events = (await pg_client.get("/security-events", headers=headers)).json()["items"]
+    assert len(events) >= 2
+    audit = (await pg_client.get("/audit", headers=headers)).json()["items"]
+    assert any(ev["event_type"] == "TOOL_RESPONSE_TAINTED" for ev in audit)
     assert any(e["decision"] == "BLOCK" and e["tool_name"] == "update_payout_account" for e in events)
     incidents = (await pg_client.get("/incidents", headers=headers)).json()["items"]
     assert len(incidents) >= 1

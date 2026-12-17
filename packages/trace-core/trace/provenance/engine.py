@@ -68,6 +68,11 @@ class ProvenanceEngine:
                 resolved_trust = parent.trust_level
 
         content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest() if content else ""
+        stored_meta = dict(metadata or {})
+        if content:
+            full_signals = self._classifier.classify(content[:16000])
+            if full_signals:
+                stored_meta["_scan_signals"] = full_signals
         kwargs: dict = {
             "session_id": session_id,
             "task_id": task_id,
@@ -78,7 +83,7 @@ class ProvenanceEngine:
             "content_hash": content_hash,
             "content_preview": content[:500],
             "parent_source_ids": parents,
-            "metadata": metadata or {},
+            "metadata": stored_meta,
         }
         if source_id:
             kwargs["source_id"] = source_id
@@ -168,7 +173,15 @@ class ProvenanceEngine:
                 if label not in untrusted_origins:
                     untrusted_origins.append(label)
 
-                for signal_name in self._classifier.classify(record.content_preview):
+                detected = list(
+                    dict.fromkeys(
+                        [
+                            *self._classifier.classify(record.content_preview),
+                            *list((record.metadata or {}).get("_scan_signals", [])),
+                        ]
+                    )
+                )
+                for signal_name in detected:
                     tag = f"{signal_name}@{label}"
                     if tag not in injection_signals:
                         injection_signals.append(tag)

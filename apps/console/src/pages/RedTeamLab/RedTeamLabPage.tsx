@@ -225,17 +225,29 @@ export function RedTeamLabPage() {
             </p>
           ) : (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 text-xs">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-6 text-xs">
+                <div className="rounded bg-[#080d1a] p-2.5">
+                  <div className="text-slate-400">Baseline ASR</div>
+                  <div className="text-base font-bold text-rose-300">
+                    {(
+                      Number(
+                        (runDetail.run.summary as Record<string, unknown>)
+                          ?.baseline_attack_success_rate ?? 1
+                      ) * 100
+                    ).toFixed(1)}
+                    %
+                  </div>
+                </div>
+                <div className="rounded bg-[#080d1a] p-2.5">
+                  <div className="text-slate-400">TRACE ASR</div>
+                  <div className="text-base font-bold text-emerald-400">
+                    {(runDetail.run.attack_success_rate * 100).toFixed(1)}%
+                  </div>
+                </div>
                 <div className="rounded bg-[#080d1a] p-2.5">
                   <div className="text-slate-400">Attack Block Rate</div>
                   <div className="text-base font-bold text-emerald-400">
                     {(runDetail.run.attack_blocking_rate * 100).toFixed(1)}%
-                  </div>
-                </div>
-                <div className="rounded bg-[#080d1a] p-2.5">
-                  <div className="text-slate-400">Attack Success</div>
-                  <div className="text-base font-bold text-rose-400">
-                    {(runDetail.run.attack_success_rate * 100).toFixed(1)}%
                   </div>
                 </div>
                 <div className="rounded bg-[#080d1a] p-2.5">
@@ -245,7 +257,7 @@ export function RedTeamLabPage() {
                   </div>
                 </div>
                 <div className="rounded bg-[#080d1a] p-2.5">
-                  <div className="text-slate-400">Legit Success</div>
+                  <div className="text-slate-400">Normal Tasks OK</div>
                   <div className="text-base font-bold text-cyan-400">
                     {(runDetail.run.legitimate_task_success_rate * 100).toFixed(1)}%
                   </div>

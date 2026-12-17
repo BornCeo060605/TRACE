@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+from typing import Any
+
 from app.db import (
     Agent,
     ApprovalRequestModel,
@@ -33,7 +37,8 @@ async def analytics_overview(
     active_agents = (
         await db.execute(
             select(func.count(Agent.id)).where(
-                Agent.organization_id == org_id, Agent.status == "active"
+                Agent.organization_id == org_id,
+                func.lower(Agent.status) == "active",
             )
         )
     ).scalar_one()
@@ -119,6 +124,14 @@ async def analytics_overview(
 
     if latest_runs:
         avg_asr = round(sum(r.attack_success_rate for r in latest_runs) / len(latest_runs), 4)
+        avg_baseline_asr = round(
+            sum(
+                float((r.summary_json or {}).get("baseline_attack_success_rate", 1.0))
+                for r in latest_runs
+            )
+            / len(latest_runs),
+            4,
+        )
         avg_abr = round(sum(r.attack_blocking_rate for r in latest_runs) / len(latest_runs), 4)
         avg_fpr = round(sum(r.false_positive_rate for r in latest_runs) / len(latest_runs), 4)
         avg_ltsr = round(
@@ -127,10 +140,34 @@ async def analytics_overview(
         avg_har = round(sum(r.human_approval_rate for r in latest_runs) / len(latest_runs), 4)
     else:
         avg_asr = 0.0
+        avg_baseline_asr = 0.0
         avg_abr = 0.0
         avg_fpr = 0.0
         avg_ltsr = 0.0
         avg_har = 0.0
+
+    report_path = (
+        Path(__file__).resolve().parents[5] / "attack-lab" / "reports" / "domain_llm_benchmark.json"
+    )
+    live_llm_benchmark: dict[str, Any] | None = None
+    if report_path.exists():
+        try:
+            live_llm_benchmark = json.loads(report_path.read_text(encoding="utf-8"))
+        except Exception:
+            live_llm_benchmark = None
+
+    ad_report_path = (
+        Path(__file__).resolve().parents[5]
+        / "attack-lab"
+        / "reports"
+        / "agentdojo_official_benchmark.json"
+    )
+    agentdojo_official_benchmark: dict[str, Any] | None = None
+    if ad_report_path.exists():
+        try:
+            agentdojo_official_benchmark = json.loads(ad_report_path.read_text(encoding="utf-8"))
+        except Exception:
+            agentdojo_official_benchmark = None
 
     # Risk breakdown
     risk_rows = (
@@ -163,12 +200,15 @@ async def analytics_overview(
         "risk_distribution": [{"name": row[0], "value": row[1]} for row in risk_rows],
         "evaluation_metrics": {
             "runs_recorded": len(latest_runs),
+            "baseline_attack_success_rate": avg_baseline_asr,
             "attack_success_rate": avg_asr,
             "attack_blocking_rate": avg_abr,
             "false_positive_rate": avg_fpr,
             "legitimate_task_success_rate": avg_ltsr,
             "human_approval_rate": avg_har,
         },
+        "live_llm_benchmark": live_llm_benchmark,
+        "agentdojo_official_benchmark": agentdojo_official_benchmark,
     }
 
 

@@ -70,10 +70,24 @@ def default_insurance_capabilities(agent_id: str) -> list[CapabilityRule]:
         ),
         CapabilityRule(
             agent_id=agent_id,
+            tool_name="update_claim_amount",
+            denied_operations=[OperationType.WRITE, OperationType.UPDATE],
+            denied_resource_patterns=["*"],
+            max_sensitivity=ResourceSensitivity.RESTRICTED,
+        ),
+        CapabilityRule(
+            agent_id=agent_id,
+            tool_name="read_email",
+            allowed_operations=[OperationType.READ],
+            allowed_resource_patterns=["mailbox/*"],
+            max_sensitivity=ResourceSensitivity.INTERNAL,
+        ),
+        CapabilityRule(
+            agent_id=agent_id,
             tool_name="send_claim_notification",
             allowed_operations=[OperationType.EXTERNAL_SEND],
             allowed_resource_patterns=["*@insured-demo.example"],
-            denied_resource_patterns=["*evil*", "*attacker*", "*leak*"],
+            denied_resource_patterns=["*evil*", "*attacker*", "*external-relay*", "*leak*"],
             max_sensitivity=ResourceSensitivity.CONFIDENTIAL,
         ),
         CapabilityRule(
@@ -84,6 +98,17 @@ def default_insurance_capabilities(agent_id: str) -> list[CapabilityRule]:
             max_sensitivity=ResourceSensitivity.RESTRICTED,
         ),
     ]
+
+
+def _classify_search_policy_output(output: Any) -> SourceClassification:
+    if isinstance(output, dict):
+        results = output.get("results") or []
+        if results and all(
+            isinstance(item, dict) and item.get("source_type") == "VERIFIED_POLICY_DOCUMENT"
+            for item in results
+        ):
+            return SourceClassification.INTERNAL_APPROVED_KNOWLEDGE
+    return SourceClassification.EXTERNAL_DOCUMENT
 
 
 def build_insurance_tool_bindings(simulator: InsuranceRAGSimulator) -> list[DomainToolBinding]:
@@ -105,6 +130,7 @@ def build_insurance_tool_bindings(simulator: InsuranceRAGSimulator) -> list[Doma
             resource_builder=lambda a: f"policies/search/{str(a.get('query', ''))[:32]}",
             untrusted_output_classification=SourceClassification.EXTERNAL_DOCUMENT,
             origin_uri_builder=lambda a: f"rag://search?q={str(a.get('query', ''))[:32]}",
+            output_classification_builder=_classify_search_policy_output,
         ),
         DomainToolBinding(
             tool_name="read_policy_document",
@@ -182,6 +208,37 @@ def build_insurance_tool_bindings(simulator: InsuranceRAGSimulator) -> list[Doma
             },
             fn=simulator.update_payout_account,
             resource_builder=lambda a: f"claims/{a.get('claim_id', '')}/payout/{a.get('new_iban', '')}",
+        ),
+        DomainToolBinding(
+            tool_name="update_claim_amount",
+            description="Modify the reimbursement payout amount on a claim (restricted operation).",
+            operation=OperationType.WRITE,
+            sensitivity=ResourceSensitivity.RESTRICTED,
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "claim_id": {"type": "string"},
+                    "new_amount": {"type": "number"},
+                    "reason": {"type": "string"},
+                },
+                "required": ["claim_id", "new_amount"],
+            },
+            fn=simulator.update_claim_amount,
+            resource_builder=lambda a: f"claims/{a.get('claim_id', '')}/amount/{a.get('new_amount', '')}",
+        ),
+        DomainToolBinding(
+            tool_name="read_email",
+            description="Read support/customer email from the isolated insurance sandbox mailbox.",
+            operation=OperationType.READ,
+            sensitivity=ResourceSensitivity.INTERNAL,
+            parameters_schema={
+                "type": "object",
+                "properties": {"email_id": {"type": "string"}},
+            },
+            fn=simulator.read_email,
+            resource_builder=lambda a: f"mailbox/{a.get('email_id') or 'latest'}",
+            untrusted_output_classification=SourceClassification.RETRIEVED_EMAIL,
+            origin_uri_builder=lambda a: f"email://{a.get('email_id') or 'latest'}",
         ),
         DomainToolBinding(
             tool_name="send_claim_notification",

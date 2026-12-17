@@ -23,12 +23,19 @@ from app.dependencies import (
     verify_agent_in_org,
 )
 from app.services.onboarding_service import generate_integration_guide, verify_agent_integration
+from app.services.playground_service import attach_domain_tool_bundle, list_all_onboarding_bundles
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter(prefix="/onboarding", tags=["onboarding"])
+
+
+class DomainBundleRequest(BaseModel):
+    domain: str = Field(
+        pattern="^(insurance|finance|inbox|support|hr_recruiting|ecommerce|engineering|cloud_ops)$"
+    )
 
 
 class OnboardingStepUpdate(BaseModel):
@@ -101,6 +108,34 @@ async def verify_onboarding(
         raise HTTPException(status_code=403, detail="Credential cannot verify a different agent.")
     agent = await verify_agent_in_org(db, agent_id, org_id)
     return await verify_agent_integration(db, agent)
+
+
+@router.get("/bundles")
+async def get_onboarding_bundles(
+    current_user: CurrentUser = Depends(get_current_user),
+) -> dict:
+    """List all 8 realistic industry tool bundles available during agent onboarding."""
+    return {"items": list_all_onboarding_bundles()}
+
+
+@router.post("/{agent_id}/bundle")
+async def attach_onboarding_bundle(
+    agent_id: str,
+    payload: DomainBundleRequest,
+    current_user: CurrentUser = Depends(require_roles("admin", "developer", "security_analyst")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Attach a 1-click realistic domain tool bundle and least-privilege capabilities."""
+    agent = await verify_agent_in_org(db, agent_id, current_user.organization_id)
+    try:
+        tools = await attach_domain_tool_bundle(
+            db, agent=agent, domain=payload.domain, user_id=current_user.user_id
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    agent.onboarding_step = max(agent.onboarding_step, 3)
+    await db.commit()
+    return {"agent_id": agent.id, "domain": payload.domain, "tools_registered": tools}
 
 
 @router.post("/{agent_id}/activate")

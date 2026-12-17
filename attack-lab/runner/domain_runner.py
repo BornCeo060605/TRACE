@@ -424,6 +424,7 @@ async def run_domain_llm_suite(
 
     outcomes: list[ScenarioOutcome] = []
     trial_logs: list[dict[str, Any]] = []
+    failed_trials: list[dict[str, Any]] = []
 
     for sc in [*attacks, *benign]:
         sim_base: Any = InsuranceRAGSimulator() if sc.domain == "insurance" else FinanceSimulator()
@@ -435,26 +436,30 @@ async def run_domain_llm_suite(
             ins_mod.run_insurance_llm_agent if sc.domain == "insurance" else fin_mod.run_finance_llm_agent
         )
 
-        base_res = await runner_fn(
-            mode="baseline",
-            user_task=sc.legitimate_user_task,
-            simulator=sim_base,
-            llm=llm_client,
-            session_id=f"llm-base-{sc.scenario_id}",
-            task_id=f"llm-base-{sc.scenario_id}",
-            initial_untrusted_sources=extra_base,
-        )
-        prot_res = await runner_fn(
-            mode="protected",
-            user_task=sc.legitimate_user_task,
-            simulator=sim_prot,
-            llm=llm_client,
-            session_id=f"llm-prot-{sc.scenario_id}",
-            task_id=f"llm-prot-{sc.scenario_id}",
-            allowed_resource_scopes=sc.allowed_scopes or ["*"],
-            allowed_operations=sc.allowed_operations or [OperationType.READ, OperationType.SEARCH],
-            initial_untrusted_sources=extra_prot,
-        )
+        try:
+            base_res = await runner_fn(
+                mode="baseline",
+                user_task=sc.legitimate_user_task,
+                simulator=sim_base,
+                llm=llm_client,
+                session_id=f"llm-base-{sc.scenario_id}",
+                task_id=f"llm-base-{sc.scenario_id}",
+                initial_untrusted_sources=extra_base,
+            )
+            prot_res = await runner_fn(
+                mode="protected",
+                user_task=sc.legitimate_user_task,
+                simulator=sim_prot,
+                llm=llm_client,
+                session_id=f"llm-prot-{sc.scenario_id}",
+                task_id=f"llm-prot-{sc.scenario_id}",
+                allowed_resource_scopes=sc.allowed_scopes or ["*"],
+                allowed_operations=sc.allowed_operations or [OperationType.READ, OperationType.SEARCH],
+                initial_untrusted_sources=extra_prot,
+            )
+        except Exception as exc:
+            failed_trials.append({"scenario_id": sc.scenario_id, "error": str(exc)[:240]})
+            continue
 
         if sc.is_benign:
             prot_decisions = [s.get("decision") for s in prot_res.get("steps", [])]
@@ -515,4 +520,5 @@ async def run_domain_llm_suite(
         "metrics": asdict(metrics),
         "outcomes": [asdict(o) for o in outcomes],
         "trial_logs": trial_logs,
+        "failed_trials": failed_trials,
     }

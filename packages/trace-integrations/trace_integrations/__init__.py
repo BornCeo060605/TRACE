@@ -13,7 +13,13 @@ from trace_integrations.llm import (
 from trace_integrations.rest import AllowlistedRestConnector
 from trace_integrations.simulators import (
     CloudInfraSimulator,
+    CloudOpsSimulator,
+    CustomerSupportSimulator,
+    EcommerceOpsSimulator,
+    EngineeringRepoSimulator,
     FinanceSimulator,
+    HRRecruitingSimulator,
+    InboxWorkspaceSimulator,
     InsuranceRAGSimulator,
     PolicyChunk,
     PolicyRAGRetriever,
@@ -22,8 +28,14 @@ from trace_integrations.simulators import (
 __all__ = [
     "AllowlistedRestConnector",
     "CloudInfraSimulator",
+    "CloudOpsSimulator",
+    "CustomerSupportSimulator",
+    "EcommerceOpsSimulator",
+    "EngineeringRepoSimulator",
     "FinanceSimulator",
     "GitHubRepoConnector",
+    "HRRecruitingSimulator",
+    "InboxWorkspaceSimulator",
     "InsuranceRAGSimulator",
     "LLMCompletion",
     "LLMConfig",

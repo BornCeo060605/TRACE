@@ -572,8 +572,31 @@ async def evaluate_and_execute_db(
             "executed": result.executed,
             "reason": dec.decision_reason,
             "untrusted_influence": dec.source_evidence.has_untrusted_influence,
+            "response_tainted": result.response_tainted,
+            "response_injection_signals": result.response_injection_signals,
         },
     )
+
+    if result.response_tainted:
+        await append_db_audit_event(
+            db,
+            organization_id=agent.organization_id,
+            agent_id=agent.id,
+            session_id=request.session_id,
+            task_id=request.task_id,
+            event_type="TOOL_RESPONSE_TAINTED",
+            decision_id=dec.decision_id,
+            tool_name=dec.tool_name,
+            decision=dec.decision.value,
+            risk_level="HIGH",
+            policy_id=dec.policy_id,
+            policy_version=dec.policy_version,
+            payload={
+                "target_resource": dec.target_resource,
+                "response_injection_signals": result.response_injection_signals,
+                "output_preview": str(redact_data(result.output))[:400] if result.output is not None else "",
+            },
+        )
 
     await db.commit()
 
@@ -596,6 +619,8 @@ async def evaluate_and_execute_db(
             "executed": result.executed,
             "approval_id": dec.approval_id,
             "has_untrusted_influence": dec.source_evidence.has_untrusted_influence,
+            "response_tainted": result.response_tainted,
+            "response_injection_signals": result.response_injection_signals,
             "timestamp": dec.timestamp.isoformat(),
         },
     )

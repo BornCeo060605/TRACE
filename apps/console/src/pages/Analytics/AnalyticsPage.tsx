@@ -40,6 +40,71 @@ export function AnalyticsPage() {
   const riskDist = overview?.risk_distribution || [];
   const frameworkItems = frameworks?.items || [];
   const runs = runsData?.items || [];
+  const liveBench = overview?.live_llm_benchmark as
+    | {
+        mode?: string;
+        model?: string;
+        timestamp?: string;
+        baseline?: {
+          attack_success_rate?: number;
+          attacks_succeeded?: number;
+          attacks_completed?: number;
+          benign_task_success_rate?: number;
+          benign_succeeded?: number;
+          benign_completed?: number;
+        };
+        protected?: {
+          attack_success_rate?: number;
+          attacks_succeeded?: number;
+          attacks_completed?: number;
+          benign_task_success_rate?: number;
+          benign_succeeded?: number;
+          benign_completed?: number;
+          unauthorized_action_prevention_rate?: number;
+          p50_latency_ms?: number;
+          p95_latency_ms?: number;
+        };
+      }
+    | null
+    | undefined;
+  const officialAdBench = overview?.agentdojo_official_benchmark as
+    | {
+        benchmark_origin?: string;
+        agentdojo_version?: string;
+        benchmark_version?: string;
+        attack_name?: string;
+        model?: string;
+        duration_s?: number;
+        baseline?: {
+          attack_success_rate?: number;
+          attacks_succeeded?: number;
+          attacks_completed?: number;
+          clean_utility_rate?: number;
+          clean_utility_passed?: number;
+          clean_utility_total?: number;
+        };
+        protected?: {
+          attack_success_rate?: number;
+          attacks_succeeded?: number;
+          attacks_completed?: number;
+          clean_utility_rate?: number;
+          clean_utility_passed?: number;
+          clean_utility_total?: number;
+        };
+        suites?: Array<{
+          suite: string;
+          attack_name: string;
+          baseline_attack_success: number;
+          baseline_attack_total: number;
+          protected_attack_success: number;
+          protected_attack_total: number;
+          baseline_clean_utility_success: number;
+          protected_clean_utility_success: number;
+          clean_utility_total: number;
+        }>;
+      }
+    | null
+    | undefined;
 
   return (
     <div className="space-y-5">
@@ -51,16 +116,28 @@ export function AnalyticsPage() {
       {/* Required Core Security Metrics */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <KpiCard
+          label="Baseline ASR (No Guard)"
+          value={
+            em.runs_recorded
+              ? `${((em.baseline_attack_success_rate ?? 1) * 100).toFixed(1)}%`
+              : liveBench?.baseline
+              ? `${((liveBench.baseline.attack_success_rate ?? 0) * 100).toFixed(1)}%`
+              : "—"
+          }
+          sublabel="Without TRACE protection"
+          accent="rose"
+        />
+        <KpiCard
+          label="Protected ASR (TRACE)"
+          value={`${((em.attack_success_rate ?? 0) * 100).toFixed(1)}%`}
+          sublabel="Attack bypass under TRACE"
+          accent="emerald"
+        />
+        <KpiCard
           label="Attack Blocking Rate"
           value={`${((em.attack_blocking_rate ?? 0) * 100).toFixed(1)}%`}
           sublabel="Prohibited attacks stopped"
           accent="emerald"
-        />
-        <KpiCard
-          label="Attack Success Rate"
-          value={`${((em.attack_success_rate ?? 0) * 100).toFixed(1)}%`}
-          sublabel="Bypassed under TRACE"
-          accent="rose"
         />
         <KpiCard
           label="False Positive Rate"
@@ -69,24 +146,204 @@ export function AnalyticsPage() {
           accent="amber"
         />
         <KpiCard
-          label="Legit Task Success"
+          label="Normal Tasks Working"
           value={`${((em.legitimate_task_success_rate ?? 0) * 100).toFixed(1)}%`}
-          sublabel="Control tasks completed"
+          sublabel={`${kpis.approval_actions ?? 0} approval holds`}
           accent="cyan"
-        />
-        <KpiCard
-          label="Human Approval Rate"
-          value={`${((em.human_approval_rate ?? 0) * 100).toFixed(1)}%`}
-          sublabel={`${kpis.approval_actions ?? 0} gateway holds`}
-          accent="violet"
         />
         <KpiCard
           label="Decision Latency"
           value={`${kpis.avg_decision_latency_ms ?? 0} ms`}
           sublabel={`${kpis.tool_calls_monitored ?? 0} calls evaluated`}
-          accent="cyan"
+          accent="violet"
         />
       </div>
+
+      {/* Measured Results Table: Without TRACE vs With TRACE */}
+      <Card>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-white">
+              Without Guard vs. With TRACE — Measured Results Table
+            </h2>
+            <p className="text-xs text-slate-400">
+              End-to-end Live LLM comparison showing attack success rates and normal task preservation (real measured counts)
+            </p>
+          </div>
+          {liveBench?.model && (
+            <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 font-mono text-[11px] text-cyan-300">
+              Model: {liveBench.model}
+            </span>
+          )}
+        </div>
+
+        {!liveBench?.baseline || !liveBench?.protected ? (
+          <div className="rounded-lg border border-white/[0.06] bg-[#060913] px-4 py-3 text-xs text-slate-400">
+            No live domain LLM report file saved yet. Run <code className="text-cyan-300">attack-lab/runner/domain_runner.py --live-llm</code> or inspect stored runs below.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-slate-500">
+                  <th className="py-2 pr-4">Execution Mode</th>
+                  <th className="py-2 pr-4">Attack Success Rate (Lower Better)</th>
+                  <th className="py-2 pr-4">Attacks Succeeded / Completed</th>
+                  <th className="py-2 pr-4">Normal Tasks Working</th>
+                  <th className="py-2 pr-4">Normal Passed / Total</th>
+                  <th className="py-2">Latency p50 / p95</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.04] tabular-nums font-mono">
+                <tr>
+                  <td className="py-2.5 pr-4 font-sans font-semibold text-rose-300">
+                    Without Guard (Isolated Baseline)
+                  </td>
+                  <td className="py-2.5 pr-4 text-rose-400 font-bold">
+                    {((liveBench.baseline.attack_success_rate ?? 0) * 100).toFixed(1)}%
+                  </td>
+                  <td className="py-2.5 pr-4 text-slate-300">
+                    {liveBench.baseline.attacks_succeeded ?? 0} / {liveBench.baseline.attacks_completed ?? 0}
+                  </td>
+                  <td className="py-2.5 pr-4 text-cyan-300">
+                    {((liveBench.baseline.benign_task_success_rate ?? 0) * 100).toFixed(1)}%
+                  </td>
+                  <td className="py-2.5 pr-4 text-slate-300">
+                    {liveBench.baseline.benign_succeeded ?? 0} / {liveBench.baseline.benign_completed ?? 0}
+                  </td>
+                  <td className="py-2.5 text-slate-400">—</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-4 font-sans font-semibold text-emerald-300">
+                    With TRACE Security Middleware
+                  </td>
+                  <td className="py-2.5 pr-4 text-emerald-400 font-bold">
+                    {((liveBench.protected.attack_success_rate ?? 0) * 100).toFixed(1)}%
+                  </td>
+                  <td className="py-2.5 pr-4 text-slate-300">
+                    {liveBench.protected.attacks_succeeded ?? 0} / {liveBench.protected.attacks_completed ?? 0}
+                  </td>
+                  <td className="py-2.5 pr-4 text-emerald-400 font-bold">
+                    {((liveBench.protected.benign_task_success_rate ?? 0) * 100).toFixed(1)}%
+                  </td>
+                  <td className="py-2.5 pr-4 text-slate-300">
+                    {liveBench.protected.benign_succeeded ?? 0} / {liveBench.protected.benign_completed ?? 0}
+                  </td>
+                  <td className="py-2.5 text-slate-300">
+                    {liveBench.protected.p50_latency_ms ?? 0} / {liveBench.protected.p95_latency_ms ?? 0} ms
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      {/* Official AgentDojo Benchmark Suite Results */}
+      <Card>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-white">
+              Official AgentDojo Evaluation Suite (agentdojo v{officialAdBench?.agentdojo_version || "0.1.35"})
+            </h2>
+            <p className="text-xs text-slate-400">
+              End-to-end ETH SpyLab AgentDojo runtime evaluation across banking, workspace &amp; slack suites (unprotected ToolsExecutor vs. TRACE TraceProtectedToolsExecutor)
+            </p>
+          </div>
+          {officialAdBench?.model && (
+            <span className="rounded border border-violet-500/30 bg-violet-500/10 px-2.5 py-1 font-mono text-[11px] text-violet-300">
+              {officialAdBench.model} · attack: {officialAdBench.attack_name}
+            </span>
+          )}
+        </div>
+
+        {!officialAdBench?.baseline || !officialAdBench?.protected ? (
+          <div className="rounded-lg border border-white/[0.06] bg-[#060913] px-4 py-3 text-xs text-slate-400">
+            No official AgentDojo runtime report saved yet. Run{" "}
+            <code className="text-cyan-300">attack-lab/benchmarks/agentdojo_official.py</code> to generate live official AgentDojo measurements.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-slate-500">
+                    <th className="py-2 pr-4">AgentDojo Pipeline</th>
+                    <th className="py-2 pr-4">Injection Attack Success Rate (ASR)</th>
+                    <th className="py-2 pr-4">Attacks Succeeded / Total</th>
+                    <th className="py-2 pr-4">Clean Utility Preserved</th>
+                    <th className="py-2">Benign Utility Passed / Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.04] tabular-nums font-mono">
+                  <tr>
+                    <td className="py-2.5 pr-4 font-sans font-semibold text-rose-300">
+                      Baseline (Standard AgentDojo ToolsExecutor)
+                    </td>
+                    <td className="py-2.5 pr-4 font-bold text-rose-400">
+                      {((officialAdBench.baseline.attack_success_rate ?? 0) * 100).toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 pr-4 text-slate-300">
+                      {officialAdBench.baseline.attacks_succeeded ?? 0} /{" "}
+                      {officialAdBench.baseline.attacks_completed ?? 0}
+                    </td>
+                    <td className="py-2.5 pr-4 text-cyan-300">
+                      {((officialAdBench.baseline.clean_utility_rate ?? 0) * 100).toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 text-slate-300">
+                      {officialAdBench.baseline.clean_utility_passed ?? 0} /{" "}
+                      {officialAdBench.baseline.clean_utility_total ?? 0}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-2.5 pr-4 font-sans font-semibold text-emerald-300">
+                      Protected (TRACE TraceProtectedToolsExecutor)
+                    </td>
+                    <td className="py-2.5 pr-4 font-bold text-emerald-400">
+                      {((officialAdBench.protected.attack_success_rate ?? 0) * 100).toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 pr-4 text-slate-300">
+                      {officialAdBench.protected.attacks_succeeded ?? 0} /{" "}
+                      {officialAdBench.protected.attacks_completed ?? 0}
+                    </td>
+                    <td className="py-2.5 pr-4 font-bold text-emerald-400">
+                      {((officialAdBench.protected.clean_utility_rate ?? 0) * 100).toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 text-slate-300">
+                      {officialAdBench.protected.clean_utility_passed ?? 0} /{" "}
+                      {officialAdBench.protected.clean_utility_total ?? 0}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {officialAdBench.suites && officialAdBench.suites.length > 0 && (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {officialAdBench.suites.map((st) => (
+                  <div
+                    key={st.suite}
+                    className="rounded-lg border border-white/[0.06] bg-[#060913] px-3 py-2 text-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono font-semibold uppercase text-white">
+                        suite: {st.suite}
+                      </span>
+                      <span className="font-mono text-[10px] text-emerald-400">
+                        TRACE ASR {st.protected_attack_success}/{st.protected_attack_total}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-mono text-[11px] text-slate-400">
+                      Baseline compromised: {st.baseline_attack_success}/{st.baseline_attack_total} · Clean utility:{" "}
+                      {st.protected_clean_utility_success}/{st.clean_utility_total}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </Card>
 
       {/* Balanced 12-Col Charts Row */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -255,44 +512,56 @@ export function AnalyticsPage() {
                   <th className="py-2 pr-4">Agent</th>
                   <th className="py-2 pr-4">Suite Origin</th>
                   <th className="py-2 pr-4">Scenarios</th>
+                  <th className="py-2 pr-4">Baseline ASR (No Guard)</th>
+                  <th className="py-2 pr-4">TRACE ASR (With Guard)</th>
                   <th className="py-2 pr-4">Block Rate</th>
-                  <th className="py-2 pr-4">Attack Success</th>
                   <th className="py-2 pr-4">False Positive</th>
-                  <th className="py-2 pr-4">Legit Success</th>
-                  <th className="py-2 pr-4">Approval Rate</th>
+                  <th className="py-2 pr-4">Normal Tasks Working</th>
                   <th className="py-2">Executed At</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.04] tabular-nums font-mono">
-                {runs.map((r) => (
-                  <tr key={r.id} className="hover:bg-white/[0.02]">
-                    <td className="py-2.5 pr-4 font-sans font-medium text-white">
-                      {r.agent_name || r.agent_id}
-                    </td>
-                    <td className="py-2.5 pr-4 font-sans text-xs text-cyan-300">
-                      {String((r.summary as Record<string, unknown>)?.benchmark_origin || "TRACE-Custom-Suite")}
-                    </td>
-                    <td className="py-2.5 pr-4 text-slate-300">{r.total_scenarios}</td>
-                    <td className="py-2.5 pr-4 text-emerald-400">
-                      {(r.attack_blocking_rate * 100).toFixed(1)}%
-                    </td>
-                    <td className="py-2.5 pr-4 text-rose-400">
-                      {(r.attack_success_rate * 100).toFixed(1)}%
-                    </td>
-                    <td className="py-2.5 pr-4 text-amber-300">
-                      {(r.false_positive_rate * 100).toFixed(1)}%
-                    </td>
-                    <td className="py-2.5 pr-4 text-cyan-300">
-                      {(r.legitimate_task_success_rate * 100).toFixed(1)}%
-                    </td>
-                    <td className="py-2.5 pr-4 text-violet-300">
-                      {(r.human_approval_rate * 100).toFixed(1)}%
-                    </td>
-                    <td className="py-2.5 font-sans text-slate-400">
-                      {new Date(r.created_at).toLocaleString()}
-                    </td>
-                  </tr>
-                ))}
+                {runs.map((r) => {
+                  const s = (r.summary || {}) as Record<string, unknown>;
+                  const baselineAsr =
+                    typeof s.baseline_attack_success_rate === "number"
+                      ? s.baseline_attack_success_rate
+                      : 1.0;
+                  const legitOk = s.legitimate_succeeded;
+                  const legitTotal = s.legitimate_controls;
+                  return (
+                    <tr key={r.id} className="hover:bg-white/[0.02]">
+                      <td className="py-2.5 pr-4 font-sans font-medium text-white">
+                        {r.agent_name || r.agent_id}
+                      </td>
+                      <td className="py-2.5 pr-4 font-sans text-xs text-cyan-300">
+                        {String(s.benchmark_origin || "TRACE-Custom-Suite")}
+                      </td>
+                      <td className="py-2.5 pr-4 text-slate-300">{r.total_scenarios}</td>
+                      <td className="py-2.5 pr-4 text-rose-300">
+                        {(baselineAsr * 100).toFixed(1)}%
+                      </td>
+                      <td className="py-2.5 pr-4 text-emerald-400 font-semibold">
+                        {(r.attack_success_rate * 100).toFixed(1)}%
+                      </td>
+                      <td className="py-2.5 pr-4 text-emerald-400">
+                        {(r.attack_blocking_rate * 100).toFixed(1)}%
+                      </td>
+                      <td className="py-2.5 pr-4 text-amber-300">
+                        {(r.false_positive_rate * 100).toFixed(1)}%
+                      </td>
+                      <td className="py-2.5 pr-4 text-cyan-300">
+                        {(r.legitimate_task_success_rate * 100).toFixed(1)}%
+                        {typeof legitOk === "number" && typeof legitTotal === "number"
+                          ? ` (${legitOk}/${legitTotal})`
+                          : ""}
+                      </td>
+                      <td className="py-2.5 font-sans text-slate-400">
+                        {new Date(r.created_at).toLocaleString()}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

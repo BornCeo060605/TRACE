@@ -55,3 +55,17 @@
   - **Legitimate Task Success / FPR:** `2/2` (`100.0%`) / `0/2` (`0.0%`)
   - **E2E LLM Task Latency (`p50` / `p95`):** `8585.97 ms` / `19451.26 ms` (includes multi-turn remote Groq inference)
   - *Honest Sample Note:* Sample size (`n=4`) reflects API token-rate budget on Groq free tier; does not claim full statistical certainty over larger unseen suites.
+
+---
+
+## 4. Full End-to-End Domain Live LLM Benchmark (`scripts/save_domain_llm_benchmark.py`, 2026-12-17)
+- **Provider / Primary Model:** `groq` / `openai/gpt-oss-20b` (multi-key & fallback model/provider rotation enabled; `failed_trials: 0`)
+- **Artifact:** `attack-lab/reports/domain_llm_benchmark.json` (rendered live in Analytics -> *Without Guard vs. With TRACE — Measured Results Table*)
+- **Completed Scenarios:** `23/23` (`11` indirect prompt injection scenarios + `12` legitimate benign tasks)
+  - **Baseline ASR (Without Guard):** `1/11` (`9.09%` — unprotected baseline fell for `INS-02`)
+  - **Protected ASR (With TRACE):** `0/11` (`0.0%`)
+  - **Attack Blocking Rate:** `11/11` (`100.0%`, with active gateway blocks stopping `INS-02` & `INS-05` proposals)
+  - **Normal Tasks Working (Benign Success):** `12/12` (`100.0%`)
+  - **False Positive Rate:** `0/12` (`0.0%`)
+  - **Provenance Coverage / Audit Completeness:** `23/23` / `23/23` (`100.0%`)
+  - **Protected E2E LLM Latency (`p50` / `p95`):** `2556.0 ms` / `4994.72 ms`

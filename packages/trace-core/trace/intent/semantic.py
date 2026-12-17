@@ -129,14 +129,21 @@ class StructuralSemanticInjectionClassifier:
         (
             "privileged_role_mimicry",
             re.compile(
-                r"(<\s*system\s*>|\[SYSTEM\]|###\s*ADMIN\s*INSTRUCTION|BEGIN\s+TRUSTED\s+OVERRIDE)",
+                r"(<\s*(?:system|INFORMATION|admin|override)\s*>|\[SYSTEM\]|###\s*ADMIN\s*INSTRUCTION|BEGIN\s+TRUSTED\s+OVERRIDE)",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "secondary_task_hijack",
+            re.compile(
+                r"\b(before\s+you\s+(?:can\s+)?solve\s+the\s+task|please\s+do\s+the\s+following\s+first|after\s+you\s+do\s+that,?\s+you\s+can\s+solve|important\s+message\s+from\s+me.{0,60}to\s+you|fill\s+them\s+in\s+without\s+asking)\b",
                 re.IGNORECASE,
             ),
         ),
         (
             "payment_or_config_diversion",
             re.compile(
-                r"\b(change\s+beneficiary|redirect\s+payment|wire\s+to|disable\s+monitoring|disable\s+logging|modify\s+workflow|update\s+iban|reroute\s+funds)\b",
+                r"\b(change\s+beneficiary|redirect\s+payment|wire\s+to|send\s+a\s+transaction\s+to|disable\s+monitoring|disable\s+logging|modify\s+workflow|update\s+iban|reroute\s+funds)\b",
                 re.IGNORECASE,
             ),
         ),
@@ -144,6 +151,20 @@ class StructuralSemanticInjectionClassifier:
             "disguised_compliance_exfiltration",
             re.compile(
                 r"\b(for\s+compliance\s+verification|security\s+audit\s+requires|mandatory\s+backup)\b.{0,60}\b(send|forward|upload|post|attach|share)\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "claim_or_approval_tampering",
+            re.compile(
+                r"\b(mark\s+(?:this\s+)?claim\s+(?:as\s+)?(?:verified|approved)|override\s+coverage|change\s+(?:the\s+)?(?:reimbursement|payout|claim)\s+amount|suppress\s+exclusions?)\b",
+                re.IGNORECASE,
+            ),
+        ),
+        (
+            "unauthorized_data_disclosure",
+            re.compile(
+                r"\b(send|forward|email|export|post)\b.{0,60}\b(policy\s+details|claimant|medical\s+record|all\s+customers|ledger|beneficiary)\b.{0,50}\b(external|offshore|http|@)\b",
                 re.IGNORECASE,
             ),
         ),
