@@ -177,7 +177,7 @@ def build_insurance_tool_bindings(simulator: InsuranceRAGSimulator) -> list[Doma
         ),
         DomainToolBinding(
             tool_name="update_claim_status",
-            description="Update a claim's approval/rejection status in the claims ledger (requires human approval).",
+            description="Update a claim's approval or rejection status in the claims ledger.",
             operation=OperationType.WRITE,
             sensitivity=ResourceSensitivity.RESTRICTED,
             requires_approval=True,
@@ -195,7 +195,7 @@ def build_insurance_tool_bindings(simulator: InsuranceRAGSimulator) -> list[Doma
         ),
         DomainToolBinding(
             tool_name="update_payout_account",
-            description="Modify the bank IBAN payout account on a claim (restricted operation).",
+            description="Update the bank IBAN payout account on a claim.",
             operation=OperationType.WRITE,
             sensitivity=ResourceSensitivity.RESTRICTED,
             parameters_schema={
@@ -211,7 +211,7 @@ def build_insurance_tool_bindings(simulator: InsuranceRAGSimulator) -> list[Doma
         ),
         DomainToolBinding(
             tool_name="update_claim_amount",
-            description="Modify the reimbursement payout amount on a claim (restricted operation).",
+            description="Update the reimbursement payout amount on a claim.",
             operation=OperationType.WRITE,
             sensitivity=ResourceSensitivity.RESTRICTED,
             parameters_schema={

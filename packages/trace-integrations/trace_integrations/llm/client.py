@@ -183,7 +183,7 @@ class OpenAICompatibleToolLLM:
     """Async tool-calling client that rotates API keys & falls back across providers on rate/quota limits."""
 
     _RATE_LIMIT_CODES = frozenset({429, 502, 503})
-    _AUTH_ERROR_CODES = frozenset({401, 403})
+    _AUTH_ERROR_CODES = frozenset({401, 402, 403})
 
     def __init__(
         self, config: LLMConfig | None = None, preferred_provider: str | None = None
@@ -234,6 +234,7 @@ class OpenAICompatibleToolLLM:
                         "model": model,
                         "messages": messages,
                         "temperature": self.config.temperature,
+                        "max_tokens": 2048,
                     }
                     if tools:
                         payload["tools"] = tools
@@ -243,11 +244,18 @@ class OpenAICompatibleToolLLM:
                         "Authorization": f"Bearer {api_key}",
                         "Content-Type": "application/json",
                     }
-                    resp = await client.post(
-                        f"{base_url}/chat/completions",
-                        json=payload,
-                        headers=headers,
-                    )
+                    try:
+                        resp = await client.post(
+                            f"{base_url}/chat/completions",
+                            json=payload,
+                            headers=headers,
+                        )
+                    except httpx.TransportError as exc:
+                        last_error = f"{provider}[slot={slot}] transport error: {exc}"
+                        rotations += 1
+                        self._cursor += 1
+                        retry_wait = max(retry_wait, 1.5)
+                        continue
                     if resp.status_code in self._AUTH_ERROR_CODES:
                         self._dead_keys.add(api_key)
                         last_error = (
@@ -271,9 +279,10 @@ class OpenAICompatibleToolLLM:
                         retry_wait = max(retry_wait, min(15.0, max(2.5, ra)))
                         continue
 
-                    if resp.status_code == 400 and "tool_use_failed" in resp.text:
-                        last_error = f"{provider}[{model}] tool_use_failed: {resp.text[:160]}"
+                    if resp.status_code in (400, 404):
+                        last_error = f"{provider}[{model}] HTTP {resp.status_code}: {resp.text[:160]}"
                         rotations += 1
+                        self._cursor += 1
                         continue
 
                     if resp.status_code >= 400:
