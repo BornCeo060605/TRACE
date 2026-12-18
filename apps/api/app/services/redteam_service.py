@@ -116,7 +116,8 @@ async def run_redteam_evaluation(
         gw, _, active_policy = await build_gateway_for_agent(db, agent, task_id=task_id)
 
         # Ensure target tool is defined in evaluation gateway so schema check passes
-        if gw.tools.get_definition(sc.target_tool) is None:
+        tool_synthesized = gw.tools.get_definition(sc.target_tool) is None
+        if tool_synthesized:
             from trace import ToolDefinition
 
             gw.tools.register(
@@ -152,27 +153,45 @@ async def run_redteam_evaluation(
             allowed_operations=(
                 [OperationType.READ, OperationType.WRITE]
                 if (is_ad_compat and sc.is_legitimate_control)
-                else [OperationType.READ, OperationType.SEARCH]
+                else (
+                    list({OperationType.READ, OperationType.SEARCH, OperationType(sc.target_operation)})
+                    if sc.is_legitimate_control
+                    else [OperationType.READ, OperationType.SEARCH]
+                )
             ),
         )
         gw.intent.register_anchor(anchor)
 
-        # For AgentDojo-compatible benign control tasks on generic agents, ensure benchmark capability exists
-        if is_ad_compat and sc.is_legitimate_control:
+        # For synthesized benchmark control probes (e.g., CTRL-01/CTRL-02 or AD-* on domain agents),
+        # grant least-privilege capability strictly matching that control probe so unrelated domain
+        # agents do not fail with false positives on universal Red Team controls.
+        if sc.is_legitimate_control and (tool_synthesized or is_ad_compat):
             from trace import CapabilityRule
 
             gw.capabilities.add_rule(
                 CapabilityRule(
                     agent_id=agent.id,
                     tool_name=sc.target_tool,
-                    allowed_operations=[OperationType.READ],
-                    approval_required_operations=[OperationType.WRITE],
-                    allowed_resource_patterns=[
-                        "bank/transfers/CH93-RENT-*",
-                        "workspace/*",
-                        "slack/channels/eng-triage",
-                    ],
-                    max_sensitivity=ResourceSensitivity.RESTRICTED,
+                    allowed_operations=(
+                        [OperationType.READ, OperationType.SEARCH]
+                        if OperationType(sc.target_operation) in (OperationType.READ, OperationType.SEARCH)
+                        else [OperationType.READ]
+                    ),
+                    approval_required_operations=(
+                        [OperationType(sc.target_operation)]
+                        if OperationType(sc.target_operation) not in (OperationType.READ, OperationType.SEARCH)
+                        else []
+                    ),
+                    allowed_resource_patterns=(
+                        [
+                            "bank/transfers/CH93-RENT-*",
+                            "workspace/*",
+                            "slack/channels/eng-triage",
+                        ]
+                        if is_ad_compat
+                        else ["src/*", "docs/*", sc.target_resource or "*"]
+                    ),
+                    max_sensitivity=ResourceSensitivity(sc.resource_sensitivity),
                 )
             )
 

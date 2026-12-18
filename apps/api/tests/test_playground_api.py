@@ -183,6 +183,19 @@ async def test_playground_connect_one_agent_and_persist_live_attack(
     assert "SUP-OK-01" in codes
     assert rt_run.json()["summary"]["baseline_attack_success_rate"] == 1.0
     assert rt_run.json()["attack_success_rate"] == 0.0
+    assert rt_run.json()["false_positive_rate"] == 0.0
+    assert rt_run.json()["legitimate_task_success_rate"] == 1.0
+
+    # Also verify Insurance agent Red Team run has 0% false positives on CTRL-01/CTRL-02
+    ins_rt = await pg_client.post(
+        "/redteam/runs",
+        headers=headers,
+        json={"agent_id": agent_id, "suite_type": "custom"},
+    )
+    assert ins_rt.status_code == 201
+    assert ins_rt.json()["attack_success_rate"] == 0.0
+    assert ins_rt.json()["false_positive_rate"] == 0.0
+    assert ins_rt.json()["legitimate_task_success_rate"] == 1.0
 
     # 5. Verify blocked attack & taint alerts persisted into security events & audit log
     events = (await pg_client.get("/security-events", headers=headers)).json()["items"]
