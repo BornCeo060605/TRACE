@@ -98,6 +98,14 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify(body),
     }),
+  deleteAgent: (agentId: string) =>
+    request<{ deleted: boolean; agent_id: string }>(`/agents/${agentId}`, {
+      method: "DELETE",
+    }),
+  resetAgentsDemo: () =>
+    request<{ reset: boolean; removed_agents: number }>("/agents/reset-demo", {
+      method: "POST",
+    }),
   rotateCredential: (agentId: string, name: string) =>
     request<{ id: string; api_key: string; key_prefix: string }>(
       `/agents/${agentId}/credentials?name=${encodeURIComponent(name)}`,

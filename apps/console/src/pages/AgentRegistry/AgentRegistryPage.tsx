@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { KeyRound, RefreshCw } from "lucide-react";
+import { KeyRound, RefreshCw, Trash2 } from "lucide-react";
 import { api } from "@/services/api";
 import { Card, EmptyState, PageHeader, StatusBadge } from "@/components/ui/Primitives";
 import type { Agent } from "@/types/trace";
@@ -42,6 +42,24 @@ export function AgentRegistryPage() {
     },
   });
 
+  const removeAgent = useMutation({
+    mutationFn: (id: string) => api.deleteAgent(id),
+    onSuccess: () => {
+      setSelectedAgentId(null);
+      qc.invalidateQueries({ queryKey: ["agents"] });
+      qc.invalidateQueries({ queryKey: ["playground-catalog"] });
+      qc.invalidateQueries({ queryKey: ["analytics-overview"] });
+    },
+  });
+
+  const resetAll = useMutation({
+    mutationFn: () => api.resetAgentsDemo(),
+    onSuccess: () => {
+      setSelectedAgentId(null);
+      qc.invalidateQueries();
+    },
+  });
+
   const agents = data?.items || [];
 
   return (
@@ -50,12 +68,25 @@ export function AgentRegistryPage() {
         title="Agent Registry"
         subtitle="Inspect registered agents, framework adapters, credentials, and real TRACE security coverage."
         actions={
-          <Link
-            to="/onboarding"
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
-          >
-            + Onboard New Agent
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {agents.length > 0 && (
+              <button
+                type="button"
+                onClick={() => resetAll.mutate()}
+                disabled={resetAll.isPending}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/20 disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {resetAll.isPending ? "Clearing..." : "Clear Connected Agents"}
+              </button>
+            )}
+            <Link
+              to="/onboarding"
+              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
+            >
+              + Onboard New Agent
+            </Link>
+          </div>
         }
       />
 
@@ -162,18 +193,28 @@ export function AgentRegistryPage() {
                   <h3 className="text-base font-semibold text-white">
                     {(detail.agent as Agent).name}
                   </h3>
-                  <button
-                    onClick={() => {
-                      const ag = detail.agent as Agent;
-                      toggleStatus.mutate({
-                        id: ag.id,
-                        status: ag.status === "active" ? "suspended" : "active",
-                      });
-                    }}
-                    className="rounded border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
-                  >
-                    {(detail.agent as Agent).status === "active" ? "Suspend" : "Activate"}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        const ag = detail.agent as Agent;
+                        toggleStatus.mutate({
+                          id: ag.id,
+                          status: ag.status === "active" ? "suspended" : "active",
+                        });
+                      }}
+                      className="rounded border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
+                    >
+                      {(detail.agent as Agent).status === "active" ? "Suspend" : "Activate"}
+                    </button>
+                    <button
+                      onClick={() => removeAgent.mutate((detail.agent as Agent).id)}
+                      disabled={removeAgent.isPending}
+                      className="inline-flex items-center gap-1 rounded border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-200 hover:bg-rose-500/20 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                      Remove
+                    </button>
+                  </div>
                 </div>
                 <div className="text-xs text-slate-400">
                   Policy:{" "}

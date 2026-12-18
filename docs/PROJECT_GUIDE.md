@@ -135,16 +135,26 @@ Shared LangGraph tool-calling runner (`common_langgraph_runner.py`) supporting:
 - SQLAlchemy async persistence: SQLite locally (`trace_local.db`) or PostgreSQL/Redis in production Docker deployments.
 - Real-time Server-Sent Events (SSE) stream via `event_bus.py`.
 
-### 4.8 `apps/console/` — Enterprise Security Console UI
-React 18 + TypeScript + Vite + Tailwind CSS + React Flow + Recharts:
-- **Landing Showcase:** Interactive 3D orbital entry (`LandingPage.tsx`) leading into login (`admin@trace.sec` / `TraceAdmin!2026`).
-- **Overview (`/`):** Live measured metrics from persisted database activity (zero fake metrics).
-- **Onboarding (`/onboarding`):** Register an external or bundle agent with realistic `trace_sk_...` credentials (no fake pre-connected agents seeded on boot).
-- **Agents (`/agents`), Tools (`/tools`), Policies (`/policies`), Integrations (`/integrations`):** Inspect connected agents, registered tool capabilities, policy versions, and SDK/MCP snippets.
-- **Agent Playground (`/playground`):** 3-zone interactive workbench across all **8 domain bundles** (`insurance`, `finance`, `inbox`, `support`, `hr_recruiting`, `ecommerce`, `engineering`, `cloud_ops`), with **10 indirect attacks + 3 clean tasks per bundle** (`80` total attacks), live custom attack editor, **Side-by-Side Unprotected Baseline vs. TRACE Security Gateway** comparison, governance breakdown (`ALLOWED` / `HUMAN APPROVAL` / `BLOCKED`), provenance evidence, and hash-chained audit logs.
-- **Live Security Monitor (`/monitor`) & Threat Investigation (`/threats`):** Real-time event feed and React Flow **Source-to-Action Provenance Graph** (`Intent Anchor → Provenance Source → Retrieved Context → Tool Proposal → TRACE Evaluation → Decision → Outcome`).
-- **Approval Center (`/approvals`):** Reviewer queue for approving or rejecting `HUMAN_APPROVAL` actions bound to canonical `action_hash`.
-- **Red Team Lab (`/redteam`) & Analytics (`/analytics`):** Run scenario benchmarks and view honest, numerator/denominator evaluation results alongside AgentDojo benchmarks.
+### 4.8 `apps/console/` — Enterprise Security Console UI (All 15 Pages)
+React 18 + TypeScript + Vite + Tailwind CSS v4 + React Flow (`@xyflow/react`) + Recharts:
+
+| # | Page | Route / Entry | What It Does |
+| :-: | :--- | :--- | :--- |
+| 1 | **Landing Showcase** (`LandingPage`) | Entry screen | Interactive 3D orbital visual entry (`Open TRACE Console` / `Enter Homepage`) introducing TRACE Triad and universal framework compatibility. |
+| 2 | **Login & Tenant Auth** (`LoginPage`) | Auth gate | Email/password JWT login (`admin@trace.sec` / `TraceAdmin!2026`) or new organization signup (`Provision & Launch Console`). |
+| 3 | **Overview** (`DashboardPage`) | `/` | *Security Posture Overview*: KPI cards, Policy Decision Distribution, Risk & Evaluation Posture, and Recent Gateway Security Decisions computed strictly from persisted DB events. |
+| 4 | **Live Security Monitor** (`SecurityMonitorPage`) | `/monitor` | *Live Security Monitor & Agent Runner*: Real-time `SSE Stream Connected` telemetry table plus an interactive tool-call dispatcher (`Legitimate Read (ALLOW)`, `Indirect Injection Attack (BLOCK)`, `Sensitive Action (HUMAN_APPROVAL)` presets + custom inputs). |
+| 5 | **Approval Center** (`ApprovalCenterPage`) | `/approvals` | Reviewer queue displaying pending `HUMAN_APPROVAL` requests, canonical SHA-256 `action_hash`, justification comment box, **`Approve & Execute`**, and **`Reject`** actions. |
+| 6 | **Threat Investigation** (`ThreatInvestigationPage`) | `/threats` | Expandable security incidents showing a React Flow **Source-to-Action Provenance Graph** (`Intent Anchor → Provenance Source → Retrieved Context → Decision → Outcome`), timeline, and SHA-256 hash-chained Audit Lineage viewer (`prev_hash` → `event_hash`). |
+| 7 | **Agents** (`AgentRegistryPage`) | `/agents` | *Agent Registry*: Filterable table of onboarded agents, status toggle (`Suspend`/`Activate`), credential rotation/revocation, **`Remove`** per agent, and **`Clear Connected Agents`** workspace reset. |
+| 8 | **Onboard Agent** (`AgentOnboardingPage`) | `/onboarding` | 8-step guided external agent wizard (`Register AI Agent` → `trace_sk_...` credential → `Connect Tools` via domain bundles or manual custom schemas → live SDK/MCP snippets → verification). |
+| 9 | **Integrations** (`IntegrationsPage`) | `/integrations` | *Integration Center & Coverage Matrix*: Shows active agent integrations, adapter coverage (`LangGraph`, `CrewAI`, `AutoGen`, `OpenAI Agents`, `Google ADK`, `MCP`, `REST`, `Custom Python`), and enforcement boundaries. |
+| 10 | **Tools & Capabilities** (`ToolManagerPage`) | `/tools` | *Tools & Capability Manager*: Register new protected tool JSON schemas and inspect per-agent least-privilege capability rules across operations and sensitivity levels. |
+| 11 | **Policies** (`PolicyManagementPage`) | `/policies` | *Policy Management & Simulator*: Inspect versioned deterministic policies (`default-secure`, `strict`, `readonly`) and run dry-run rule simulations against test payloads. |
+| 12 | **Red Team Lab** (`RedTeamLabPage`) | `/redteam` | Executes `TRACE Custom Suite`, `AgentDojo-Compat Suite`, or custom injection cases side-by-side (`Baseline` vs. `Protected`) and records `EvaluationRun` metrics. |
+| 13 | **Agent Playground** (`AgentPlaygroundPage`) | `/playground` | 3-zone live LLM comparison workbench across all **8 domain bundles** (`insurance`, `finance`, `inbox`, `support`, `hr_recruiting`, `ecommerce`, `engineering`, `cloud_ops`), **80 indirect attacks** (`10` per domain), **24 clean tasks** (`3` per domain), custom untrusted surface injection, **Without TRACE vs. With TRACE**, **Why Decisions**, **Evidence Sources**, and **Audit Log**. |
+| 14 | **Analytics** (`AnalyticsPage`) | `/analytics` | *Security Analytics & Performance*: Displays the `Without Guard vs. With TRACE` Domain LLM table, **Official AgentDojo (`agentdojo v0.1.35`)** suite comparison, Gateway Decision Telemetry charts, Framework Integration Coverage, and Red Team evaluation history. |
+| 15 | **Settings** (`SettingsPage`) | `/settings` | *Platform Settings & Security Posture*: Tenant isolation details, signed-in RBAC role, credential hashing guarantees, and append-only audit scope notes. |
 
 ### 4.9 `attack-lab/` — Evaluation Harness, CI Gate & Benchmarks
 - **`scenarios/catalog.py` & `scenarios/domain_suite.py`**: `15` core red-team attacks + `11` domain indirect injections + `2` core framework security tests (`CORE-01` approval replay tampering, `CORE-02` cross-agent violation) + `12` benign control tasks.

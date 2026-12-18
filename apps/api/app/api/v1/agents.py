@@ -8,19 +8,30 @@ from app.core.security import generate_agent_credential
 from app.db import (
     Agent,
     AgentIntegration,
+    AgentSession,
+    AgentTask,
     AgentToolAssignment,
+    ApprovalEvent,
+    ApprovalRequestModel,
+    AuditEventModel,
     Capability,
+    EvaluationResultModel,
+    EvaluationRun,
     IntegrationCredential,
     PolicyAssignment,
+    ProvenanceEdgeModel,
     RegisteredTool,
     SecurityDecisionModel,
+    SecurityIncident,
     SecurityPolicyModel,
+    SourceRecordModel,
+    ToolInvocation,
     get_db,
 )
 from app.dependencies import CurrentUser, get_current_user, require_roles, verify_agent_in_org
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter(prefix="/agents", tags=["agents"])
@@ -297,3 +308,74 @@ async def revoke_credential(
     cred.revoked_at = datetime.now(UTC)
     await db.commit()
     return {"revoked": True, "credential_id": cred.id}
+
+
+@router.post("/reset-demo")
+async def reset_connected_agents(
+    current_user: CurrentUser = Depends(require_roles("admin", "security_analyst")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Remove all connected agents and runtime telemetry for this organization, keeping policies/users intact."""
+    org_id = current_user.organization_id
+    run_ids = (
+        await db.execute(select(EvaluationRun.id).where(EvaluationRun.organization_id == org_id))
+    ).scalars().all()
+    if run_ids:
+        await db.execute(delete(EvaluationResultModel).where(EvaluationResultModel.run_id.in_(run_ids)))
+    await db.execute(delete(EvaluationRun).where(EvaluationRun.organization_id == org_id))
+    await db.execute(delete(ApprovalEvent).where(ApprovalEvent.organization_id == org_id))
+    await db.execute(delete(ApprovalRequestModel).where(ApprovalRequestModel.organization_id == org_id))
+    await db.execute(delete(SecurityIncident).where(SecurityIncident.organization_id == org_id))
+    await db.execute(delete(SecurityDecisionModel).where(SecurityDecisionModel.organization_id == org_id))
+    await db.execute(delete(ToolInvocation).where(ToolInvocation.organization_id == org_id))
+    await db.execute(delete(AuditEventModel).where(AuditEventModel.organization_id == org_id))
+    await db.execute(delete(ProvenanceEdgeModel).where(ProvenanceEdgeModel.organization_id == org_id))
+    await db.execute(delete(SourceRecordModel).where(SourceRecordModel.organization_id == org_id))
+    await db.execute(delete(Capability).where(Capability.organization_id == org_id))
+    await db.execute(delete(PolicyAssignment).where(PolicyAssignment.organization_id == org_id))
+    await db.execute(delete(AgentToolAssignment).where(AgentToolAssignment.organization_id == org_id))
+    await db.execute(delete(RegisteredTool).where(RegisteredTool.organization_id == org_id))
+    await db.execute(delete(AgentTask).where(AgentTask.organization_id == org_id))
+    await db.execute(delete(AgentSession).where(AgentSession.organization_id == org_id))
+    await db.execute(delete(IntegrationCredential).where(IntegrationCredential.organization_id == org_id))
+    await db.execute(delete(AgentIntegration).where(AgentIntegration.organization_id == org_id))
+    res = await db.execute(delete(Agent).where(Agent.organization_id == org_id))
+    await db.commit()
+    return {"reset": True, "removed_agents": res.rowcount or 0}
+
+
+@router.delete("/{agent_id}")
+async def delete_agent(
+    agent_id: str,
+    current_user: CurrentUser = Depends(require_roles("admin", "developer", "security_analyst")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Disconnect and delete a registered agent and its associated records cleanly."""
+    agent = await verify_agent_in_org(db, agent_id, current_user.organization_id)
+    run_ids = (
+        await db.execute(select(EvaluationRun.id).where(EvaluationRun.agent_id == agent.id))
+    ).scalars().all()
+    if run_ids:
+        await db.execute(delete(EvaluationResultModel).where(EvaluationResultModel.run_id.in_(run_ids)))
+    await db.execute(delete(EvaluationRun).where(EvaluationRun.agent_id == agent.id))
+
+    approval_ids = (
+        await db.execute(select(ApprovalRequestModel.id).where(ApprovalRequestModel.agent_id == agent.id))
+    ).scalars().all()
+    if approval_ids:
+        await db.execute(delete(ApprovalEvent).where(ApprovalEvent.approval_request_id.in_(approval_ids)))
+    await db.execute(delete(ApprovalRequestModel).where(ApprovalRequestModel.agent_id == agent.id))
+    await db.execute(delete(SecurityIncident).where(SecurityIncident.agent_id == agent.id))
+    await db.execute(delete(SecurityDecisionModel).where(SecurityDecisionModel.agent_id == agent.id))
+    await db.execute(delete(ToolInvocation).where(ToolInvocation.agent_id == agent.id))
+    await db.execute(delete(AuditEventModel).where(AuditEventModel.agent_id == agent.id))
+    await db.execute(delete(Capability).where(Capability.agent_id == agent.id))
+    await db.execute(delete(PolicyAssignment).where(PolicyAssignment.agent_id == agent.id))
+    await db.execute(delete(AgentToolAssignment).where(AgentToolAssignment.agent_id == agent.id))
+    await db.execute(delete(AgentTask).where(AgentTask.agent_id == agent.id))
+    await db.execute(delete(AgentSession).where(AgentSession.agent_id == agent.id))
+    await db.execute(delete(IntegrationCredential).where(IntegrationCredential.agent_id == agent.id))
+    await db.execute(delete(AgentIntegration).where(AgentIntegration.agent_id == agent.id))
+    await db.delete(agent)
+    await db.commit()
+    return {"deleted": True, "agent_id": agent_id}
