@@ -4,11 +4,13 @@
 *One Framework. Any Agent. Every Action Governed.*
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7.svg)](https://trace-security-platform.onrender.com)
+[![Demo Media](https://img.shields.io/badge/Demo%20Video%20%26%20Screenshots-Google%20Drive-4285F4.svg)](https://drive.google.com/drive/folders/1Rrb6MIW56lxR6lCZOlcXefTlBgVeOeJq?usp=sharing)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](./pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](./apps/api)
 [![React Console](https://img.shields.io/badge/Console-React%20%2B%20TypeScript-61DAFB.svg)](./apps/console)
 
-**Live Deployment:** https://trace-security-platform.onrender.com *(Demo Login: `admin@trace.sec` / `TraceAdmin!2026`)*
+**Live Deployment:** https://trace-security-platform.onrender.com *(Demo Login: `admin@trace.sec` / `TraceAdmin!2026`)*  
+**Demo Video & Screenshots:** [Watch Demo Video & View Screenshots (Google Drive)](https://drive.google.com/drive/folders/1Rrb6MIW56lxR6lCZOlcXefTlBgVeOeJq?usp=sharing)
 
 ---
 
