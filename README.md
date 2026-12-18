@@ -3,9 +3,12 @@
 **Trace the Source. Verify the Intent. Control the Action.**  
 *One Framework. Any Agent. Every Action Governed.*
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-46E3B7.svg)](https://trace-security-platform.onrender.com)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](./pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](./apps/api)
 [![React Console](https://img.shields.io/badge/Console-React%20%2B%20TypeScript-61DAFB.svg)](./apps/console)
+
+**Live Deployment:** https://trace-security-platform.onrender.com *(Demo Login: `admin@trace.sec` / `TraceAdmin!2026`)*
 
 ---
 
