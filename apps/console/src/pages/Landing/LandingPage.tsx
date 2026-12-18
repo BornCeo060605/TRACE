@@ -96,7 +96,7 @@ function OrbitVortexCanvas({
       smoothScroll += (scrollRef.current - smoothScroll) * 0.06;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = "rgba(3, 4, 8, 0.34)";
+      ctx.fillStyle = "rgba(9, 9, 11, 0.34)";
       ctx.fillRect(0, 0, width, height);
 
       const cx = width / 2 + pointerRef.current.nx * 18;
@@ -109,10 +109,10 @@ function OrbitVortexCanvas({
       const horizonR = Math.min(width, height) * 0.215 * ringZoom;
       const glow = ctx.createRadialGradient(cx, cy, horizonR * 0.55, cx, cy, horizonR * 2.15);
       glow.addColorStop(0, "rgba(0, 0, 0, 0.98)");
-      glow.addColorStop(0.42, "rgba(6, 8, 16, 0.92)");
+      glow.addColorStop(0.42, "rgba(17, 17, 20, 0.92)");
       glow.addColorStop(0.54, `rgba(226, 232, 240, ${0.14 + gravityStrength * 0.18})`);
-      glow.addColorStop(0.68, `rgba(139, 92, 246, ${0.08 + gravityStrength * 0.12})`);
-      glow.addColorStop(1, "rgba(3, 4, 8, 0)");
+      glow.addColorStop(0.68, `rgba(59, 130, 246, ${0.08 + gravityStrength * 0.12})`);
+      glow.addColorStop(1, "rgba(9, 9, 11, 0)");
 
       ctx.beginPath();
       ctx.arc(cx, cy, horizonR * 2.2, 0, Math.PI * 2);
@@ -169,7 +169,7 @@ function OrbitVortexCanvas({
         if (p.hue === "cyan") {
           ctx.fillStyle = `rgba(165, 243, 252, ${a * 0.8})`;
         } else if (p.hue === "violet") {
-          ctx.fillStyle = `rgba(196, 181, 253, ${a * 0.82})`;
+          ctx.fillStyle = `rgba(96, 165, 250, ${a * 0.82})`;
         } else {
           ctx.fillStyle = `rgba(248, 250, 252, ${a})`;
         }
@@ -182,9 +182,9 @@ function OrbitVortexCanvas({
 
       // Event horizon dark core occluder so text reads crisply
       const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, horizonR * 0.96);
-      coreGrad.addColorStop(0, "rgba(3, 4, 8, 0.98)");
-      coreGrad.addColorStop(0.75, "rgba(3, 4, 8, 0.92)");
-      coreGrad.addColorStop(1, "rgba(3, 4, 8, 0)");
+      coreGrad.addColorStop(0, "rgba(9, 9, 11, 0.98)");
+      coreGrad.addColorStop(0.75, "rgba(9, 9, 11, 0.92)");
+      coreGrad.addColorStop(1, "rgba(9, 9, 11, 0)");
       ctx.beginPath();
       ctx.arc(cx, cy, horizonR, 0, Math.PI * 2);
       ctx.fillStyle = coreGrad;
@@ -273,7 +273,7 @@ export function LandingPage({ onEnterConsole }: { onEnterConsole: () => void }) 
 
   return (
     <div
-      className="relative min-h-screen select-none bg-[#030408] text-slate-100"
+      className="relative min-h-screen select-none bg-[#09090b] text-slate-100"
       onPointerDown={() => setPulling(true)}
       onPointerUp={() => setPulling(false)}
       onPointerCancel={() => setPulling(false)}
@@ -281,7 +281,7 @@ export function LandingPage({ onEnterConsole }: { onEnterConsole: () => void }) 
       <OrbitVortexCanvas pulling={pulling} scrollProgress={scrollProgress} />
 
       {/* Minimal Pill Navigation Bar */}
-      <header className="fixed inset-x-0 top-0 z-30 border-b border-white/[0.06] bg-[#030408]/65 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-30 border-b border-white/[0.06] bg-[#09090b]/65 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5 lg:px-10">
           <div className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/[0.06]">
@@ -350,7 +350,7 @@ export function LandingPage({ onEnterConsole }: { onEnterConsole: () => void }) 
           <button
             type="button"
             onClick={onEnterConsole}
-            className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-semibold tracking-wide text-slate-950 shadow-[0_0_30px_rgba(255,255,255,0.22)] transition hover:scale-[1.02] hover:bg-slate-100"
+            className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-semibold tracking-wide text-zinc-950 shadow-[0_0_30px_rgba(255,255,255,0.22)] transition hover:scale-[1.02] hover:bg-slate-100"
           >
             Open TRACE Console
             <ArrowRight className="h-3.5 w-3.5" />
@@ -358,7 +358,7 @@ export function LandingPage({ onEnterConsole }: { onEnterConsole: () => void }) 
           <button
             type="button"
             onClick={() => scrollToSection("architecture")}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#090d18]/80 px-6 py-2.5 text-xs font-semibold text-slate-200 backdrop-blur transition hover:border-white/35 hover:text-white"
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#121216]/80 px-6 py-2.5 text-xs font-semibold text-slate-200 backdrop-blur transition hover:border-white/35 hover:text-white"
           >
             How It Works
           </button>
@@ -398,7 +398,7 @@ export function LandingPage({ onEnterConsole }: { onEnterConsole: () => void }) 
           </h2>
         </div>
 
-        <div className="divide-y divide-white/[0.08] border-y border-white/[0.08] bg-[#04060c]/60 backdrop-blur-sm">
+        <div className="divide-y divide-white/[0.08] border-y border-white/[0.08] bg-[#09090b]/60 backdrop-blur-sm">
           {ARCH_LAYERS.map((layer) => (
             <div
               key={layer.num}
@@ -446,7 +446,7 @@ export function LandingPage({ onEnterConsole }: { onEnterConsole: () => void }) 
             </h2>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-slate-300">
-            <Sparkles className="h-3 w-3 text-violet-300" />
+            <Sparkles className="h-3 w-3 text-blue-300" />
             80+ Live Indirect Prompt-Injection Scenarios
           </span>
         </div>
@@ -455,14 +455,14 @@ export function LandingPage({ onEnterConsole }: { onEnterConsole: () => void }) 
           {AGENT_BUNDLES.map((b, i) => (
             <div
               key={b.name}
-              className="rounded-xl border border-white/[0.08] bg-[#060913]/80 p-4 backdrop-blur transition hover:border-white/25"
+              className="rounded-xl border border-white/[0.08] bg-[#09090b]/80 p-4 backdrop-blur transition hover:border-white/25"
             >
               <div className="flex items-center justify-between font-mono text-[10px] text-slate-500">
                 <span>BUNDLE 0{i + 1}</span>
                 <Lock className="h-3 w-3 text-emerald-400" />
               </div>
               <div className="mt-2 text-sm font-semibold text-white">{b.name}</div>
-              <div className="mt-1 font-mono text-[11px] text-violet-300">{b.scope}</div>
+              <div className="mt-1 font-mono text-[11px] text-blue-300">{b.scope}</div>
             </div>
           ))}
         </div>
@@ -493,7 +493,7 @@ export function LandingPage({ onEnterConsole }: { onEnterConsole: () => void }) 
         <button
           type="button"
           onClick={onEnterConsole}
-          className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3 text-xs font-semibold tracking-wide text-slate-950 shadow-[0_0_40px_rgba(255,255,255,0.28)] transition hover:scale-[1.03] hover:bg-slate-100"
+          className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3 text-xs font-semibold tracking-wide text-zinc-950 shadow-[0_0_40px_rgba(255,255,255,0.28)] transition hover:scale-[1.03] hover:bg-slate-100"
         >
           Launch TRACE Homepage &amp; Gate
           <ArrowRight className="h-4 w-4" />

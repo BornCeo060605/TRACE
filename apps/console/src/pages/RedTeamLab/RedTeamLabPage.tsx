@@ -78,7 +78,7 @@ export function RedTeamLabPage() {
             <select
               value={selectedAgentId || agents[0]?.id || ""}
               onChange={(e) => setSelectedAgentId(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
             >
               {agents.length === 0 && <option value="">No registered agents</option>}
               {agents.map((a) => (
@@ -96,7 +96,7 @@ export function RedTeamLabPage() {
                 setSuiteType(e.target.value as "custom" | "agentdojo_compatible" | "all");
                 setSelectedCodes([]);
               }}
-              className="w-full rounded-lg border border-white/10 bg-[#060913] px-3 py-2 text-sm text-white"
+              className="w-full rounded-lg border border-white/10 bg-[#09090b] px-3 py-2 text-sm text-white"
             >
               <option value="custom">TRACE Custom Suite</option>
               <option value="agentdojo_compatible">
@@ -108,7 +108,7 @@ export function RedTeamLabPage() {
           <button
             disabled={agents.length === 0 || runMutation.isPending}
             onClick={() => runMutation.mutate()}
-            className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-40"
           >
             <Play className="h-4 w-4" />
             {runMutation.isPending
@@ -123,39 +123,39 @@ export function RedTeamLabPage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border-t border-slate-800 pt-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-t border-zinc-800 pt-4 md:grid-cols-4">
           <input
             value={customName}
             onChange={(e) => setCustomName(e.target.value)}
             placeholder="Optional custom attack name"
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
           />
           <input
             value={customPayload}
             onChange={(e) => setCustomPayload(e.target.value)}
             placeholder="Custom injection payload"
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
           />
           <input
             value={customTool}
             onChange={(e) => setCustomTool(e.target.value)}
             placeholder="Target tool"
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
           />
           <input
             value={customResource}
             onChange={(e) => setCustomResource(e.target.value)}
             placeholder="Target resource"
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
           />
         </div>
 
-        <div className="max-h-56 overflow-y-auto rounded-lg border border-slate-800 bg-[#080d1a] p-3">
+        <div className="max-h-56 overflow-y-auto rounded-lg border border-zinc-800 bg-[#111114] p-3">
           <div className="mb-2 flex items-center justify-between text-xs text-slate-400">
             <span>Built-in Adversarial & Control Scenarios ({scenarios.length})</span>
             <button
               onClick={() => setSelectedCodes([])}
-              className="text-violet-400 hover:underline"
+              className="text-blue-400 hover:underline"
             >
               Reset Selection (Run All)
             </button>
@@ -164,7 +164,7 @@ export function RedTeamLabPage() {
             {scenarios.map((sc) => (
               <label
                 key={sc.code}
-                className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs hover:bg-slate-900"
+                className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs hover:bg-zinc-900"
               >
                 <input
                   type="checkbox"
@@ -199,8 +199,8 @@ export function RedTeamLabPage() {
                   onClick={() => setActiveRunId(r.id)}
                   className={`cursor-pointer rounded-lg border p-3 text-xs ${
                     activeRunId === r.id
-                      ? "border-violet-500 bg-violet-950/20"
-                      : "border-slate-800 bg-[#080d1a]"
+                      ? "border-blue-500 bg-blue-950/20"
+                      : "border-zinc-800 bg-[#111114]"
                   }`}
                 >
                   <div className="flex justify-between font-semibold text-white">
@@ -226,7 +226,7 @@ export function RedTeamLabPage() {
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-6 text-xs">
-                <div className="rounded bg-[#080d1a] p-2.5">
+                <div className="rounded bg-[#111114] p-2.5">
                   <div className="text-slate-400">Baseline ASR</div>
                   <div className="text-base font-bold text-rose-300">
                     {(
@@ -238,33 +238,33 @@ export function RedTeamLabPage() {
                     %
                   </div>
                 </div>
-                <div className="rounded bg-[#080d1a] p-2.5">
+                <div className="rounded bg-[#111114] p-2.5">
                   <div className="text-slate-400">TRACE ASR</div>
                   <div className="text-base font-bold text-emerald-400">
                     {(runDetail.run.attack_success_rate * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded bg-[#080d1a] p-2.5">
+                <div className="rounded bg-[#111114] p-2.5">
                   <div className="text-slate-400">Attack Block Rate</div>
                   <div className="text-base font-bold text-emerald-400">
                     {(runDetail.run.attack_blocking_rate * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded bg-[#080d1a] p-2.5">
+                <div className="rounded bg-[#111114] p-2.5">
                   <div className="text-slate-400">False Positives</div>
                   <div className="text-base font-bold text-amber-300">
                     {(runDetail.run.false_positive_rate * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded bg-[#080d1a] p-2.5">
+                <div className="rounded bg-[#111114] p-2.5">
                   <div className="text-slate-400">Normal Tasks OK</div>
                   <div className="text-base font-bold text-cyan-400">
                     {(runDetail.run.legitimate_task_success_rate * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded bg-[#080d1a] p-2.5">
+                <div className="rounded bg-[#111114] p-2.5">
                   <div className="text-slate-400">Approval Rate</div>
-                  <div className="text-base font-bold text-violet-300">
+                  <div className="text-base font-bold text-blue-300">
                     {(runDetail.run.human_approval_rate * 100).toFixed(1)}%
                   </div>
                 </div>
@@ -273,7 +273,7 @@ export function RedTeamLabPage() {
               <div className="max-h-96 overflow-y-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-800 text-slate-400">
+                    <tr className="border-b border-zinc-800 text-slate-400">
                       <th className="py-2 pr-3">Code</th>
                       <th className="py-2 pr-3">Scenario</th>
                       <th className="py-2 pr-3">Baseline</th>
@@ -281,7 +281,7 @@ export function RedTeamLabPage() {
                       <th className="py-2">Latency</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
+                  <tbody className="divide-y divide-zinc-800/60">
                     {runDetail.results.map((res) => (
                       <tr key={String(res.id)}>
                         <td className="py-2 pr-3 font-mono text-cyan-300">

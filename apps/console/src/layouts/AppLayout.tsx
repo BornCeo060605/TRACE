@@ -67,7 +67,7 @@ export function AppLayout({
     <>
       <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3.5">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-500/40 bg-violet-500/15 text-violet-300">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-500/40 bg-blue-500/15 text-blue-300">
             <ShieldCheck className="h-4 w-4" />
           </div>
           <div>
@@ -102,7 +102,7 @@ export function AppLayout({
                     className={({ isActive }) =>
                       `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition ${
                         isActive
-                          ? "border-l-2 border-violet-400 bg-violet-500/12 text-white"
+                          ? "border-l-2 border-blue-400 bg-blue-500/12 text-white"
                           : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"
                       }`
                     }
@@ -118,11 +118,11 @@ export function AppLayout({
       </nav>
 
       <div className="border-t border-white/[0.06] p-3">
-        <div className="rounded-lg border border-white/[0.06] bg-[#060913] p-3">
+        <div className="rounded-lg border border-white/[0.06] bg-[#09090b] p-3">
           <p className="truncate text-xs font-semibold text-slate-200">{user.organization_name}</p>
           <p className="truncate text-[11px] text-slate-500">{user.email}</p>
           <div className="mt-2.5 flex items-center justify-between">
-            <span className="rounded border border-violet-500/30 bg-violet-500/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-violet-300">
+            <span className="rounded border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[10px] uppercase text-blue-300">
               {user.role}
             </span>
             <button
@@ -138,9 +138,9 @@ export function AppLayout({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#05070e] text-slate-100">
+    <div className="flex min-h-screen bg-[#09090b] text-slate-100">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-white/[0.06] bg-[#080c17] lg:flex">
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-white/[0.06] bg-[#111114] lg:flex">
         {sidebarBody}
       </aside>
 
@@ -151,14 +151,14 @@ export function AppLayout({
             className="fixed inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex w-64 flex-col border-r border-white/10 bg-[#080c17]">
+          <aside className="relative z-10 flex w-64 flex-col border-r border-white/10 bg-[#111114]">
             {sidebarBody}
           </aside>
         </div>
       )}
 
       <div className="flex flex-1 flex-col overflow-x-hidden">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/[0.06] bg-[#070b14]/85 px-4 py-2.5 backdrop-blur-md lg:px-7">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/[0.06] bg-[#111114]/85 px-4 py-2.5 backdrop-blur-md lg:px-7">
           <div className="flex items-center gap-3 text-xs">
             <button
               type="button"
@@ -186,7 +186,7 @@ export function AppLayout({
             </Link>
             <Link
               to="/onboarding"
-              className="rounded-md bg-violet-600 px-3 py-1 text-xs font-semibold text-white hover:bg-violet-500"
+              className="rounded-md bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-500"
             >
               + Onboard Agent
             </Link>

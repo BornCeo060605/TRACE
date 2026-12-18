@@ -53,7 +53,7 @@ export function ApprovalCenterPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
           >
             <option value="PENDING">Pending</option>
             <option value="EXECUTED">Executed</option>
@@ -90,7 +90,7 @@ export function ApprovalCenterPage() {
                   <p className="mt-1 text-xs text-slate-400">
                     Operation: <span className="text-slate-200">{ar.requested_operation}</span> •
                     Target: <span className="font-mono text-slate-200">{ar.target_resource || "—"}</span> •
-                    Policy: <span className="text-violet-300">{ar.policy_id} v{ar.policy_version}</span>
+                    Policy: <span className="text-blue-300">{ar.policy_id} v{ar.policy_version}</span>
                   </p>
                 </div>
                 <span className="font-mono text-[11px] text-slate-500">
@@ -99,13 +99,13 @@ export function ApprovalCenterPage() {
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
-                <div className="rounded-lg border border-slate-800 bg-[#080d1a] p-3">
+                <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
                   <div className="font-semibold text-slate-400">Original User Task</div>
                   <div className="mt-1 text-slate-200">{ar.original_user_task || "—"}</div>
                   <div className="mt-2 font-semibold text-slate-400">Approval Trigger Reason</div>
                   <div className="mt-1 text-amber-300">{ar.reason}</div>
                 </div>
-                <div className="rounded-lg border border-slate-800 bg-[#080d1a] p-3">
+                <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
                   <div className="font-semibold text-slate-400">Exact Bound Arguments</div>
                   <pre className="mt-1 overflow-x-auto font-mono text-[11px] text-cyan-200">
                     {JSON.stringify(ar.arguments, null, 2)}
@@ -119,7 +119,7 @@ export function ApprovalCenterPage() {
                     value={comments[ar.id] || ""}
                     onChange={(e) => setComments((c) => ({ ...c, [ar.id]: e.target.value }))}
                     placeholder="Reviewer justification comment..."
-                    className="flex-1 rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-1.5 text-xs text-white"
+                    className="flex-1 rounded-lg border border-zinc-700 bg-[#111114] px-3 py-1.5 text-xs text-white"
                   />
                   <button
                     onClick={() =>

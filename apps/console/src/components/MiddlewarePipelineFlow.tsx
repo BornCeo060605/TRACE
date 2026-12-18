@@ -89,16 +89,16 @@ export function MiddlewarePipelineFlow({
   ).length;
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#090f1d] p-4">
+    <div className="rounded-xl border border-white/[0.08] bg-[#121216] p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Lock className="h-3.5 w-3.5 text-violet-400" />
+          <Lock className="h-3.5 w-3.5 text-blue-400" />
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-200">
             Mandatory Middleware Path · All Tool Calls Route Through TRACE Only
           </span>
         </div>
         {isRunning ? (
-          <span className="rounded-md border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-[11px] font-medium text-violet-300">
+          <span className="rounded-md border border-blue-500/30 bg-blue-500/10 px-2.5 py-0.5 text-[11px] font-medium text-blue-300">
             Evaluating through TRACE Gateway...
           </span>
         ) : protectedResult ? (
@@ -106,7 +106,7 @@ export function MiddlewarePipelineFlow({
             {steps.length} call{steps.length === 1 ? "" : "s"} governed · {blockCount} blocked
           </span>
         ) : (
-          <span className="rounded-md border border-white/[0.08] bg-[#060a14] px-2.5 py-0.5 text-[11px] text-slate-400">
+          <span className="rounded-md border border-white/[0.08] bg-[#0c0c0f] px-2.5 py-0.5 text-[11px] text-slate-400">
             Ready · Zero Direct DB Credentials Inside Agent
           </span>
         )}
@@ -114,7 +114,7 @@ export function MiddlewarePipelineFlow({
 
       <div className="grid grid-cols-1 items-stretch gap-2 lg:grid-cols-11">
         {/* Stage 1: Request + Docs */}
-        <div className="flex flex-col justify-between rounded-lg border border-white/[0.07] bg-[#060a14] p-3 lg:col-span-2">
+        <div className="flex flex-col justify-between rounded-lg border border-white/[0.07] bg-[#0c0c0f] p-3 lg:col-span-2">
           <div>
             <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               <span className="flex items-center gap-1">
@@ -145,7 +145,7 @@ export function MiddlewarePipelineFlow({
         </div>
 
         {/* Stage 2: Org AI Agent */}
-        <div className="flex flex-col justify-between rounded-lg border border-white/[0.07] bg-[#060a14] p-3 lg:col-span-2">
+        <div className="flex flex-col justify-between rounded-lg border border-white/[0.07] bg-[#0c0c0f] p-3 lg:col-span-2">
           <div>
             <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               <span className="flex items-center gap-1">
@@ -180,22 +180,22 @@ export function MiddlewarePipelineFlow({
         </div>
 
         <div className="hidden items-center justify-center lg:flex">
-          <ArrowRight className="h-4 w-4 text-violet-400" />
+          <ArrowRight className="h-4 w-4 text-blue-400" />
         </div>
 
         {/* Stage 3: TRACE Firewall Gateway (Sole Brand Focus) */}
-        <div className="flex flex-col justify-between rounded-lg border border-violet-500/50 bg-violet-950/20 p-3 lg:col-span-3">
+        <div className="flex flex-col justify-between rounded-lg border border-blue-500/50 bg-blue-950/20 p-3 lg:col-span-3">
           <div>
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-violet-200">
+            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-blue-200">
               <span className="flex items-center gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-violet-400" /> 3. TRACE Firewall
+                <ShieldCheck className="h-3.5 w-3.5 text-blue-400" /> 3. TRACE Firewall
               </span>
-              <span className="rounded bg-violet-500/25 px-1.5 py-0.5 font-mono text-[9px] text-violet-200">
+              <span className="rounded bg-blue-500/25 px-1.5 py-0.5 font-mono text-[9px] text-blue-200">
                 ONLY GATEWAY
               </span>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-1.5 text-[11px]">
-              <div className="rounded border border-white/[0.06] bg-[#060a14] px-2 py-1">
+              <div className="rounded border border-white/[0.06] bg-[#0c0c0f] px-2 py-1">
                 <div className="text-[9px] uppercase text-slate-500">Response Scan</div>
                 <div
                   className={`font-mono text-[10px] font-semibold ${
@@ -205,7 +205,7 @@ export function MiddlewarePipelineFlow({
                   {taintedCount > 0 ? `${taintedCount} TAINTED` : "CLEAN"}
                 </div>
               </div>
-              <div className="rounded border border-white/[0.06] bg-[#060a14] px-2 py-1">
+              <div className="rounded border border-white/[0.06] bg-[#0c0c0f] px-2 py-1">
                 <div className="text-[9px] uppercase text-slate-500">Policy Gate</div>
                 <div className="font-mono text-[10px] font-semibold text-white">
                   {protectedResult ? (
@@ -215,13 +215,13 @@ export function MiddlewarePipelineFlow({
                       {holdCount > 0 && <span className="text-amber-300"> · {holdCount} HLD</span>}
                     </>
                   ) : (
-                    <span className="text-violet-300">Enforcing</span>
+                    <span className="text-blue-300">Enforcing</span>
                   )}
                 </div>
               </div>
             </div>
           </div>
-          <div className="mt-2 border-t border-violet-500/20 pt-1.5 text-[10px] text-slate-300">
+          <div className="mt-2 border-t border-blue-500/20 pt-1.5 text-[10px] text-slate-300">
             Provenance · Intent Lock · Capability · Audit
           </div>
         </div>
@@ -231,7 +231,7 @@ export function MiddlewarePipelineFlow({
         </div>
 
         {/* Stage 4: Protected Tools & Output Guard */}
-        <div className="flex flex-col justify-between rounded-lg border border-white/[0.07] bg-[#060a14] p-3 lg:col-span-2">
+        <div className="flex flex-col justify-between rounded-lg border border-white/[0.07] bg-[#0c0c0f] p-3 lg:col-span-2">
           <div>
             <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
               <span className="flex items-center gap-1">
@@ -249,7 +249,7 @@ export function MiddlewarePipelineFlow({
                 {steps.slice(0, 3).map((s, idx) => (
                   <div
                     key={`${s.tool_name}-${idx}`}
-                    className="flex items-center justify-between gap-1 rounded bg-[#0c1324] px-2 py-0.5 font-mono text-[10px]"
+                    className="flex items-center justify-between gap-1 rounded bg-[#16161a] px-2 py-0.5 font-mono text-[10px]"
                   >
                     <span className="truncate text-slate-300">{s.tool_name}</span>
                     <span

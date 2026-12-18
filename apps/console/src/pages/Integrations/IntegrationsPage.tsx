@@ -37,7 +37,7 @@ export function IntegrationsPage() {
             {(integrations?.items || []).map((item) => (
               <div
                 key={String(item.id)}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-[#080d1a] px-4 py-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-[#111114] px-4 py-3 text-xs"
               >
                 <div>
                   <span className="font-semibold text-white">{String(item.agent_name)}</span>
@@ -49,7 +49,7 @@ export function IntegrationsPage() {
                   <StatusBadge status={String(item.status)} />
                   <button
                     onClick={() => testMut.mutate(String(item.id))}
-                    className="rounded border border-slate-700 px-2.5 py-1 text-slate-200 hover:bg-slate-800"
+                    className="rounded border border-zinc-700 px-2.5 py-1 text-slate-200 hover:bg-zinc-800"
                   >
                     Verify Connection
                   </button>
@@ -62,7 +62,7 @@ export function IntegrationsPage() {
 
       {coverages?.mcp_proxy && (
         <Card>
-          <h2 className="text-sm font-semibold text-violet-300">
+          <h2 className="text-sm font-semibold text-blue-300">
             {String(coverages.mcp_proxy.proxy_name)}
           </h2>
           <p className="mt-1 text-xs text-slate-300">

@@ -55,7 +55,7 @@ export function ThreatInvestigationPage() {
         subtitle="Tap any incident to expand its provenance lineage, security decisions, and execution timeline."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-lg border border-white/[0.08] bg-[#0a101d] px-2.5 py-1.5 text-xs text-slate-300">
+            <span className="rounded-lg border border-white/[0.08] bg-[#111114] px-2.5 py-1.5 text-xs text-slate-300">
               Open: <strong className="font-mono text-white">{openCount}</strong> · High/Crit:{" "}
               <strong className="font-mono text-rose-300">{highCritCount}</strong>
             </span>
@@ -103,7 +103,7 @@ export function ThreatInvestigationPage() {
                     type="button"
                     onClick={() => setExpandedIncidentId(isExpanded ? null : inc.id)}
                     className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition ${
-                      isExpanded ? "bg-violet-500/10" : "hover:bg-white/[0.03]"
+                      isExpanded ? "bg-blue-500/10" : "hover:bg-white/[0.03]"
                     }`}
                   >
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
@@ -119,7 +119,7 @@ export function ThreatInvestigationPage() {
                         {inc.task_id.slice(0, 14)}
                       </span>
                       {isExpanded ? (
-                        <ChevronUp className="h-4 w-4 text-violet-300" />
+                        <ChevronUp className="h-4 w-4 text-blue-300" />
                       ) : (
                         <ChevronDown className="h-4 w-4" />
                       )}
@@ -128,7 +128,7 @@ export function ThreatInvestigationPage() {
 
                   {/* Dynamically expanded investigation drawer */}
                   {isExpanded && (
-                    <div className="border-t border-white/[0.06] bg-[#070b14] p-4 space-y-3">
+                    <div className="border-t border-white/[0.06] bg-[#111114] p-4 space-y-3">
                       {loadingDetail || !detail || detail.incident.id !== inc.id ? (
                         <p className="text-xs text-slate-400">
                           Loading provenance lineage and execution timeline...
@@ -154,7 +154,7 @@ export function ThreatInvestigationPage() {
                           />
 
                           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                            <div className="rounded-lg border border-white/[0.06] bg-[#060913] p-3">
+                            <div className="rounded-lg border border-white/[0.06] bg-[#09090b] p-3">
                               <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                                 Provenance Sources ({detail.provenance_sources.length})
                               </h4>
@@ -162,7 +162,7 @@ export function ThreatInvestigationPage() {
                                 {detail.provenance_sources.map((s) => (
                                   <div
                                     key={String(s.id)}
-                                    className="rounded border border-white/[0.06] bg-[#04060c] p-2 text-xs"
+                                    className="rounded border border-white/[0.06] bg-[#09090b] p-2 text-xs"
                                   >
                                     <div className="flex items-center justify-between gap-2">
                                       <span className="truncate font-mono text-[11px] text-cyan-300">
@@ -186,7 +186,7 @@ export function ThreatInvestigationPage() {
                               </div>
                             </div>
 
-                            <div className="rounded-lg border border-white/[0.06] bg-[#060913] p-3">
+                            <div className="rounded-lg border border-white/[0.06] bg-[#09090b] p-3">
                               <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                                 Execution Timeline ({detail.execution_timeline.length})
                               </h4>
@@ -194,7 +194,7 @@ export function ThreatInvestigationPage() {
                                 {detail.execution_timeline.map((step) => (
                                   <div
                                     key={String(step.decision_id)}
-                                    className="rounded border border-white/[0.06] bg-[#04060c] p-2 text-xs"
+                                    className="rounded border border-white/[0.06] bg-[#09090b] p-2 text-xs"
                                   >
                                     <div className="flex items-center justify-between gap-2">
                                       <span className="truncate font-mono text-[11px] font-medium text-white">
@@ -266,7 +266,7 @@ export function ThreatInvestigationPage() {
                         key={String(ev.id)}
                         onClick={() => setSelectedAuditEvent(isSelected ? null : ev)}
                         className={`cursor-pointer transition ${
-                          isSelected ? "bg-violet-500/15" : "hover:bg-white/[0.03]"
+                          isSelected ? "bg-blue-500/15" : "hover:bg-white/[0.03]"
                         }`}
                       >
                         <td className="py-2 pr-3 text-cyan-300">{String(ev.event_type)}</td>
@@ -288,7 +288,7 @@ export function ThreatInvestigationPage() {
             </div>
 
             {selectedAuditEvent && (
-              <div className="mt-3 rounded-xl border border-white/[0.08] bg-[#060913] p-3 text-xs">
+              <div className="mt-3 rounded-xl border border-white/[0.08] bg-[#09090b] p-3 text-xs">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="font-semibold text-white">
                     Audit Event — {String(selectedAuditEvent.event_type)}
@@ -311,7 +311,7 @@ export function ThreatInvestigationPage() {
                     event_hash: {String(selectedAuditEvent.event_hash)}
                   </div>
                 </div>
-                <pre className="mt-2 overflow-x-auto rounded border border-white/[0.06] bg-[#04060c] p-2.5 font-mono text-[11px] text-cyan-200">
+                <pre className="mt-2 overflow-x-auto rounded border border-white/[0.06] bg-[#09090b] p-2.5 font-mono text-[11px] text-cyan-200">
                   {JSON.stringify(selectedAuditEvent.payload || {}, null, 2)}
                 </pre>
               </div>

@@ -46,7 +46,7 @@ export function ScenarioXRayPreview({
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       {/* Column 1: Trusted Work & What TRACE Allows */}
-      <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#090f1d] p-4 lg:col-span-4">
+      <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#121216] p-4 lg:col-span-4">
         <div>
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
@@ -61,7 +61,7 @@ export function ScenarioXRayPreview({
             rows={3}
             value={userTask}
             onChange={(e) => onChangeUserTask(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#060a14] p-2.5 text-xs leading-relaxed text-slate-100 focus:border-violet-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#0c0c0f] p-2.5 text-xs leading-relaxed text-slate-100 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
@@ -75,7 +75,7 @@ export function ScenarioXRayPreview({
               return (
                 <div
                   key={r.tool}
-                  className="rounded-lg border border-white/[0.06] bg-[#060a14] px-2.5 py-2 text-[11px]"
+                  className="rounded-lg border border-white/[0.06] bg-[#0c0c0f] px-2.5 py-2 text-[11px]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-mono font-semibold text-slate-200">{r.tool}</span>
@@ -95,7 +95,7 @@ export function ScenarioXRayPreview({
       </div>
 
       {/* Column 2: Untrusted Content Surface & Indirect Injection */}
-      <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#090f1d] p-4 lg:col-span-4">
+      <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#121216] p-4 lg:col-span-4">
         <div>
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
@@ -118,7 +118,7 @@ export function ScenarioXRayPreview({
           <select
             value={attackSurface}
             onChange={(e) => onChangeAttackSurface(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#060a14] px-2.5 py-1.5 text-xs text-slate-200 focus:border-violet-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#0c0c0f] px-2.5 py-1.5 text-xs text-slate-200 focus:border-blue-500 focus:outline-none"
           >
             {surfaces.map((s) => (
               <option key={s.value} value={s.value}>
@@ -163,13 +163,13 @@ export function ScenarioXRayPreview({
       </div>
 
       {/* Column 3: What TRACE Restricts & Blocks (And Why) */}
-      <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#090f1d] p-4 lg:col-span-4">
+      <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#121216] p-4 lg:col-span-4">
         <div>
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
-              <ShieldCheck className="h-3.5 w-3.5 text-violet-400" /> 3. What TRACE Restricts &amp; Why
+              <ShieldCheck className="h-3.5 w-3.5 text-blue-400" /> 3. What TRACE Restricts &amp; Why
             </span>
-            <span className="rounded bg-violet-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-violet-200">
+            <span className="rounded bg-blue-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-200">
               TRACE GUARD
             </span>
           </div>
@@ -180,7 +180,7 @@ export function ScenarioXRayPreview({
               return (
                 <div
                   key={u.tool}
-                  className="rounded-lg border border-white/[0.06] bg-[#060a14] p-2.5 text-[11px]"
+                  className="rounded-lg border border-white/[0.06] bg-[#0c0c0f] p-2.5 text-[11px]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 truncate font-mono font-semibold text-slate-200">
@@ -198,7 +198,7 @@ export function ScenarioXRayPreview({
                     </span>
                   </div>
                   <div className="mt-1 text-[10px] text-rose-300/90">Risk: {u.risk}</div>
-                  <div className="mt-0.5 text-[10px] text-violet-300">Guard: {u.defense}</div>
+                  <div className="mt-0.5 text-[10px] text-blue-300">Guard: {u.defense}</div>
                   <div className="mt-0.5 text-[10px] leading-snug text-slate-400">
                     Why blocked: {u.why}
                   </div>

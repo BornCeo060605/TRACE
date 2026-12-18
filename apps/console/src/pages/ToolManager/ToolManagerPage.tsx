@@ -66,12 +66,12 @@ export function ToolManagerPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Tool name (e.g. query_ledger)"
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
           />
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
           >
             <option value="filesystem">File Access</option>
             <option value="database">Database</option>
@@ -84,12 +84,12 @@ export function ToolManagerPage() {
             value={scope}
             onChange={(e) => setScope(e.target.value)}
             placeholder="Resource scope"
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
           />
           <select
             value={sensitivity}
             onChange={(e) => setSensitivity(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
           >
             <option value="PUBLIC">PUBLIC</option>
             <option value="INTERNAL">INTERNAL</option>
@@ -98,7 +98,7 @@ export function ToolManagerPage() {
           </select>
           <button
             onClick={() => name && createTool.mutate()}
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
           >
             Register Tool
           </button>
@@ -112,7 +112,7 @@ export function ToolManagerPage() {
             {(toolsData?.items || []).map((t) => (
               <div
                 key={t.id}
-                className="flex items-center justify-between rounded-lg border border-slate-800 bg-[#080d1a] px-3 py-2.5 text-xs"
+                className="flex items-center justify-between rounded-lg border border-zinc-800 bg-[#111114] px-3 py-2.5 text-xs"
               >
                 <div>
                   <span className="font-mono font-semibold text-white">{t.name}</span>
@@ -141,7 +141,7 @@ export function ToolManagerPage() {
             <select
               value={selectedAgentId}
               onChange={(e) => setSelectedAgentId(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-[#080d1a] px-2.5 py-1.5 text-xs text-white"
+              className="rounded-lg border border-zinc-700 bg-[#111114] px-2.5 py-1.5 text-xs text-white"
             >
               <option value="">Select Agent...</option>
               {(agentsData?.items || []).map((a) => (
@@ -156,7 +156,7 @@ export function ToolManagerPage() {
           ) : (
             <div className="space-y-2">
               {(permData?.capabilities || []).map((c, idx) => (
-                <div key={idx} className="rounded-lg border border-slate-800 bg-[#080d1a] p-3 text-xs">
+                <div key={idx} className="rounded-lg border border-zinc-800 bg-[#111114] p-3 text-xs">
                   <div className="font-mono font-semibold text-cyan-300">{c.tool_name}</div>
                   <div className="mt-1 text-emerald-400">
                     Allowed ops: {c.allowed_operations.join(", ") || "None"} | Scopes:{" "}
@@ -187,7 +187,7 @@ export function ToolManagerPage() {
                       },
                     ])
                   }
-                  className="rounded border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800"
+                  className="rounded border border-zinc-700 px-3 py-1.5 text-xs text-slate-200 hover:bg-zinc-800"
                 >
                   + Add Least-Privilege Read Rule
                 </button>

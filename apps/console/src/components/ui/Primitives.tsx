@@ -78,7 +78,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-xl border border-white/[0.08] bg-[#0b101d]/95 p-5 shadow-[0_12px_32px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.04)] ${className}`}
+      className={`rounded-xl border border-white/[0.08] bg-[#16161a]/95 p-5 shadow-[0_12px_32px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.04)] ${className}`}
     >
       {children}
     </div>
@@ -97,14 +97,14 @@ export function KpiCard({
   accent?: "violet" | "emerald" | "rose" | "amber" | "cyan";
 }) {
   const accentMap = {
-    violet: "bg-violet-400",
+    violet: "bg-blue-400",
     emerald: "bg-emerald-400",
     rose: "bg-rose-400",
     amber: "bg-amber-400",
     cyan: "bg-cyan-400",
   };
   return (
-    <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#0b101d] p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+    <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#16161a] p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
           {label}
@@ -149,7 +149,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#080c17] p-10 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#111114] p-10 text-center">
       <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
       <p className="mt-1 max-w-md text-xs text-slate-400">{description}</p>
       {action && <div className="mt-4">{action}</div>}

@@ -124,7 +124,7 @@ function AmbientMeshCanvas() {
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(139, 92, 246, 0.35)";
+        ctx.fillStyle = "rgba(59, 130, 246, 0.35)";
         ctx.fill();
 
         for (let j = i + 1; j < nodes.length; j++) {
@@ -212,18 +212,18 @@ export function LoginPage({
   const activeScenario = PREVIEW_SCENARIOS[previewKey];
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#04060c] text-slate-100">
+    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#09090b] text-slate-100">
       <AmbientMeshCanvas />
       <div className="trace-grid-bg pointer-events-none absolute inset-0 z-0" />
 
       {/* Precision Ambient Lighting */}
-      <div className="pointer-events-none absolute -top-56 left-1/3 h-[560px] w-[560px] rounded-full bg-violet-600/12 blur-[150px]" />
+      <div className="pointer-events-none absolute -top-56 left-1/3 h-[560px] w-[560px] rounded-full bg-blue-600/12 blur-[150px]" />
       <div className="pointer-events-none absolute -bottom-48 right-1/4 h-[480px] w-[480px] rounded-full bg-cyan-500/10 blur-[150px]" />
 
       {/* Minimal Architectural Header */}
       <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
         <div className="flex items-center gap-3">
-          <div className="animate-trace-pulse-ring flex h-9 w-9 items-center justify-center rounded-lg border border-violet-400/40 bg-violet-500/15 text-violet-300">
+          <div className="animate-trace-pulse-ring flex h-9 w-9 items-center justify-center rounded-lg border border-blue-400/40 bg-blue-500/15 text-blue-300">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div className="flex items-baseline gap-3">
@@ -268,7 +268,7 @@ export function LoginPage({
                   style={{ animationDelay: item.delay }}
                   className="animate-trace-letter group relative"
                 >
-                  <div className="relative flex h-16 w-14 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-b from-slate-800/90 via-[#0d1425] to-[#060913] shadow-[0_24px_48px_-14px_rgba(124,58,237,0.42),inset_0_1px_0_0_rgba(255,255,255,0.22)] transition duration-300 group-hover:-translate-y-1.5 group-hover:border-violet-400/60 sm:h-24 sm:w-20">
+                  <div className="relative flex h-16 w-14 flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-b from-zinc-800/90 via-[#16161a] to-[#09090b] shadow-[0_24px_48px_-14px_rgba(124,58,237,0.42),inset_0_1px_0_0_rgba(255,255,255,0.22)] transition duration-300 group-hover:-translate-y-1.5 group-hover:border-blue-400/60 sm:h-24 sm:w-20">
                     {/* Specular light sweep */}
                     <div
                       style={{ animationDelay: item.delay }}
@@ -277,11 +277,11 @@ export function LoginPage({
                     <span className="relative bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text text-3xl font-black tracking-tight text-transparent sm:text-5xl">
                       {item.char}
                     </span>
-                    <span className="relative mt-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-violet-300/85 sm:text-[10px]">
+                    <span className="relative mt-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-blue-300/85 sm:text-[10px]">
                       {item.word}
                     </span>
                   </div>
-                  <div className="pointer-events-none mx-auto mt-1.5 h-1 w-10 rounded-full bg-violet-500/35 blur-[3px]" />
+                  <div className="pointer-events-none mx-auto mt-1.5 h-1 w-10 rounded-full bg-blue-500/35 blur-[3px]" />
                 </div>
               ))}
             </div>
@@ -293,7 +293,7 @@ export function LoginPage({
             >
               <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl sm:leading-[1.15]">
                 Trace the Source. Verify the Intent.{" "}
-                <span className="bg-gradient-to-r from-violet-300 via-violet-400 to-cyan-300 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-blue-300 via-blue-400 to-cyan-300 bg-clip-text text-transparent">
                   Control the Action.
                 </span>
               </h1>
@@ -316,14 +316,14 @@ export function LoginPage({
               style={{
                 transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
               }}
-              className="rounded-2xl border border-white/12 bg-[#090e1b]/95 p-5 shadow-[0_32px_70px_-22px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.07)] transition-transform duration-200 ease-out"
+              className="rounded-2xl border border-white/12 bg-[#111114]/95 p-5 shadow-[0_32px_70px_-22px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.07)] transition-transform duration-200 ease-out"
             >
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
                 <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300">
                   <Cpu className="h-3.5 w-3.5 text-cyan-400" />
                   Controlled Execution Gateway Preview
                 </div>
-                <div className="flex gap-1.5 rounded-lg border border-white/[0.08] bg-[#05070e] p-1">
+                <div className="flex gap-1.5 rounded-lg border border-white/[0.08] bg-[#09090b] p-1">
                   {(["ALLOW", "BLOCK", "HUMAN_APPROVAL"] as PreviewScenarioKey[]).map((key) => (
                     <button
                       key={key}
@@ -342,7 +342,7 @@ export function LoginPage({
               </div>
 
               {/* Proposed Action Bar */}
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-[#05070e] px-3.5 py-2.5 text-xs">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.07] bg-[#09090b] px-3.5 py-2.5 text-xs">
                 <div className="font-mono">
                   <span className="text-slate-500">ACTION:</span>{" "}
                   <span className="text-cyan-300">{activeScenario.tool}</span>
@@ -358,7 +358,7 @@ export function LoginPage({
 
               {/* 3-Column Triad Evaluation */}
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                <div className="rounded-xl border border-white/[0.07] bg-[#0d1424]/90 p-3">
+                <div className="rounded-xl border border-white/[0.07] bg-[#16161a]/90 p-3">
                   <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
                     <Fingerprint className="h-3.5 w-3.5" /> Source Provenance
                   </div>
@@ -370,8 +370,8 @@ export function LoginPage({
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.07] bg-[#0d1424]/90 p-3">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+                <div className="rounded-xl border border-white/[0.07] bg-[#16161a]/90 p-3">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-blue-300">
                     <Target className="h-3.5 w-3.5" /> Intent Anchor
                   </div>
                   <div className="mt-1.5 text-[11px] font-medium text-white">
@@ -380,7 +380,7 @@ export function LoginPage({
                   <div className="mt-0.5 text-[11px] text-slate-400">Task scope verified</div>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.07] bg-[#0d1424]/90 p-3">
+                <div className="rounded-xl border border-white/[0.07] bg-[#16161a]/90 p-3">
                   <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
                     <Lock className="h-3.5 w-3.5" /> Capability Policy
                   </div>
@@ -410,9 +410,9 @@ export function LoginPage({
           style={{ animationDelay: "0.42s" }}
           className="animate-trace-fade-up lg:col-span-5"
         >
-          <div className="rounded-2xl border border-white/12 bg-[#090e1a]/95 p-7 shadow-[0_30px_80px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-xl sm:p-8">
+          <div className="rounded-2xl border border-white/12 bg-[#111114]/95 p-7 shadow-[0_30px_80px_-18px_rgba(0,0,0,0.9),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-xl sm:p-8">
             <div className="mb-6">
-              <div className="inline-flex items-center gap-1.5 rounded bg-violet-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300">
+              <div className="inline-flex items-center gap-1.5 rounded bg-blue-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-blue-300">
                 SaaS Control Plane
               </div>
               <h2 className="mt-2.5 text-xl font-semibold tracking-tight text-white">
@@ -425,13 +425,13 @@ export function LoginPage({
               </p>
             </div>
 
-            <div className="mb-6 grid grid-cols-2 rounded-lg border border-white/[0.08] bg-[#04060c] p-1 text-xs">
+            <div className="mb-6 grid grid-cols-2 rounded-lg border border-white/[0.08] bg-[#09090b] p-1 text-xs">
               <button
                 type="button"
                 onClick={() => setMode("login")}
                 className={`rounded-md py-2 font-medium transition ${
                   mode === "login"
-                    ? "bg-violet-600 text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -442,7 +442,7 @@ export function LoginPage({
                 onClick={() => setMode("register")}
                 className={`rounded-md py-2 font-medium transition ${
                   mode === "register"
-                    ? "bg-violet-600 text-white shadow-sm"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -461,7 +461,7 @@ export function LoginPage({
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full rounded-lg border border-white/10 bg-[#04060c] px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:border-violet-500 focus:outline-none"
+                      className="w-full rounded-lg border border-white/10 bg-[#09090b] px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:border-blue-500 focus:outline-none"
                       placeholder="Alice Security"
                     />
                   </div>
@@ -473,7 +473,7 @@ export function LoginPage({
                       required
                       value={orgName}
                       onChange={(e) => setOrgName(e.target.value)}
-                      className="w-full rounded-lg border border-white/10 bg-[#04060c] px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:border-violet-500 focus:outline-none"
+                      className="w-full rounded-lg border border-white/10 bg-[#09090b] px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:border-blue-500 focus:outline-none"
                       placeholder="Acme Security Corp"
                     />
                   </div>
@@ -489,7 +489,7 @@ export function LoginPage({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-[#04060c] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#09090b] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
@@ -500,7 +500,7 @@ export function LoginPage({
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-[#04060c] px-3.5 py-2.5 text-sm text-white focus:border-violet-500 focus:outline-none"
+                  className="w-full rounded-lg border border-white/10 bg-[#09090b] px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                 />
               </div>
 
@@ -513,7 +513,7 @@ export function LoginPage({
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 transition hover:bg-violet-500 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500 disabled:opacity-50"
               >
                 {loading
                   ? "Authenticating..."
@@ -525,7 +525,7 @@ export function LoginPage({
             </form>
 
             {mode === "login" && (
-              <div className="mt-5 flex items-center justify-between rounded-lg border border-white/[0.06] bg-[#05070e] px-3.5 py-2.5 text-[11px] text-slate-400">
+              <div className="mt-5 flex items-center justify-between rounded-lg border border-white/[0.06] bg-[#09090b] px-3.5 py-2.5 text-[11px] text-slate-400">
                 <span>Demo Credentials</span>
                 <span className="font-mono text-slate-200">admin@trace.sec / TraceAdmin!2026</span>
               </div>
@@ -535,7 +535,7 @@ export function LoginPage({
       </main>
 
       {/* Bottom Ecosystem Compatibility Strip */}
-      <footer className="relative z-10 border-t border-white/[0.06] bg-[#04060c]/80 backdrop-blur">
+      <footer className="relative z-10 border-t border-white/[0.06] bg-[#09090b]/80 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4 text-[11px] text-slate-500 lg:px-10">
           <span className="font-mono uppercase tracking-[0.16em] text-slate-500">
             Universal Adapter Compatibility

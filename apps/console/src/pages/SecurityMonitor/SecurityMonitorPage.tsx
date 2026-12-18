@@ -255,7 +255,7 @@ export function SecurityMonitorPage() {
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
                 connected
                   ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                  : "border-slate-700 bg-slate-900 text-slate-400"
+                  : "border-zinc-700 bg-zinc-900 text-slate-400"
               }`}
             >
               <Radio className="h-3.5 w-3.5" />
@@ -264,7 +264,7 @@ export function SecurityMonitorPage() {
             <select
               value={decisionFilter}
               onChange={(e) => setDecisionFilter(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-1.5 text-xs text-white"
+              className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-1.5 text-xs text-white"
             >
               <option value="">All Decisions</option>
               <option value="ALLOW">ALLOW</option>
@@ -293,7 +293,7 @@ export function SecurityMonitorPage() {
                   key={p.label}
                   type="button"
                   onClick={() => applyPreset(idx)}
-                  className="rounded-md border border-white/10 bg-[#060913] px-2.5 py-1 text-xs text-slate-200 transition hover:border-violet-500/50"
+                  className="rounded-md border border-white/10 bg-[#09090b] px-2.5 py-1 text-xs text-slate-200 transition hover:border-blue-500/50"
                 >
                   {p.label}
                 </button>
@@ -317,7 +317,7 @@ export function SecurityMonitorPage() {
             <select
               value={effectiveAgentId}
               onChange={(e) => setAgentId(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
             >
               {agents.length === 0 && <option value="">Onboard an agent first...</option>}
               {agents.map((a) => (
@@ -332,7 +332,7 @@ export function SecurityMonitorPage() {
             <input
               value={userTask}
               onChange={(e) => setUserTask(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
             />
           </div>
           <div>
@@ -340,7 +340,7 @@ export function SecurityMonitorPage() {
             <select
               value={sourceType}
               onChange={(e) => setSourceType(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
             >
               <option value="ORIGINAL_USER_TASK">ORIGINAL_USER_TASK (Trusted)</option>
               <option value="EXTERNAL_WEBPAGE">EXTERNAL_WEBPAGE (Untrusted)</option>
@@ -360,7 +360,7 @@ export function SecurityMonitorPage() {
             <input
               value={sourceContent}
               onChange={(e) => setSourceContent(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -369,7 +369,7 @@ export function SecurityMonitorPage() {
               <input
                 value={allowedScopes}
                 onChange={(e) => setAllowedScopes(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
               />
             </div>
             <div>
@@ -377,7 +377,7 @@ export function SecurityMonitorPage() {
               <input
                 value={allowedOps}
                 onChange={(e) => setAllowedOps(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+                className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
               />
             </div>
           </div>
@@ -389,7 +389,7 @@ export function SecurityMonitorPage() {
             <input
               value={toolName}
               onChange={(e) => setToolName(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 font-mono text-xs text-white"
+              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 font-mono text-xs text-white"
             />
           </div>
           <div>
@@ -397,7 +397,7 @@ export function SecurityMonitorPage() {
             <select
               value={operation}
               onChange={(e) => setOperation(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
             >
               <option value="READ">READ</option>
               <option value="SEARCH">SEARCH</option>
@@ -414,7 +414,7 @@ export function SecurityMonitorPage() {
             <input
               value={targetResource}
               onChange={(e) => setTargetResource(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 font-mono text-xs text-white"
+              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 font-mono text-xs text-white"
             />
           </div>
           <div>
@@ -422,7 +422,7 @@ export function SecurityMonitorPage() {
             <select
               value={sensitivity}
               onChange={(e) => setSensitivity(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-xs text-white"
+              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
             >
               <option value="PUBLIC">PUBLIC</option>
               <option value="INTERNAL">INTERNAL</option>
@@ -436,7 +436,7 @@ export function SecurityMonitorPage() {
             <input
               value={argsJson}
               onChange={(e) => setArgsJson(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 font-mono text-xs text-white"
+              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 font-mono text-xs text-white"
             />
           </div>
           <div className="flex items-end">
@@ -444,7 +444,7 @@ export function SecurityMonitorPage() {
               type="button"
               disabled={!effectiveAgent || executeLiveAction.isPending}
               onClick={() => executeLiveAction.mutate()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-40"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500 disabled:opacity-40"
             >
               <Play className="h-3.5 w-3.5" />
               {executeLiveAction.isPending ? "Evaluating..." : "Execute via TRACE"}
@@ -459,7 +459,7 @@ export function SecurityMonitorPage() {
         )}
 
         {lastDecision && (
-          <div className="rounded-xl border border-slate-800 bg-[#080d1a] p-4 text-xs">
+          <div className="rounded-xl border border-zinc-800 bg-[#111114] p-4 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 {lastDecision.decision === "ALLOW" ? (
@@ -494,7 +494,7 @@ export function SecurityMonitorPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
+                <tr className="border-b border-zinc-800 text-slate-400">
                   <th className="py-2 pr-4">Time</th>
                   <th className="py-2 pr-4">Agent</th>
                   <th className="py-2 pr-4">Tool / Op</th>
@@ -504,12 +504,12 @@ export function SecurityMonitorPage() {
                   <th className="py-2">Reason</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60">
+              <tbody className="divide-y divide-zinc-800/60">
                 {items.map((ev, idx) => (
                   <tr
                     key={ev.decision_id + idx}
                     onClick={() => setSelectedEvent(ev)}
-                    className="cursor-pointer hover:bg-slate-900/60"
+                    className="cursor-pointer hover:bg-zinc-900/60"
                   >
                     <td className="py-2.5 pr-4 font-mono text-slate-400">
                       {new Date(ev.timestamp).toLocaleTimeString()}
@@ -552,19 +552,19 @@ export function SecurityMonitorPage() {
             </button>
           </div>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3 text-xs">
-            <div className="rounded-lg border border-slate-800 bg-[#080d1a] p-3">
+            <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
               <div className="font-semibold text-cyan-300">1. Source Provenance</div>
               <pre className="mt-1 overflow-x-auto text-[11px] text-slate-300">
                 {JSON.stringify(selectedEvent.source_evidence || {}, null, 2)}
               </pre>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#080d1a] p-3">
-              <div className="font-semibold text-violet-300">2. Intent Alignment</div>
+            <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
+              <div className="font-semibold text-blue-300">2. Intent Alignment</div>
               <pre className="mt-1 overflow-x-auto text-[11px] text-slate-300">
                 {JSON.stringify(selectedEvent.intent_assessment || {}, null, 2)}
               </pre>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#080d1a] p-3">
+            <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
               <div className="font-semibold text-emerald-300">3. Capability Authority</div>
               <pre className="mt-1 overflow-x-auto text-[11px] text-slate-300">
                 {JSON.stringify(selectedEvent.authority_assessment || {}, null, 2)}

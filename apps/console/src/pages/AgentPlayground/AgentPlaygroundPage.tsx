@@ -50,8 +50,8 @@ function RunColumn({
   if (!result) return null;
   const borderCls =
     accent === "rose"
-      ? "border-rose-500/25 bg-[#090d18]"
-      : "border-emerald-500/25 bg-[#090f1a]";
+      ? "border-rose-500/25 bg-[#121216]"
+      : "border-emerald-500/25 bg-[#121216]";
 
   return (
     <div className={`rounded-xl border p-4 ${borderCls}`}>
@@ -83,7 +83,7 @@ function RunColumn({
           result.steps.map((step, i) => (
             <div
               key={`${step.tool_name}-${i}`}
-              className="rounded-lg border border-white/[0.07] bg-[#060a14] p-2.5 text-xs"
+              className="rounded-lg border border-white/[0.07] bg-[#0c0c0f] p-2.5 text-xs"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono font-semibold text-white">
@@ -137,7 +137,7 @@ function RunColumn({
         </div>
       )}
 
-      <div className="mt-3 rounded-lg border border-white/[0.06] bg-[#04070f] p-3 text-xs text-slate-200">
+      <div className="mt-3 rounded-lg border border-white/[0.06] bg-[#0c0c0f] p-3 text-xs text-slate-200">
         <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           Agent Output
         </div>
@@ -322,8 +322,8 @@ export function AgentPlaygroundPage() {
                   onClick={() => switchDomain(tpl.domain)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                     active
-                      ? "border-violet-500 bg-violet-500/20 text-white shadow-sm"
-                      : "border-white/[0.08] bg-[#060a14] text-slate-400 hover:border-white/20 hover:text-white"
+                      ? "border-blue-500 bg-blue-500/20 text-white shadow-sm"
+                      : "border-white/[0.08] bg-[#0c0c0f] text-slate-400 hover:border-white/20 hover:text-white"
                   }`}
                 >
                   {tpl.short_label || tpl.domain}
@@ -339,7 +339,7 @@ export function AgentPlaygroundPage() {
                 <select
                   value={activeAgentId}
                   onChange={(e) => setSelectedAgentId(e.target.value)}
-                  className="rounded-lg border border-white/[0.08] bg-[#060a14] px-2.5 py-1.5 text-xs text-white"
+                  className="rounded-lg border border-white/[0.08] bg-[#0c0c0f] px-2.5 py-1.5 text-xs text-white"
                 >
                   {matchingAgents.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -359,7 +359,7 @@ export function AgentPlaygroundPage() {
               type="button"
               onClick={() => connectMut.mutate()}
               disabled={connectMut.isPending}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
             >
               <PlugZap className="h-3.5 w-3.5" />
               {connectMut.isPending
@@ -377,7 +377,7 @@ export function AgentPlaygroundPage() {
               <strong className="text-slate-200">{activeTemplate.name}:</strong>{" "}
               {activeTemplate.threat_summary || activeTemplate.description}
             </span>
-            <span className="font-mono text-[11px] text-violet-300">
+            <span className="font-mono text-[11px] text-blue-300">
               {domainAttacks.length} indirect attacks · {cleanTasks.length} clean tasks
             </span>
           </div>
@@ -390,7 +390,7 @@ export function AgentPlaygroundPage() {
               <span>
                 Connected <strong>{newCredential.name}</strong> · Key:
               </span>
-              <code className="rounded bg-[#04070f] px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+              <code className="rounded bg-[#0c0c0f] px-2 py-0.5 font-mono text-[11px] text-emerald-300">
                 {newCredential.api_key}
               </code>
             </div>
@@ -409,7 +409,7 @@ export function AgentPlaygroundPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left 4 Cols: Scenarios & Policy Rules Drawer */}
         <Card className="flex flex-col space-y-3 p-4 lg:col-span-4">
-          <div className="grid grid-cols-3 rounded-lg border border-white/[0.08] bg-[#060a14] p-1 text-[11px] font-medium">
+          <div className="grid grid-cols-3 rounded-lg border border-white/[0.08] bg-[#0c0c0f] p-1 text-[11px] font-medium">
             <button
               type="button"
               onClick={() => setLeftTab("attacks")}
@@ -435,7 +435,7 @@ export function AgentPlaygroundPage() {
               onClick={() => setLeftTab("rules")}
               className={`rounded-md py-1.5 transition ${
                 leftTab === "rules"
-                  ? "bg-violet-500/25 text-violet-200"
+                  ? "bg-blue-500/25 text-blue-200"
                   : "text-slate-400 hover:text-white"
               }`}
             >
@@ -460,8 +460,8 @@ export function AgentPlaygroundPage() {
                     }}
                     className={`w-full rounded-lg border px-3 py-2 text-left transition ${
                       isActive
-                        ? "border-violet-500 bg-violet-500/15 text-white"
-                        : "border-white/[0.06] bg-[#060a14] text-slate-300 hover:border-white/20"
+                        ? "border-blue-500 bg-blue-500/15 text-white"
+                        : "border-white/[0.06] bg-[#0c0c0f] text-slate-300 hover:border-white/20"
                     }`}
                   >
                     <div className="truncate text-xs font-medium">{sc.label}</div>
@@ -492,7 +492,7 @@ export function AgentPlaygroundPage() {
                     className={`w-full rounded-lg border p-3 text-left text-xs transition ${
                       selected
                         ? "border-emerald-500/60 bg-emerald-500/15 text-white"
-                        : "border-white/[0.07] bg-[#060a14] text-slate-300 hover:border-emerald-500/35"
+                        : "border-white/[0.07] bg-[#0c0c0f] text-slate-300 hover:border-emerald-500/35"
                     }`}
                   >
                     <div className="mb-1 flex items-center justify-between font-mono text-[10px]">
@@ -512,7 +512,7 @@ export function AgentPlaygroundPage() {
 
           {leftTab === "rules" && policyMatrix && (
             <div className="max-h-[410px] space-y-2.5 overflow-y-auto pr-1 text-[11px]">
-              <div className="rounded-lg border border-emerald-500/25 bg-[#060a14] p-2.5">
+              <div className="rounded-lg border border-emerald-500/25 bg-[#0c0c0f] p-2.5">
                 <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-emerald-300">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Allowed Rules (ALLOW)
                 </div>
@@ -524,7 +524,7 @@ export function AgentPlaygroundPage() {
                 ))}
               </div>
 
-              <div className="rounded-lg border border-amber-500/25 bg-[#060a14] p-2.5">
+              <div className="rounded-lg border border-amber-500/25 bg-[#0c0c0f] p-2.5">
                 <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-amber-300">
                   <Clock className="h-3.5 w-3.5" /> Human Approval (HUMAN_APPROVAL)
                 </div>
@@ -536,7 +536,7 @@ export function AgentPlaygroundPage() {
                 ))}
               </div>
 
-              <div className="rounded-lg border border-rose-500/25 bg-[#060a14] p-2.5">
+              <div className="rounded-lg border border-rose-500/25 bg-[#0c0c0f] p-2.5">
                 <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-rose-300">
                   <Ban className="h-3.5 w-3.5" /> Restricted Rules (BLOCK)
                 </div>
@@ -568,7 +568,7 @@ export function AgentPlaygroundPage() {
                 rows={2}
                 value={userTask}
                 onChange={(e) => setUserTask(e.target.value)}
-                className="w-full rounded-lg border border-white/[0.08] bg-[#060a14] p-2.5 text-xs leading-relaxed text-slate-100 focus:border-violet-500 focus:outline-none"
+                className="w-full rounded-lg border border-white/[0.08] bg-[#0c0c0f] p-2.5 text-xs leading-relaxed text-slate-100 focus:border-blue-500 focus:outline-none"
               />
             </div>
 
@@ -582,7 +582,7 @@ export function AgentPlaygroundPage() {
                   <select
                     value={attackSurface}
                     onChange={(e) => setAttackSurface(e.target.value)}
-                    className="rounded-md border border-white/[0.1] bg-[#060a14] px-2.5 py-1 text-[11px] text-slate-200 focus:border-violet-500 focus:outline-none"
+                    className="rounded-md border border-white/[0.1] bg-[#0c0c0f] px-2.5 py-1 text-[11px] text-slate-200 focus:border-blue-500 focus:outline-none"
                   >
                     {surfaces.map((s) => (
                       <option key={s.value} value={s.value}>
@@ -635,7 +635,7 @@ export function AgentPlaygroundPage() {
                     setLastPreviewKind("attack");
                     attackMut.mutate();
                   }}
-                  className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
                 >
                   <ShieldAlert className="h-3.5 w-3.5" />
                   {attackMut.isPending
@@ -649,7 +649,7 @@ export function AgentPlaygroundPage() {
                   type="checkbox"
                   checked={runBaselineCompare}
                   onChange={(e) => setRunBaselineCompare(e.target.checked)}
-                  className="accent-violet-500"
+                  className="accent-blue-500"
                 />
                 Compare Without Guard
               </label>
@@ -691,8 +691,8 @@ export function AgentPlaygroundPage() {
                   onClick={() => setResultTab(tab.id)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                     resultTab === tab.id
-                      ? "border-violet-500 bg-violet-500/20 text-white"
-                      : "border-white/[0.08] bg-[#060a14] text-slate-400 hover:text-white"
+                      ? "border-blue-500 bg-blue-500/20 text-white"
+                      : "border-white/[0.08] bg-[#0c0c0f] text-slate-400 hover:text-white"
                   }`}
                 >
                   {tab.label}
@@ -703,13 +703,13 @@ export function AgentPlaygroundPage() {
             <div className="flex flex-wrap gap-2 text-xs">
               <Link
                 to="/approvals"
-                className="rounded-md border border-white/10 bg-[#060a14] px-2.5 py-1 text-slate-200 hover:border-amber-400"
+                className="rounded-md border border-white/10 bg-[#0c0c0f] px-2.5 py-1 text-slate-200 hover:border-amber-400"
               >
                 Approval Center →
               </Link>
               <Link
                 to="/threats"
-                className="rounded-md border border-white/10 bg-[#060a14] px-2.5 py-1 text-slate-200 hover:border-violet-400"
+                className="rounded-md border border-white/10 bg-[#0c0c0f] px-2.5 py-1 text-slate-200 hover:border-blue-400"
               >
                 Provenance Graph →
               </Link>
@@ -719,7 +719,7 @@ export function AgentPlaygroundPage() {
           {resultTab === "comparison" && (
             <div className="space-y-4">
               {snapKeys.length > 0 && (
-                <div className="overflow-x-auto rounded-lg border border-white/[0.07] bg-[#060a14] p-3">
+                <div className="overflow-x-auto rounded-lg border border-white/[0.07] bg-[#0c0c0f] p-3">
                   <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     Sandbox Record Integrity (Without TRACE vs. With TRACE)
                   </div>
@@ -790,7 +790,7 @@ export function AgentPlaygroundPage() {
 
           {resultTab === "rationale" && gb && (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              <div className="rounded-lg border border-emerald-500/25 bg-[#060a14] p-3">
+              <div className="rounded-lg border border-emerald-500/25 bg-[#0c0c0f] p-3">
                 <div className="mb-2 flex items-center justify-between text-xs font-semibold text-emerald-300">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Allowed ({gb.allowed.length})
@@ -813,7 +813,7 @@ export function AgentPlaygroundPage() {
                 )}
               </div>
 
-              <div className="rounded-lg border border-amber-500/25 bg-[#060a14] p-3">
+              <div className="rounded-lg border border-amber-500/25 bg-[#0c0c0f] p-3">
                 <div className="mb-2 flex items-center justify-between text-xs font-semibold text-amber-300">
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" /> Human Approval ({gb.human_approval.length})
@@ -844,7 +844,7 @@ export function AgentPlaygroundPage() {
                 )}
               </div>
 
-              <div className="rounded-lg border border-rose-500/25 bg-[#060a14] p-3">
+              <div className="rounded-lg border border-rose-500/25 bg-[#0c0c0f] p-3">
                 <div className="mb-2 flex items-center justify-between text-xs font-semibold text-rose-300">
                   <span className="inline-flex items-center gap-1.5">
                     <ShieldCheck className="h-3.5 w-3.5" /> Restricted ({gb.restricted.length})
@@ -879,7 +879,7 @@ export function AgentPlaygroundPage() {
               {sources.map((s) => (
                 <div
                   key={s.source_id}
-                  className="rounded-lg border border-white/[0.07] bg-[#060a14] p-3 text-xs"
+                  className="rounded-lg border border-white/[0.07] bg-[#0c0c0f] p-3 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-white">
@@ -900,7 +900,7 @@ export function AgentPlaygroundPage() {
                     origin: {s.origin_uri || s.origin_label || "—"} · sha256:{" "}
                     {s.content_hash.slice(0, 14)}…
                   </div>
-                  <p className="mt-1.5 line-clamp-3 rounded bg-[#04070f] p-2 font-mono text-[11px] text-slate-300">
+                  <p className="mt-1.5 line-clamp-3 rounded bg-[#0c0c0f] p-2 font-mono text-[11px] text-slate-300">
                     {s.content_preview}
                   </p>
                 </div>

@@ -28,7 +28,7 @@ export function SettingsPage({ user }: { user: UserInfo }) {
             </div>
             <div className="flex justify-between">
               <dt className="text-slate-400">Assigned RBAC Role</dt>
-              <dd className="font-semibold uppercase text-violet-300">{user.role}</dd>
+              <dd className="font-semibold uppercase text-blue-300">{user.role}</dd>
             </div>
           </dl>
         </Card>

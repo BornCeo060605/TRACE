@@ -14,7 +14,7 @@ interface FlowNode {
 const TONE_CLASSES: Record<FlowNode["tone"], string> = {
   trusted: "border-cyan-500/40 bg-cyan-500/10 text-cyan-200",
   untrusted: "border-rose-500/45 bg-rose-500/10 text-rose-200",
-  check: "border-violet-500/40 bg-violet-500/10 text-violet-200",
+  check: "border-blue-500/40 bg-blue-500/10 text-blue-200",
   allow: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
   block: "border-rose-500/55 bg-rose-500/15 text-rose-200",
   approval: "border-amber-500/45 bg-amber-500/12 text-amber-200",
@@ -107,15 +107,15 @@ export function ProvenanceFlowGraph({
   const activeNode = nodes.find((n) => n.id === selectedId) || null;
 
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-[#060913] p-3">
+    <div className="rounded-xl border border-white/[0.07] bg-[#09090b] p-3">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <ShieldAlert className="h-3.5 w-3.5 text-violet-400" />
+          <ShieldAlert className="h-3.5 w-3.5 text-blue-400" />
           <span className="text-xs font-semibold text-white">Provenance Flow</span>
           <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] text-cyan-300">
             Observed
           </span>
-          <span className="rounded border border-violet-500/30 bg-violet-500/10 px-1.5 py-0.5 text-[10px] text-violet-300">
+          <span className="rounded border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-[10px] text-blue-300">
             Inferred Signal
           </span>
         </div>
@@ -133,7 +133,7 @@ export function ProvenanceFlowGraph({
               onClick={() => setSelectedId(isOpen ? null : node.id)}
               className={`group relative flex flex-col justify-between rounded-lg border p-2.5 text-left transition ${
                 TONE_CLASSES[node.tone]
-              } ${isOpen ? "ring-2 ring-violet-400/75" : "hover:brightness-110"}`}
+              } ${isOpen ? "ring-2 ring-blue-400/75" : "hover:brightness-110"}`}
             >
               <div>
                 <div className="flex items-center justify-between gap-1 text-[10px] font-semibold uppercase tracking-wider opacity-80">
@@ -158,7 +158,7 @@ export function ProvenanceFlowGraph({
       </div>
 
       {activeNode && (
-        <div className="mt-2.5 rounded-lg border border-white/[0.08] bg-[#04060c] p-3 text-[11px]">
+        <div className="mt-2.5 rounded-lg border border-white/[0.08] bg-[#09090b] p-3 text-[11px]">
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-semibold text-white">
               <ShieldCheck className="h-3.5 w-3.5 text-cyan-400" />

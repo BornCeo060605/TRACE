@@ -55,7 +55,7 @@ export function DashboardPage() {
           <>
             <Link
               to="/onboarding"
-              className="rounded-lg bg-violet-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-violet-500"
+              className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-500"
             >
               + Onboard Agent
             </Link>
@@ -113,7 +113,7 @@ export function DashboardPage() {
                     Measured ALLOW, BLOCK, and HUMAN_APPROVAL counts across gateway executions
                   </p>
                 </div>
-                <span className="tabular-nums rounded border border-white/10 bg-[#060913] px-2.5 py-1 font-mono text-[11px] text-cyan-300">
+                <span className="tabular-nums rounded border border-white/10 bg-[#09090b] px-2.5 py-1 font-mono text-[11px] text-cyan-300">
                   Avg Latency: {kpis.avg_decision_latency_ms ?? 0} ms
                 </span>
               </div>
@@ -126,7 +126,7 @@ export function DashboardPage() {
                     <Tooltip
                       cursor={{ fill: "rgba(255,255,255,0.03)" }}
                       contentStyle={{
-                        backgroundColor: "#0a0f1c",
+                        backgroundColor: "#111114",
                         border: "1px solid rgba(255,255,255,0.1)",
                         borderRadius: "8px",
                         fontSize: "12px",
@@ -136,7 +136,7 @@ export function DashboardPage() {
                       {(overview?.decision_distribution || []).map((entry) => (
                         <Cell
                           key={entry.name}
-                          fill={DECISION_COLORS[entry.name] || "#8b5cf6"}
+                          fill={DECISION_COLORS[entry.name] || "#3b82f6"}
                         />
                       ))}
                     </Bar>
@@ -187,7 +187,7 @@ export function DashboardPage() {
                         </Pie>
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "#0a0f1c",
+                            backgroundColor: "#111114",
                             border: "1px solid rgba(255,255,255,0.1)",
                             borderRadius: "8px",
                             fontSize: "12px",
@@ -200,13 +200,13 @@ export function DashboardPage() {
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-3 text-xs">
-                <div className="rounded-lg bg-[#060913] p-2.5">
+                <div className="rounded-lg bg-[#09090b] p-2.5">
                   <div className="text-[11px] text-slate-400">Block Rate</div>
                   <div className="tabular-nums mt-0.5 font-mono text-sm font-semibold text-emerald-400">
                     {((evalMetrics.attack_blocking_rate ?? 0) * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded-lg bg-[#060913] p-2.5">
+                <div className="rounded-lg bg-[#09090b] p-2.5">
                   <div className="text-[11px] text-slate-400">Legit Success</div>
                   <div className="tabular-nums mt-0.5 font-mono text-sm font-semibold text-cyan-300">
                     {((evalMetrics.legitimate_task_success_rate ?? 0) * 100).toFixed(1)}%
@@ -219,7 +219,7 @@ export function DashboardPage() {
           <Card>
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-white">Recent Gateway Security Decisions</h2>
-              <Link to="/monitor" className="text-xs font-medium text-violet-400 hover:underline">
+              <Link to="/monitor" className="text-xs font-medium text-blue-400 hover:underline">
                 Open Live Monitor →
               </Link>
             </div>
@@ -230,7 +230,7 @@ export function DashboardPage() {
                 action={
                   <Link
                     to="/onboarding"
-                    className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white"
+                    className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
                   >
                     Onboard First Agent
                   </Link>

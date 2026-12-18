@@ -58,7 +58,7 @@ export function App() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#060913] text-sm text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#09090b] text-sm text-slate-400">
         Initializing TRACE Security Console...
       </div>
     );

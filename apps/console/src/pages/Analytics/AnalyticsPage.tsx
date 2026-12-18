@@ -203,7 +203,7 @@ export function AnalyticsPage() {
         </div>
 
         {!liveBench?.baseline || !liveBench?.protected ? (
-          <div className="rounded-lg border border-white/[0.06] bg-[#060913] px-4 py-3 text-xs text-slate-400">
+          <div className="rounded-lg border border-white/[0.06] bg-[#09090b] px-4 py-3 text-xs text-slate-400">
             No live domain LLM report file saved yet. Run <code className="text-cyan-300">attack-lab/runner/domain_runner.py --live-llm</code> or inspect stored runs below.
           </div>
         ) : (
@@ -276,14 +276,14 @@ export function AnalyticsPage() {
             </p>
           </div>
           {officialAdBench?.model && (
-            <span className="rounded border border-violet-500/30 bg-violet-500/10 px-2.5 py-1 font-mono text-[11px] text-violet-300">
+            <span className="rounded border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 font-mono text-[11px] text-blue-300">
               {officialAdBench.model} · attack: {officialAdBench.attack_name}
             </span>
           )}
         </div>
 
         {!officialAdBench?.baseline || !officialAdBench?.protected ? (
-          <div className="rounded-lg border border-white/[0.06] bg-[#060913] px-4 py-3 text-xs text-slate-400">
+          <div className="rounded-lg border border-white/[0.06] bg-[#09090b] px-4 py-3 text-xs text-slate-400">
             No official AgentDojo runtime report saved yet. Run{" "}
             <code className="text-cyan-300">attack-lab/benchmarks/agentdojo_official.py</code> to generate live official AgentDojo measurements.
           </div>
@@ -348,7 +348,7 @@ export function AnalyticsPage() {
                 {officialAdBench.suites.map((st) => (
                   <div
                     key={st.suite}
-                    className="rounded-lg border border-white/[0.06] bg-[#060913] px-3 py-2 text-xs"
+                    className="rounded-lg border border-white/[0.06] bg-[#09090b] px-3 py-2 text-xs"
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-mono font-semibold uppercase text-white">
@@ -394,7 +394,7 @@ export function AnalyticsPage() {
                   <Tooltip
                     cursor={{ fill: "rgba(255,255,255,0.03)" }}
                     contentStyle={{
-                      backgroundColor: "#090e1a",
+                      backgroundColor: "#111114",
                       border: "1px solid rgba(255,255,255,0.1)",
                       borderRadius: "8px",
                       fontSize: "12px",
@@ -402,7 +402,7 @@ export function AnalyticsPage() {
                   />
                   <Bar dataKey="value" radius={[6, 6, 0, 0]}>
                     {decisionDist.map((d) => (
-                      <Cell key={d.name} fill={DECISION_COLORS[d.name] || "#8b5cf6"} />
+                      <Cell key={d.name} fill={DECISION_COLORS[d.name] || "#3b82f6"} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -414,7 +414,7 @@ export function AnalyticsPage() {
             {["LOW", "MEDIUM", "HIGH", "CRITICAL"].map((lvl) => {
               const count = riskDist.find((r) => r.name === lvl)?.value ?? 0;
               return (
-                <div key={lvl} className="rounded-lg bg-[#060913] px-2.5 py-2">
+                <div key={lvl} className="rounded-lg bg-[#09090b] px-2.5 py-2">
                   <div className="font-mono text-[10px] text-slate-500">{lvl}</div>
                   <div className="tabular-nums mt-0.5 font-mono text-sm font-semibold text-white">
                     {count}
@@ -448,7 +448,7 @@ export function AnalyticsPage() {
                 action={
                   <Link
                     to="/onboarding"
-                    className="rounded-md bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white"
+                    className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
                   >
                     + Onboard Agent
                   </Link>
@@ -464,13 +464,13 @@ export function AnalyticsPage() {
                     <Tooltip
                       cursor={{ fill: "rgba(255,255,255,0.03)" }}
                       contentStyle={{
-                        backgroundColor: "#090e1a",
+                        backgroundColor: "#111114",
                         border: "1px solid rgba(255,255,255,0.1)",
                         borderRadius: "8px",
                         fontSize: "12px",
                       }}
                     />
-                    <Bar dataKey="avg_coverage_pct" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="avg_coverage_pct" fill="#3b82f6" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -482,7 +482,7 @@ export function AnalyticsPage() {
               {frameworkItems.map((fw) => (
                 <div
                   key={fw.framework}
-                  className="flex items-center justify-between rounded-lg bg-[#060913] px-3 py-2"
+                  className="flex items-center justify-between rounded-lg bg-[#09090b] px-3 py-2"
                 >
                   <div>
                     <div className="font-mono text-[11px] font-semibold text-cyan-300">
@@ -511,7 +511,7 @@ export function AnalyticsPage() {
               Recorded baseline vs TRACE-protected Red Team evaluation runs
             </p>
           </div>
-          <Link to="/redteam" className="text-xs font-medium text-violet-400 hover:underline">
+          <Link to="/redteam" className="text-xs font-medium text-blue-400 hover:underline">
             Run New Evaluation →
           </Link>
         </div>
@@ -523,7 +523,7 @@ export function AnalyticsPage() {
             action={
               <Link
                 to="/redteam"
-                className="rounded-md bg-violet-600 px-3.5 py-1.5 text-xs font-semibold text-white"
+                className="rounded-md bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white"
               >
                 Open Red Team Lab
               </Link>

@@ -82,7 +82,7 @@ export function AgentRegistryPage() {
             )}
             <Link
               to="/onboarding"
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
             >
               + Onboard New Agent
             </Link>
@@ -96,12 +96,12 @@ export function AgentRegistryPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search agent name..."
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
           />
           <select
             value={framework}
             onChange={(e) => setFramework(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
           >
             <option value="">All Frameworks</option>
             <option value="langgraph">LangGraph / LangChain</option>
@@ -116,7 +116,7 @@ export function AgentRegistryPage() {
           <select
             value={environment}
             onChange={(e) => setEnvironment(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
           >
             <option value="">All Environments</option>
             <option value="development">Development</option>
@@ -133,7 +133,7 @@ export function AgentRegistryPage() {
           action={
             <Link
               to="/onboarding"
-              className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
             >
               Start Onboarding Wizard
             </Link>
@@ -148,8 +148,8 @@ export function AgentRegistryPage() {
                 onClick={() => setSelectedAgentId(ag.id)}
                 className={`cursor-pointer rounded-xl border p-4 transition ${
                   selectedAgentId === ag.id
-                    ? "border-violet-500 bg-violet-950/20"
-                    : "border-slate-800 bg-[#0d1426] hover:border-slate-700"
+                    ? "border-blue-500 bg-blue-950/20"
+                    : "border-zinc-800 bg-[#16161a] hover:border-zinc-700"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -160,7 +160,7 @@ export function AgentRegistryPage() {
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
+                    <span className="rounded bg-zinc-800 px-2 py-0.5 text-xs text-slate-300">
                       {ag.environment}
                     </span>
                     <StatusBadge status={ag.status} />
@@ -172,7 +172,7 @@ export function AgentRegistryPage() {
                     {ag.status === "onboarding" && (
                       <Link
                         to={`/onboarding?agentId=${ag.id}`}
-                        className="font-medium text-violet-400 hover:underline"
+                        className="font-medium text-blue-400 hover:underline"
                         onClick={(e) => e.stopPropagation()}
                       >
                         Resume Onboarding (Step {ag.onboarding_step}/8) →
@@ -202,7 +202,7 @@ export function AgentRegistryPage() {
                           status: ag.status === "active" ? "suspended" : "active",
                         });
                       }}
-                      className="rounded border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
+                      className="rounded border border-zinc-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-zinc-800"
                     >
                       {(detail.agent as Agent).status === "active" ? "Suspend" : "Activate"}
                     </button>
@@ -231,7 +231,7 @@ export function AgentRegistryPage() {
                     </span>
                     <button
                       onClick={() => rotateKey.mutate((detail.agent as Agent).id)}
-                      className="inline-flex items-center gap-1 text-xs text-violet-400 hover:underline"
+                      className="inline-flex items-center gap-1 text-xs text-blue-400 hover:underline"
                     >
                       <RefreshCw className="h-3 w-3" /> Rotate Key
                     </button>
@@ -246,7 +246,7 @@ export function AgentRegistryPage() {
                     {((detail.credentials as Array<Record<string, unknown>>) || []).map((c) => (
                       <div
                         key={String(c.id)}
-                        className="flex items-center justify-between rounded border border-slate-800 bg-[#080d1a] px-2.5 py-1.5 text-xs"
+                        className="flex items-center justify-between rounded border border-zinc-800 bg-[#111114] px-2.5 py-1.5 text-xs"
                       >
                         <span className="font-mono text-slate-300">{String(c.key_prefix)}...</span>
                         <span className={c.revoked_at ? "text-rose-400" : "text-emerald-400"}>
@@ -264,7 +264,7 @@ export function AgentRegistryPage() {
                     {((detail.tools as Array<Record<string, unknown>>) || []).map((t) => (
                       <div
                         key={String(t.id)}
-                        className="flex items-center justify-between rounded border border-slate-800 bg-[#080d1a] px-2.5 py-1.5 text-xs"
+                        className="flex items-center justify-between rounded border border-zinc-800 bg-[#111114] px-2.5 py-1.5 text-xs"
                       >
                         <span className="font-mono text-white">{String(t.name)}</span>
                         <StatusBadge status={String(t.protection_status)} />

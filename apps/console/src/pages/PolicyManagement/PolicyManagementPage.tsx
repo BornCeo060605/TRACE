@@ -40,12 +40,12 @@ export function PolicyManagementPage() {
           <Card key={p.id}>
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white">{p.name}</h3>
-              <span className="rounded bg-violet-500/15 px-2 py-0.5 text-xs text-violet-300">
+              <span className="rounded bg-blue-500/15 px-2 py-0.5 text-xs text-blue-300">
                 v{p.active_version}
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-400">{p.description}</p>
-            <div className="mt-3 space-y-1.5 border-t border-slate-800 pt-3">
+            <div className="mt-3 space-y-1.5 border-t border-zinc-800 pt-3">
               {p.rules.map((r) => (
                 <div key={r.rule_id} className="flex items-center justify-between text-xs">
                   <span className="truncate pr-2 text-slate-300">
@@ -65,7 +65,7 @@ export function PolicyManagementPage() {
           <select
             value={selectedPolicyId || policies[0]?.id || ""}
             onChange={(e) => setSelectedPolicyId(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
           >
             {policies.map((p) => (
               <option key={p.id} value={p.id}>
@@ -76,12 +76,12 @@ export function PolicyManagementPage() {
           <input
             value={toolName}
             onChange={(e) => setToolName(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
           />
           <select
             value={operation}
             onChange={(e) => setOperation(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
           >
             <option value="READ">READ</option>
             <option value="WRITE">WRITE</option>
@@ -93,7 +93,7 @@ export function PolicyManagementPage() {
           <select
             value={sensitivity}
             onChange={(e) => setSensitivity(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-[#080d1a] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
           >
             <option value="INTERNAL">INTERNAL</option>
             <option value="CONFIDENTIAL">CONFIDENTIAL</option>
@@ -102,7 +102,7 @@ export function PolicyManagementPage() {
           </select>
           <button
             onClick={() => testMut.mutate()}
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
           >
             Evaluate Action
           </button>
@@ -128,7 +128,7 @@ export function PolicyManagementPage() {
         </div>
 
         {testMut.data && (
-          <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg border border-slate-800 bg-[#080d1a] p-3 text-xs">
+          <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg border border-zinc-800 bg-[#111114] p-3 text-xs">
             <DecisionBadge decision={testMut.data.decision} />
             <span className="text-slate-200">{testMut.data.reason}</span>
             <span className="font-mono text-slate-400">
