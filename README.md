@@ -3,7 +3,6 @@
 **Trace the Source. Verify the Intent. Control the Action.**  
 *One Framework. Any Agent. Every Action Governed.*
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](./pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](./apps/api)
 [![React Console](https://img.shields.io/badge/Console-React%20%2B%20TypeScript-61DAFB.svg)](./apps/console)
@@ -86,4 +85,3 @@ Open **`http://localhost:8000`** (`admin@trace.sec` / `TraceAdmin!2026`), open *
 
 - **Documentation:** [`Project Guide`](./docs/PROJECT_GUIDE.md) · [`Judge Demo Playbook`](./docs/JUDGE_DEMO_GUIDE.md) · [`Test Results`](./docs/TEST_RESULTS.md) · [`Architecture`](./docs/architecture/overview.md) · [`AGENTS.md`](./AGENTS.md)
 - **Team Error 418:** `Vishnupriyaa.K` · `Abdullah N` · `Arutselvy M` · `Bharath C` · `Dayaanidhi V`
-- **License:** [MIT License](./LICENSE)
