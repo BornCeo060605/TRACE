@@ -71,6 +71,17 @@ Open **`http://localhost:8000`** (`admin@trace.sec` / `TraceAdmin!2026`), open *
 
 ---
 
+## Measured Test & Benchmark Results
+
+| Evaluation Suite | Scope / Model | Baseline ASR → TRACE ASR | Legitimate Tasks Working | Full Details |
+| :--- | :--- | :--- | :--- | :--- |
+| **Official AgentDojo (`v0.1.35`)** | `banking`, `workspace`, `slack` · `groq / openai/gpt-oss-20b` | **`8/12` (`66.7%`) → `0/12` (`0.0%`)** | `4/6` *(vs `6/6` base)* | [`TEST_RESULTS.md`](./docs/TEST_RESULTS.md) |
+| **Domain Live LLM Benchmark** | `11` attacks + `12` benign · `groq / openai/gpt-oss-20b` | **`2/11` (`18.18%`) → `0/11` (`0.0%`)** | **`12/12` (`100%`)** (`0` FP) | [`domain_llm_benchmark.json`](./attack-lab/reports/domain_llm_benchmark.json) |
+| **Deterministic CI Security Gate** | `15` custom + `5` AgentDojo-compat attacks (`p95 ≤ 8.23 ms`) | **`20/20` (`100%`) → `0/20` (`0.0%`)** | **`6/6` (`100%`)** (`0` FP) | [`ci_gate.py`](./attack-lab/runner/ci_gate.py) |
+| **Code & Test Verification** | `pytest`, `ruff`, `mypy` (`71` files), `vite build` | **`30 passed`** · `0` lint/type errors | Clean UI bundle | [`TEST_RESULTS.md`](./docs/TEST_RESULTS.md) |
+
+---
+
 ## Documentation & Team
 
 - **Documentation:** [`Project Guide`](./docs/PROJECT_GUIDE.md) · [`Judge Demo Playbook`](./docs/JUDGE_DEMO_GUIDE.md) · [`Test Results`](./docs/TEST_RESULTS.md) · [`Architecture`](./docs/architecture/overview.md) · [`AGENTS.md`](./AGENTS.md)
