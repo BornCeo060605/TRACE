@@ -73,6 +73,6 @@ Open **`http://localhost:8000`** (`admin@trace.sec` / `TraceAdmin!2026`), open *
 
 ## Documentation & Team
 
-- **Documentation Index:** [`docs/README.md`](./docs/README.md) · [`docs/architecture/overview.md`](./docs/architecture/overview.md) · [`AGENTS.md`](./AGENTS.md)
+- **Documentation:** [`Project Guide`](./docs/PROJECT_GUIDE.md) · [`Judge Demo Playbook`](./docs/JUDGE_DEMO_GUIDE.md) · [`Test Results`](./docs/TEST_RESULTS.md) · [`Architecture`](./docs/architecture/overview.md) · [`AGENTS.md`](./AGENTS.md)
 - **Team Error 418:** `Vishnupriyaa.K` · `Abdullah N` · `Arutselvy M` · `Bharath C` · `Dayaanidhi V`
 - **License:** [MIT License](./LICENSE)
