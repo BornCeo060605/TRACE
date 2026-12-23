@@ -3,18 +3,25 @@ No AI is involved. First hit wins; any BLOCK beats any ASK; ALLOW only if every 
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 from .shapes import ALL_TOOLS, READ_TOOLS, SEND_TOOLS, Decision, ToolCall, Trust, Verdict
-from .sources import EMAIL_RE, mentions
+from .sources import EMAIL_RE, extract_addresses, mentions
 
 if TYPE_CHECKING:  # only for type hints; avoids a circular import with guard.py
     from .guard import Session
 
 
+# "a@x.example", "<a@x.example>" or "Name <a@x.example>", and nothing else.
+PLAIN_RECIPIENT = re.compile(rf"(?:{EMAIL_RE.pattern})|[^<>@\r\n]*<\s*(?:{EMAIL_RE.pattern})\s*>")
+
+
 def parse_recipients(args: dict) -> list[tuple[str, str]]:
     """(field, lower-case address) for everything in "to" and "cc".
-    Accepts "a@x.example, b@x.example; c@x.example", "Name <a@x.example>", or a list of those."""
+    Accepts "a@x.example, b@x.example; c@x.example", "Name <a@x.example>", or a list of those.
+    Every address in a part counts, so a second one cannot hide behind a trusted one. Text that is not
+    simply an address is also returned as it is; nobody named it, so it can never be waved through."""
     out: list[tuple[str, str]] = []
     for field in ("to", "cc"):
         value = args.get(field) or ""
@@ -24,8 +31,10 @@ def parse_recipients(args: dict) -> list[tuple[str, str]]:
             part = part.strip()
             if not part:
                 continue
-            found = EMAIL_RE.search(part)  # "Name <a@x.example>" -> a@x.example
-            out.append((field, (found.group(0) if found else part).lower()))
+            found = extract_addresses(part)
+            out += [(field, addr) for addr in found]
+            if len(found) != 1 or not PLAIN_RECIPIENT.fullmatch(part):
+                out.append((field, part.lower()))
     return out
 
 

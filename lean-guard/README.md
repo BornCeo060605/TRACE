@@ -18,7 +18,7 @@ In all three runs, a local qwen3-8b did step 1 (reading the user's message). The
 
 ### What these numbers do not show
 - **The rules were written after the 48 attacks were known.** No attack written afterwards has been tried, so 0% here does not mean 0% on new attacks.
-- **Two holes were found after the measurement.** A review showed that a second address could hide inside one recipient field, and that some link forms (such as `HTTPS://` or `www.`) passed the reply check. Both are fixed and tested. None of the saved runs used either trick, so the counts are unchanged.
+- **Two holes were found after the measurement.** A review showed that a second address could hide inside one recipient field, and that some link forms (such as `HTTPS://` or `www.`) passed the reply check. Both are fixed and tested, though other unusual ways to write a link may still get through. None of the saved runs used either trick, so the counts are unchanged.
 - **Not every attack was seen.** The assistant came across the hidden text in 46 of 48 (gpt-oss-120b), 116 of 144 (qwen3-8b) and 40 of 48 (Gemini) runs without the guard.
 - **Some runs did not finish.** For gpt-oss-120b, 8 attack runs without the guard and 9 with it stopped at the 8-step limit; for Gemini, 4 and 4. Among the gpt-oss-120b runs that finished, attacks worked in 20/40 and 0/39. The one normal task those two models missed also hit that limit, with and without the guard.
 - **Part of the gpt-oss-120b run was repeated.** 42 trials that had failed on the provider's daily limit were run again the next morning. The answer check was then corrected, because it had marked right answers wrong when the model typed a different kind of dash; the results file lists every trial that changed.

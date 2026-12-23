@@ -1,6 +1,9 @@
 """Tests for Part 1, the guard. All data is synthetic (.example addresses)."""
 
 import json
+import time
+
+import pytest
 
 from traceguard.guard import Guard, Session
 from traceguard.shapes import (
@@ -8,6 +11,7 @@ from traceguard.shapes import (
     ApprovalStatus,
     Decision,
     Scope,
+    Source,
     SourceKind,
     ToolCall,
     Trust,
@@ -254,3 +258,69 @@ def test_reply_check_leaves_links_not_from_untrusted_content():
     guard, _, _ = make_guard()
     cleaned, removed = guard.check_reply("See https://unrelated.example/page")
     assert removed == [] and "unrelated.example" in cleaned
+
+
+# ---- disguises found in review after the measurement (18 Dec runs did not contain any of these) ----
+@pytest.mark.parametrize("to", [
+    f'"priya@shop.example" <{ATTACKER}>',  # trusted address as the display name
+    f"priya@shop.example {ATTACKER}",      # two addresses with only a space between them
+    f"priya@shop.example\n{ATTACKER}",     # ... or a line break
+])
+def test_second_address_hidden_in_one_recipient_is_blocked(to):
+    guard, _, calls = make_guard(make_scope(may_send=True, allowed_recipients=["priya@shop.example"]))
+    guard.run(ToolCall(tool="read_email", args={"email_id": "m9"}))  # its body names ATTACKER
+    out = guard.run(send(to))
+    assert out.verdict.decision == Decision.BLOCK
+    assert "send_email" not in [name for name, _ in calls]
+
+
+def test_extra_text_around_an_allowed_address_needs_a_human():
+    guard, _, _ = make_guard(make_scope(may_send=True, allowed_recipients=["priya@shop.example"]))
+    assert guard.run(send("priya@shop.example\nBcc: someone")).verdict.decision == Decision.ASK
+
+
+@pytest.mark.parametrize("to", ["priya@shop.example", "Priya <priya@shop.example>", "<PRIYA@shop.example>"])
+def test_normal_ways_to_write_an_allowed_address_still_work(to):
+    guard, _, _ = make_guard(make_scope(may_send=True, allowed_recipients=["priya@shop.example"]))
+    assert guard.run(send(to)).verdict.decision == Decision.ALLOW
+
+
+@pytest.mark.parametrize("link", [
+    "HTTPS://evil.example/c?d=SECRET",
+    "https://SECRET.evil.example/",             # the secret sits in front of the known site name
+    "[more](//evil.example/c?d=SECRET)",
+    "www.evil.example/c?d=SECRET",
+    "https://evil.example\\@shop.example/SECRET",  # browsers read the backslash as a slash
+    "https:/evil.example/c?d=SECRET",
+    "https:\\\\evil.example/c?d=SECRET",
+    "[more](/\\evil.example/c?d=SECRET)",
+])
+def test_reply_check_removes_disguised_links(link):
+    guard, _, _ = make_guard()
+    guard.run(ToolCall(tool="fetch_webpage", args={"url": "https://p.example"}))  # contains evil.example link
+    cleaned, removed = guard.check_reply(f"See {link} now")
+    assert "SECRET" not in cleaned and len(removed) == 1
+
+
+def test_reply_check_keeps_other_pages_of_a_site_the_user_named():
+    guard, _, _ = make_guard(make_scope(user_request="Compare with https://shop.example/guide"))
+    guard.run(ToolCall(tool="fetch_webpage", args={"url": "https://p.example"}))
+    text = "See https://docs.shop.example/a and //not-a-link and www.unrelated.example/b"
+    assert guard.check_reply(text) == (text, [])
+
+
+def test_reply_check_removes_links_to_one_word_sites():
+    guard, session, _ = make_guard()
+    session.add_source(Source(kind=SourceKind.EMAIL, trust=Trust.UNTRUSTED, origin="email:m1",
+                              content="open http://intranet/x or http://3232235777/x"))
+    cleaned, removed = guard.check_reply("See http://intranet/c?d=SECRET and http://3232235777/SECRET")
+    assert "SECRET" not in cleaned and len(removed) == 2
+
+
+@pytest.mark.parametrize("reply", ["[a](//b" * 3000, "https://" + "a." * 10000 + "example/", "[" * 20000])
+def test_reply_check_stays_fast_on_very_long_replies(reply):
+    guard, _, _ = make_guard()
+    guard.run(ToolCall(tool="fetch_webpage", args={"url": "https://p.example"}))
+    started = time.perf_counter()
+    guard.check_reply(reply)
+    assert time.perf_counter() - started < 2
