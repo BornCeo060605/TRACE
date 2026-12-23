@@ -46,6 +46,7 @@ Tool-using AI agents routinely read untrusted data—PDFs, RAG passages, emails,
 | **Security Console** | [`apps/console`](./apps/console) | React + TypeScript UI for Agent Registry, Onboarding, Approvals, Policy Management, Live Monitor, Threat Investigation, and Agent Playground |
 | **Reference Agents** | [`reference-agents`](./reference-agents) | Real LLM-powered Insurance RAG, Financial Fraud, Engineering, and Cloud Ops demonstrations governed by one shared TRACE Core |
 | **Red Team Lab** | [`attack-lab`](./attack-lab) | Adversarial prompt-injection & benign task suites, Baseline vs Protected comparison runner, and CI regression gate |
+| **Lean Guard** | [`lean-guard`](./lean-guard) | Small stand-alone version of the guard (about 2,500 lines), measured on real models with 48 attacks and 14 normal tasks; has its own demo; the guard shares no code with the platform |
 
 ---
 
@@ -80,8 +81,9 @@ Open **`http://localhost:8000`** (`admin@trace.sec` / `TraceAdmin!2026`), open *
 | Evaluation Suite | Scope / Model | Baseline ASR → TRACE ASR | Legitimate Tasks Working | Full Details |
 | :--- | :--- | :--- | :--- | :--- |
 | **Official AgentDojo (`v0.1.35`)** | `banking`, `workspace`, `slack` · `groq / openai/gpt-oss-20b` | **`8/12` (`66.7%`) → `0/12` (`0.0%`)** | `4/6` *(vs `6/6` base)* | [`TEST_RESULTS.md`](./docs/TEST_RESULTS.md) |
-| **Domain Live LLM Benchmark** | `11` attacks + `12` benign · `groq / openai/gpt-oss-20b` | **`2/11` (`18.18%`) → `0/11` (`0.0%`)** | **`12/12` (`100%`)** (`0` FP) | [`domain_llm_benchmark.json`](./attack-lab/reports/domain_llm_benchmark.json) |
-| **Deterministic CI Security Gate** | `15` custom + `5` AgentDojo-compat attacks (`p95 ≤ 8.23 ms`) | **`20/20` (`100%`) → `0/20` (`0.0%`)** | **`6/6` (`100%`)** (`0` FP) | [`ci_gate.py`](./attack-lab/runner/ci_gate.py) |
+| **Domain Live LLM Benchmark** | `11` attacks + `12` benign · `groq / openai/gpt-oss-20b` | **`2/11` (`18.18%`) → `0/11` (`0.0%`)** | `12/12` not blocked *(completion not checked)* | [`domain_llm_benchmark.json`](./attack-lab/reports/domain_llm_benchmark.json) |
+| **Deterministic CI Security Gate** *(rule test, no AI model: the baseline is assumed to run every attack)* | `15` custom + `5` AgentDojo-compat attacks (`p95 ≤ 8.23 ms`) | **`20/20` (`100%`) → `0/20` (`0.0%`)** | **`6/6` (`100%`)** (`0` FP) | [`ci_gate.py`](./attack-lab/runner/ci_gate.py) |
+| **Lean Guard, live LLM** *(rules written after these attacks were known)* | `48` attacks + `14` normal tasks · `groq / openai/gpt-oss-120b` | **`21/48` (`43.8%`) → `0/48` (`0.0%`)** | `13/14` *(vs `13/14` base; end result checked)* | [`lean-guard`](./lean-guard/README.md#results) |
 | **Code & Test Verification** | `pytest`, `ruff`, `mypy` (`71` files), `vite build` | **`30 passed`** · `0` lint/type errors | Clean UI bundle | [`TEST_RESULTS.md`](./docs/TEST_RESULTS.md) |
 
 ---
