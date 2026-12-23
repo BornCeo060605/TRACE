@@ -24,5 +24,9 @@ jobs:
           mypy packages/trace-core packages/trace-sdk packages/trace-adapters packages/trace-mcp
       - name: Run Full Test Suite
         run: pytest packages apps reference-agents attack-lab -v
+      - name: Lint & Test Lean Guard
+        run: |
+          ruff check lean-guard/src lean-guard/tests
+          pytest lean-guard/tests -v
       - name: Run TRACE CI/CD Security Regression Gate (Custom + AgentDojo-Compatible)
         run: python attack-lab/runner/ci_gate.py --min-block-rate 0.99 --max-fpr 0.05 --min-legit-success 0.95

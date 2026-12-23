@@ -1,0 +1,3 @@
+# Same rules as the rest of the repo; this only tells ruff where this folder's own modules live.
+extend = "../pyproject.toml"
+src = ["src"]
