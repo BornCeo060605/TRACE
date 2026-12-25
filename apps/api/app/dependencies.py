@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import decode_access_token, hash_agent_credential
-from app.db import Agent, IntegrationCredential, Membership, User, get_db
+from app.db import Agent, IntegrationCredential, Membership, User, UserSession, get_db
 
 
 @dataclass
@@ -20,6 +20,8 @@ class CurrentUser:
     full_name: str
     organization_id: str
     role: str
+    session_id: str | None = None
+    mfa_verified: bool = False
 
 
 @dataclass
@@ -48,8 +50,16 @@ async def get_current_user(
             detail="Invalid or expired access token.",
         ) from exc
 
+    purpose = str(payload.get("purpose", "access"))
+    if purpose != "access":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Challenge token cannot be used as an access token.",
+        )
+
     user_id = str(payload.get("sub", ""))
     org_id = str(payload.get("org_id", ""))
+    sid = payload.get("sid")
     stmt = (
         select(User, Membership)
         .join(Membership, Membership.user_id == User.id)
@@ -61,6 +71,23 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User or organization membership not found.",
         )
+    if sid:
+        session = (
+            await db.execute(
+                select(UserSession).where(
+                    UserSession.id == str(sid),
+                    UserSession.user_id == user_id,
+                )
+            )
+        ).scalar_one_or_none()
+        now = datetime.now(UTC)
+        exp_at = session.expires_at.replace(tzinfo=UTC) if session and session.expires_at.tzinfo is None else (session.expires_at if session else now)
+        if session is None or session.revoked_at is not None or exp_at <= now:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Session has been revoked or expired.",
+            )
+
     user, membership = row
     return CurrentUser(
         user_id=user.id,
@@ -68,6 +95,8 @@ async def get_current_user(
         full_name=user.full_name,
         organization_id=membership.organization_id,
         role=membership.role,
+        session_id=str(sid) if sid else None,
+        mfa_verified=bool(payload.get("mfa", False)),
     )
 
 
@@ -123,23 +152,38 @@ async def authenticate_agent_or_user(
     # Otherwise validate JWT user token (for Console test/invocation workflows)
     try:
         payload = decode_access_token(token)
+        if str(payload.get("purpose", "access")) != "access":
+            raise ValueError("Challenge token rejected.")
         org_id = str(payload.get("org_id", ""))
         user_id = str(payload.get("sub", ""))
+        sid = payload.get("sid")
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication token.",
         ) from exc
 
-    mem = (
+    row = (
         await db.execute(
-            select(Membership).where(
-                Membership.user_id == user_id, Membership.organization_id == org_id
-            )
+            select(User, Membership)
+            .join(Membership, Membership.user_id == User.id)
+            .where(User.id == user_id, Membership.organization_id == org_id, User.is_active.is_(True))
         )
-    ).scalar_one_or_none()
-    if mem is None:
+    ).first()
+    if row is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid membership.")
+    if sid:
+        session = (
+            await db.execute(
+                select(UserSession).where(
+                    UserSession.id == str(sid),
+                    UserSession.user_id == user_id,
+                    UserSession.revoked_at.is_(None),
+                )
+            )
+        ).scalar_one_or_none()
+        if session is None:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Session revoked.")
     return org_id, None
 
 

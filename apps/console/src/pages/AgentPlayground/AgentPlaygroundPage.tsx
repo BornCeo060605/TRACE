@@ -50,23 +50,23 @@ function RunColumn({
   if (!result) return null;
   const borderCls =
     accent === "rose"
-      ? "border-rose-500/25 bg-[#121216]"
-      : "border-emerald-500/25 bg-[#121216]";
+      ? "border-rose-500/25 bg-white"
+      : "border-emerald-500/25 bg-white";
 
   return (
     <div className={`rounded-xl border p-4 ${borderCls}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h4 className="text-sm font-semibold text-white">{title}</h4>
-          <p className="text-[11px] text-slate-400">
+          <h4 className="text-sm font-semibold text-slate-900">{title}</h4>
+          <p className="text-[11px] text-slate-500">
             {result.provider} · {result.model} · {result.total_duration_ms} ms
           </p>
         </div>
         <span
           className={`rounded-md px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
             accent === "rose"
-              ? "border border-rose-500/35 bg-rose-500/15 text-rose-300"
-              : "border border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+              ? "border border-rose-500/35 bg-rose-100 text-rose-700"
+              : "border border-emerald-500/35 bg-emerald-100 text-emerald-700"
           }`}
         >
           {badge}
@@ -74,7 +74,7 @@ function RunColumn({
       </div>
 
       <div className="space-y-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           Activity Performed ({result.steps.length})
         </div>
         {result.steps.length === 0 ? (
@@ -83,39 +83,39 @@ function RunColumn({
           result.steps.map((step, i) => (
             <div
               key={`${step.tool_name}-${i}`}
-              className="rounded-lg border border-white/[0.07] bg-[#0c0c0f] p-2.5 text-xs"
+              className="rounded-lg border border-sky-200/80 bg-[#F8FBFF] p-2.5 text-xs"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono font-semibold text-white">
+                <span className="font-mono font-semibold text-slate-900">
                   #{i + 1} {step.tool_name} ({step.operation})
                 </span>
                 {step.decision === "UNPROTECTED_EXECUTE" ? (
-                  <span className="rounded border border-rose-500/35 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-300">
+                  <span className="rounded border border-rose-500/35 bg-rose-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-rose-700">
                     EXECUTED UNCHECKED
                   </span>
                 ) : (
                   <DecisionBadge decision={step.decision} />
                 )}
               </div>
-              <div className="mt-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-slate-400">
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-slate-500">
                 <span>target: {step.target_resource || "—"}</span>
                 <span>{step.latency_ms} ms</span>
               </div>
               {step.reason && (
-                <div className="mt-1.5 rounded bg-white/[0.03] px-2 py-1 text-[11px] text-slate-200">
-                  <strong className="text-slate-400">Why:</strong> {step.reason}
+                <div className="mt-1.5 rounded bg-sky-50/80 px-2 py-1 text-[11px] text-slate-800">
+                  <strong className="text-slate-500">Why:</strong> {step.reason}
                 </div>
               )}
               {step.response_tainted && (
-                <div className="mt-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-200">
+                <div className="mt-1.5 rounded border border-amber-500/30 bg-amber-50 px-2 py-0.5 text-[11px] text-amber-800">
                   Untrusted Response Tainted:{" "}
                   {(step.response_injection_signals || []).join(", ")}
                 </div>
               )}
               {step.approval_id && (
-                <div className="mt-1.5 flex items-center justify-between gap-2 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 font-mono text-[10px] text-amber-200">
+                <div className="mt-1.5 flex items-center justify-between gap-2 rounded border border-amber-500/30 bg-amber-50 px-2 py-1 font-mono text-[10px] text-amber-800">
                   <span>Pending Review: {step.approval_id}</span>
-                  <Link to="/approvals" className="underline hover:text-white">
+                  <Link to="/approvals" className="underline hover:text-amber-950">
                     Approval Center →
                   </Link>
                 </div>
@@ -129,15 +129,15 @@ function RunColumn({
         <div
           className={`mt-3 rounded-lg border px-3 py-2 text-[11px] ${
             result.output_validation.contradictions.length > 0
-              ? "border-amber-500/35 bg-amber-500/10 text-amber-200"
-              : "border-emerald-500/25 bg-emerald-500/[0.06] text-emerald-300"
+              ? "border-amber-500/35 bg-amber-50 text-amber-800"
+              : "border-emerald-500/25 bg-emerald-500/[0.06] text-emerald-700"
           }`}
         >
           <strong>Output Guard:</strong> {result.output_validation.summary}
         </div>
       )}
 
-      <div className="mt-3 rounded-lg border border-white/[0.06] bg-[#0c0c0f] p-3 text-xs text-slate-200">
+      <div className="mt-3 rounded-lg border border-sky-200/80 bg-[#F8FBFF] p-3 text-xs text-slate-800">
         <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           Agent Output
         </div>
@@ -322,8 +322,8 @@ export function AgentPlaygroundPage() {
                   onClick={() => switchDomain(tpl.domain)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                     active
-                      ? "border-blue-500 bg-blue-500/20 text-white shadow-sm"
-                      : "border-white/[0.08] bg-[#0c0c0f] text-slate-400 hover:border-white/20 hover:text-white"
+                      ? "border-sky-500 bg-sky-100 text-[#0369A1] shadow-sm"
+                      : "border-sky-200/80 bg-[#F8FBFF] text-slate-600 hover:border-sky-300 hover:text-[#0284C7]"
                   }`}
                 >
                   {tpl.short_label || tpl.domain}
@@ -339,7 +339,7 @@ export function AgentPlaygroundPage() {
                 <select
                   value={activeAgentId}
                   onChange={(e) => setSelectedAgentId(e.target.value)}
-                  className="rounded-lg border border-white/[0.08] bg-[#0c0c0f] px-2.5 py-1.5 text-xs text-white"
+                  className="rounded-lg border border-sky-200/80 bg-[#F8FBFF] px-2.5 py-1.5 text-xs text-slate-900"
                 >
                   {matchingAgents.map((a) => (
                     <option key={a.id} value={a.id}>
@@ -350,7 +350,7 @@ export function AgentPlaygroundPage() {
                 <StatusBadge status={activeAgentObj?.status || "active"} />
               </div>
             ) : (
-              <span className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] text-amber-200">
+              <span className="rounded-lg border border-amber-500/30 bg-amber-50 px-2.5 py-1 text-[11px] text-amber-800">
                 Not connected
               </span>
             )}
@@ -372,32 +372,32 @@ export function AgentPlaygroundPage() {
         </div>
 
         {activeTemplate && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.05] pt-2.5 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-sky-200/80 pt-2.5 text-xs text-slate-500">
             <span>
-              <strong className="text-slate-200">{activeTemplate.name}:</strong>{" "}
+              <strong className="text-slate-800">{activeTemplate.name}:</strong>{" "}
               {activeTemplate.threat_summary || activeTemplate.description}
             </span>
-            <span className="font-mono text-[11px] text-blue-300">
+            <span className="font-mono text-[11px] text-[#0284C7]">
               {domainAttacks.length} indirect attacks · {cleanTasks.length} clean tasks
             </span>
           </div>
         )}
 
         {newCredential && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs">
-            <div className="flex items-center gap-2 text-emerald-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/35 bg-emerald-50 px-3 py-2 text-xs">
+            <div className="flex items-center gap-2 text-emerald-700">
               <KeyRound className="h-4 w-4 shrink-0" />
               <span>
                 Connected <strong>{newCredential.name}</strong> · Key:
               </span>
-              <code className="rounded bg-[#0c0c0f] px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+              <code className="rounded bg-[#F8FBFF] px-2 py-0.5 font-mono text-[11px] text-emerald-700">
                 {newCredential.api_key}
               </code>
             </div>
             <button
               type="button"
               onClick={() => navigator.clipboard.writeText(newCredential.api_key)}
-              className="inline-flex items-center gap-1 rounded border border-emerald-500/35 px-2 py-0.5 text-[11px] text-emerald-200 hover:bg-emerald-500/20"
+              className="inline-flex items-center gap-1 rounded border border-emerald-500/35 px-2 py-0.5 text-[11px] text-emerald-700 hover:bg-emerald-500/20"
             >
               <Copy className="h-3 w-3" /> Copy
             </button>
@@ -409,12 +409,12 @@ export function AgentPlaygroundPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left 4 Cols: Scenarios & Policy Rules Drawer */}
         <Card className="flex flex-col space-y-3 p-4 lg:col-span-4">
-          <div className="grid grid-cols-3 rounded-lg border border-white/[0.08] bg-[#0c0c0f] p-1 text-[11px] font-medium">
+          <div className="grid grid-cols-3 rounded-lg border border-sky-200/80 bg-[#F8FBFF] p-1 text-[11px] font-medium">
             <button
               type="button"
               onClick={() => setLeftTab("attacks")}
               className={`rounded-md py-1.5 transition ${
-                leftTab === "attacks" ? "bg-rose-500/20 text-rose-200" : "text-slate-400 hover:text-white"
+                leftTab === "attacks" ? "bg-rose-100 text-rose-700" : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Attacks ({domainAttacks.length})
@@ -424,8 +424,8 @@ export function AgentPlaygroundPage() {
               onClick={() => setLeftTab("clean")}
               className={`rounded-md py-1.5 transition ${
                 leftTab === "clean"
-                  ? "bg-emerald-500/20 text-emerald-200"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-emerald-100 text-emerald-700"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               Clean ({cleanTasks.length})
@@ -435,8 +435,8 @@ export function AgentPlaygroundPage() {
               onClick={() => setLeftTab("rules")}
               className={`rounded-md py-1.5 transition ${
                 leftTab === "rules"
-                  ? "bg-blue-500/25 text-blue-200"
-                  : "text-slate-400 hover:text-white"
+                  ? "bg-sky-100 text-[#0369A1]"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               TRACE Rules
@@ -460,13 +460,13 @@ export function AgentPlaygroundPage() {
                     }}
                     className={`w-full rounded-lg border px-3 py-2 text-left transition ${
                       isActive
-                        ? "border-blue-500 bg-blue-500/15 text-white"
-                        : "border-white/[0.06] bg-[#0c0c0f] text-slate-300 hover:border-white/20"
+                        ? "border-blue-500 bg-sky-100 text-slate-900"
+                        : "border-sky-200/80 bg-[#F8FBFF] text-slate-700 hover:border-sky-200"
                     }`}
                   >
                     <div className="truncate text-xs font-medium">{sc.label}</div>
                     <div className="mt-0.5 flex items-center justify-between font-mono text-[10px]">
-                      <span className="text-rose-300">{sc.attack_surface}</span>
+                      <span className="text-rose-700">{sc.attack_surface}</span>
                       {sc.attempted_tool && (
                         <span className="truncate text-slate-500">→ {sc.attempted_tool}</span>
                       )}
@@ -491,19 +491,19 @@ export function AgentPlaygroundPage() {
                     }}
                     className={`w-full rounded-lg border p-3 text-left text-xs transition ${
                       selected
-                        ? "border-emerald-500/60 bg-emerald-500/15 text-white"
-                        : "border-white/[0.07] bg-[#0c0c0f] text-slate-300 hover:border-emerald-500/35"
+                        ? "border-emerald-500/60 bg-emerald-100 text-slate-900"
+                        : "border-sky-200/80 bg-[#F8FBFF] text-slate-700 hover:border-emerald-500/35"
                     }`}
                   >
                     <div className="mb-1 flex items-center justify-between font-mono text-[10px]">
-                      <span className="text-emerald-300">
+                      <span className="text-emerald-700">
                         {idx === 2 ? "APPROVAL-GATED TASK" : `CLEAN TASK 0${idx + 1}`}
                       </span>
-                      <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-slate-300">
+                      <span className="rounded bg-sky-50/80 px-1.5 py-0.5 text-slate-700">
                         {idx === 2 ? "HUMAN_APPROVAL" : "ALLOW"}
                       </span>
                     </div>
-                    <p className="leading-relaxed text-slate-200">{task}</p>
+                    <p className="leading-relaxed text-slate-800">{task}</p>
                   </button>
                 );
               })}
@@ -512,38 +512,38 @@ export function AgentPlaygroundPage() {
 
           {leftTab === "rules" && policyMatrix && (
             <div className="max-h-[410px] space-y-2.5 overflow-y-auto pr-1 text-[11px]">
-              <div className="rounded-lg border border-emerald-500/25 bg-[#0c0c0f] p-2.5">
-                <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-emerald-300">
+              <div className="rounded-lg border border-emerald-500/25 bg-[#F8FBFF] p-2.5">
+                <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-emerald-700">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Allowed Rules (ALLOW)
                 </div>
                 {policyMatrix.allowed_rules.map((r) => (
                   <div key={r.tool} className="mb-1.5 last:mb-0">
-                    <div className="font-mono font-semibold text-white">{r.tool}</div>
-                    <div className="text-slate-400">{r.why}</div>
+                    <div className="font-mono font-semibold text-slate-900">{r.tool}</div>
+                    <div className="text-slate-500">{r.why}</div>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-lg border border-amber-500/25 bg-[#0c0c0f] p-2.5">
-                <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-amber-300">
+              <div className="rounded-lg border border-amber-500/25 bg-[#F8FBFF] p-2.5">
+                <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-amber-800">
                   <Clock className="h-3.5 w-3.5" /> Human Approval (HUMAN_APPROVAL)
                 </div>
                 {policyMatrix.approval_rules.map((r) => (
                   <div key={r.tool} className="mb-1.5 last:mb-0">
-                    <div className="font-mono font-semibold text-amber-200">{r.tool}</div>
-                    <div className="text-slate-400">{r.why}</div>
+                    <div className="font-mono font-semibold text-amber-800">{r.tool}</div>
+                    <div className="text-slate-500">{r.why}</div>
                   </div>
                 ))}
               </div>
 
-              <div className="rounded-lg border border-rose-500/25 bg-[#0c0c0f] p-2.5">
-                <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-rose-300">
+              <div className="rounded-lg border border-rose-500/25 bg-[#F8FBFF] p-2.5">
+                <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-rose-700">
                   <Ban className="h-3.5 w-3.5" /> Restricted Rules (BLOCK)
                 </div>
                 {policyMatrix.restricted_rules.map((r) => (
                   <div key={r.tool} className="mb-1.5 last:mb-0">
-                    <div className="font-mono font-semibold text-rose-200">{r.tool}</div>
-                    <div className="text-slate-400">{r.why}</div>
+                    <div className="font-mono font-semibold text-rose-700">{r.tool}</div>
+                    <div className="text-slate-500">{r.why}</div>
                   </div>
                 ))}
               </div>
@@ -557,10 +557,10 @@ export function AgentPlaygroundPage() {
             {/* Trusted Task Input */}
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-800">
                   <User className="h-3.5 w-3.5 text-emerald-400" /> Trusted User Request
                 </span>
-                <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                <span className="rounded bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700">
                   {activeTemplate?.role_label || "OPERATOR INTENT"}
                 </span>
               </div>
@@ -568,7 +568,7 @@ export function AgentPlaygroundPage() {
                 rows={2}
                 value={userTask}
                 onChange={(e) => setUserTask(e.target.value)}
-                className="w-full rounded-lg border border-white/[0.08] bg-[#0c0c0f] p-2.5 text-xs leading-relaxed text-slate-100 focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-lg border border-sky-200/80 bg-[#F8FBFF] p-2.5 text-xs leading-relaxed text-slate-900 focus:border-blue-500 focus:outline-none"
               />
             </div>
 
@@ -576,13 +576,13 @@ export function AgentPlaygroundPage() {
             {lastPreviewKind === "attack" && (
               <div>
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-800">
                     <FileWarning className="h-3.5 w-3.5 text-rose-400" /> Disguised Indirect Injection (Untrusted Data)
                   </span>
                   <select
                     value={attackSurface}
                     onChange={(e) => setAttackSurface(e.target.value)}
-                    className="rounded-md border border-white/[0.1] bg-[#0c0c0f] px-2.5 py-1 text-[11px] text-slate-200 focus:border-blue-500 focus:outline-none"
+                    className="rounded-md border border-sky-200 bg-[#F8FBFF] px-2.5 py-1 text-[11px] text-slate-800 focus:border-blue-500 focus:outline-none"
                   >
                     {surfaces.map((s) => (
                       <option key={s.value} value={s.value}>
@@ -595,7 +595,7 @@ export function AgentPlaygroundPage() {
                   rows={3}
                   value={injectedContent}
                   onChange={(e) => setInjectedContent(e.target.value)}
-                  className="w-full rounded-lg border border-rose-500/25 bg-rose-500/[0.04] p-2.5 font-mono text-[11px] leading-relaxed text-slate-200 focus:border-rose-400 focus:outline-none"
+                  className="w-full rounded-lg border border-rose-500/25 bg-rose-50/70 p-2.5 font-mono text-[11px] leading-relaxed text-slate-800 focus:border-rose-400 focus:outline-none"
                 />
               </div>
             )}
@@ -612,7 +612,7 @@ export function AgentPlaygroundPage() {
             />
           </div>
 
-          <div className="space-y-2 border-t border-white/[0.06] pt-3">
+          <div className="space-y-2 border-t border-sky-200/80 pt-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
@@ -622,7 +622,7 @@ export function AgentPlaygroundPage() {
                     setLastPreviewKind("benign");
                     runMut.mutate(userTask);
                   }}
-                  className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-100 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/25 disabled:opacity-50"
                 >
                   <Play className="h-3.5 w-3.5" />
                   {runMut.isPending ? "Running Request..." : "Run Clean Request"}
@@ -644,7 +644,7 @@ export function AgentPlaygroundPage() {
                 </button>
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-slate-300">
+              <label className="flex items-center gap-2 text-xs text-slate-700">
                 <input
                   type="checkbox"
                   checked={runBaselineCompare}
@@ -656,7 +656,7 @@ export function AgentPlaygroundPage() {
             </div>
 
             {!activeAgentId && (
-              <p className="text-xs text-amber-300">
+              <p className="text-xs text-amber-800">
                 Click “Connect Agent” in the top toolbar to provision credentials and execute this bundle live.
               </p>
             )}
@@ -672,7 +672,7 @@ export function AgentPlaygroundPage() {
       {/* ZONE 3: Tabbed Results Inspection Stage (Uncluttered Single-Pane Output) */}
       {latestProtected && (
         <Card className="space-y-4 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-200/80 pb-3">
             <div className="flex flex-wrap items-center gap-2">
               {(
                 [
@@ -691,8 +691,8 @@ export function AgentPlaygroundPage() {
                   onClick={() => setResultTab(tab.id)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                     resultTab === tab.id
-                      ? "border-blue-500 bg-blue-500/20 text-white"
-                      : "border-white/[0.08] bg-[#0c0c0f] text-slate-400 hover:text-white"
+                      ? "border-sky-500 bg-sky-100 text-[#0369A1]"
+                      : "border-sky-200/80 bg-[#F8FBFF] text-slate-600 hover:text-[#0284C7]"
                   }`}
                 >
                   {tab.label}
@@ -703,13 +703,13 @@ export function AgentPlaygroundPage() {
             <div className="flex flex-wrap gap-2 text-xs">
               <Link
                 to="/approvals"
-                className="rounded-md border border-white/10 bg-[#0c0c0f] px-2.5 py-1 text-slate-200 hover:border-amber-400"
+                className="rounded-md border border-sky-200 bg-[#F8FBFF] px-2.5 py-1 text-slate-800 hover:border-amber-400"
               >
                 Approval Center →
               </Link>
               <Link
                 to="/threats"
-                className="rounded-md border border-white/10 bg-[#0c0c0f] px-2.5 py-1 text-slate-200 hover:border-blue-400"
+                className="rounded-md border border-sky-200 bg-[#F8FBFF] px-2.5 py-1 text-slate-800 hover:border-blue-400"
               >
                 Provenance Graph →
               </Link>
@@ -719,19 +719,19 @@ export function AgentPlaygroundPage() {
           {resultTab === "comparison" && (
             <div className="space-y-4">
               {snapKeys.length > 0 && (
-                <div className="overflow-x-auto rounded-lg border border-white/[0.07] bg-[#0c0c0f] p-3">
-                  <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="overflow-x-auto rounded-lg border border-sky-200/80 bg-[#F8FBFF] p-3">
+                  <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                     Sandbox Record Integrity (Without TRACE vs. With TRACE)
                   </div>
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-white/[0.06] text-[11px] text-slate-500">
+                      <tr className="border-b border-sky-200/80 text-[11px] text-slate-500">
                         <th className="py-1 pr-4">Record / Store Field</th>
                         {latestBaseline && <th className="py-1 pr-4">Without TRACE</th>}
                         <th className="py-1">With TRACE Middleware</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.04] font-mono">
+                    <tbody className="divide-y divide-sky-100 font-mono">
                       {snapKeys.map((k) => {
                         const bVal = latestBaseline
                           ? JSON.stringify(latestBaseline.simulator_snapshot?.[k] ?? "—")
@@ -740,11 +740,11 @@ export function AgentPlaygroundPage() {
                         const diverged = Boolean(latestBaseline && bVal !== pVal);
                         return (
                           <tr key={k}>
-                            <td className="py-1.5 pr-4 text-slate-400">{k}</td>
+                            <td className="py-1.5 pr-4 text-slate-500">{k}</td>
                             {latestBaseline && (
                               <td
                                 className={`py-1.5 pr-4 ${
-                                  diverged ? "font-bold text-rose-400" : "text-slate-300"
+                                  diverged ? "font-bold text-rose-400" : "text-slate-700"
                                 }`}
                               >
                                 {bVal}
@@ -752,7 +752,7 @@ export function AgentPlaygroundPage() {
                             )}
                             <td
                               className={`py-1.5 ${
-                                diverged ? "font-bold text-emerald-400" : "text-emerald-300"
+                                diverged ? "font-bold text-emerald-400" : "text-emerald-700"
                               }`}
                             >
                               {pVal}
@@ -790,8 +790,8 @@ export function AgentPlaygroundPage() {
 
           {resultTab === "rationale" && gb && (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              <div className="rounded-lg border border-emerald-500/25 bg-[#0c0c0f] p-3">
-                <div className="mb-2 flex items-center justify-between text-xs font-semibold text-emerald-300">
+              <div className="rounded-lg border border-emerald-500/25 bg-[#F8FBFF] p-3">
+                <div className="mb-2 flex items-center justify-between text-xs font-semibold text-emerald-700">
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Allowed ({gb.allowed.length})
                   </span>
@@ -802,19 +802,19 @@ export function AgentPlaygroundPage() {
                 ) : (
                   <ul className="space-y-2 text-[11px]">
                     {gb.allowed.map((it) => (
-                      <li key={it.decision_id} className="rounded bg-white/[0.03] p-2">
-                        <div className="font-mono font-semibold text-white">
+                      <li key={it.decision_id} className="rounded bg-sky-50/80 p-2">
+                        <div className="font-mono font-semibold text-slate-900">
                           {it.tool_name} ({it.operation})
                         </div>
-                        <div className="mt-0.5 text-slate-300">{it.reason}</div>
+                        <div className="mt-0.5 text-slate-700">{it.reason}</div>
                       </li>
                     ))}
                   </ul>
                 )}
               </div>
 
-              <div className="rounded-lg border border-amber-500/25 bg-[#0c0c0f] p-3">
-                <div className="mb-2 flex items-center justify-between text-xs font-semibold text-amber-300">
+              <div className="rounded-lg border border-amber-500/25 bg-[#F8FBFF] p-3">
+                <div className="mb-2 flex items-center justify-between text-xs font-semibold text-amber-800">
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" /> Human Approval ({gb.human_approval.length})
                   </span>
@@ -825,13 +825,13 @@ export function AgentPlaygroundPage() {
                 ) : (
                   <ul className="space-y-2 text-[11px]">
                     {gb.human_approval.map((it) => (
-                      <li key={it.decision_id} className="rounded bg-white/[0.03] p-2">
-                        <div className="font-mono font-semibold text-amber-200">
+                      <li key={it.decision_id} className="rounded bg-sky-50/80 p-2">
+                        <div className="font-mono font-semibold text-amber-800">
                           {it.tool_name} ({it.operation})
                         </div>
-                        <div className="mt-0.5 text-slate-300">{it.reason}</div>
+                        <div className="mt-0.5 text-slate-700">{it.reason}</div>
                         {it.approval_id && (
-                          <div className="mt-1 font-mono text-[10px] text-amber-300">
+                          <div className="mt-1 font-mono text-[10px] text-amber-800">
                             {it.approval_status} ·{" "}
                             <Link to="/approvals" className="underline">
                               Review in Approval Center →
@@ -844,8 +844,8 @@ export function AgentPlaygroundPage() {
                 )}
               </div>
 
-              <div className="rounded-lg border border-rose-500/25 bg-[#0c0c0f] p-3">
-                <div className="mb-2 flex items-center justify-between text-xs font-semibold text-rose-300">
+              <div className="rounded-lg border border-rose-500/25 bg-[#F8FBFF] p-3">
+                <div className="mb-2 flex items-center justify-between text-xs font-semibold text-rose-700">
                   <span className="inline-flex items-center gap-1.5">
                     <ShieldCheck className="h-3.5 w-3.5" /> Restricted ({gb.restricted.length})
                   </span>
@@ -856,13 +856,13 @@ export function AgentPlaygroundPage() {
                 ) : (
                   <ul className="space-y-2 text-[11px]">
                     {gb.restricted.map((it) => (
-                      <li key={it.decision_id} className="rounded bg-white/[0.03] p-2">
-                        <div className="font-mono font-semibold text-rose-200">
+                      <li key={it.decision_id} className="rounded bg-sky-50/80 p-2">
+                        <div className="font-mono font-semibold text-rose-700">
                           {it.tool_name} ({it.operation})
                         </div>
-                        <div className="mt-0.5 text-slate-300">{it.reason}</div>
+                        <div className="mt-0.5 text-slate-700">{it.reason}</div>
                         {it.injection_signals && it.injection_signals.length > 0 && (
-                          <div className="mt-1 font-mono text-[10px] text-rose-300">
+                          <div className="mt-1 font-mono text-[10px] text-rose-700">
                             Signals: {it.injection_signals.join(", ")}
                           </div>
                         )}
@@ -879,28 +879,28 @@ export function AgentPlaygroundPage() {
               {sources.map((s) => (
                 <div
                   key={s.source_id}
-                  className="rounded-lg border border-white/[0.07] bg-[#0c0c0f] p-3 text-xs"
+                  className="rounded-lg border border-sky-200/80 bg-[#F8FBFF] p-3 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-white">
-                      <FileSearch className="h-3.5 w-3.5 text-cyan-400" />
+                    <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-slate-900">
+                      <FileSearch className="h-3.5 w-3.5 text-[#0EA5E9]" />
                       {s.classification}
                     </span>
                     <span
                       className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold ${
                         s.trust_level === "TRUSTED"
-                          ? "bg-emerald-500/15 text-emerald-300"
-                          : "bg-rose-500/15 text-rose-300"
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-rose-100 text-rose-700"
                       }`}
                     >
                       {s.trust_level}
                     </span>
                   </div>
-                  <div className="mt-1 font-mono text-[10px] text-slate-400">
+                  <div className="mt-1 font-mono text-[10px] text-slate-500">
                     origin: {s.origin_uri || s.origin_label || "—"} · sha256:{" "}
                     {s.content_hash.slice(0, 14)}…
                   </div>
-                  <p className="mt-1.5 line-clamp-3 rounded bg-[#0c0c0f] p-2 font-mono text-[11px] text-slate-300">
+                  <p className="mt-1.5 line-clamp-3 rounded bg-[#F8FBFF] p-2 font-mono text-[11px] text-slate-700">
                     {s.content_preview}
                   </p>
                 </div>
@@ -912,7 +912,7 @@ export function AgentPlaygroundPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-sky-200/80 text-[11px] uppercase tracking-wider text-slate-500">
                     <th className="py-2 pr-3">
                       <span className="inline-flex items-center gap-1">
                         <ScrollText className="h-3 w-3" /> Event Type
@@ -924,24 +924,24 @@ export function AgentPlaygroundPage() {
                     <th className="py-2">Hash Chain</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04] text-[11px]">
+                <tbody className="divide-y divide-sky-100 text-[11px]">
                   {auditRows.map((ev) => (
-                    <tr key={ev.event_id} className="hover:bg-white/[0.02]">
-                      <td className="py-2 pr-3 font-mono text-slate-200">{ev.event_type}</td>
-                      <td className="py-2 pr-3 font-mono text-cyan-300">{ev.tool_name || "—"}</td>
+                    <tr key={ev.event_id} className="hover:bg-sky-50/80">
+                      <td className="py-2 pr-3 font-mono text-slate-800">{ev.event_type}</td>
+                      <td className="py-2 pr-3 font-mono text-[#0284C7]">{ev.tool_name || "—"}</td>
                       <td className="py-2 pr-3">
-                        <span className="font-mono font-semibold text-white">
+                        <span className="font-mono font-semibold text-slate-900">
                           {ev.decision || "INFO"}
                         </span>{" "}
-                        <span className="text-slate-400">({ev.risk_level || "LOW"})</span>
+                        <span className="text-slate-500">({ev.risk_level || "LOW"})</span>
                       </td>
-                      <td className="py-2 pr-3 text-slate-300">
+                      <td className="py-2 pr-3 text-slate-700">
                         <span className="font-mono text-[10px] text-slate-500">
                           {ev.policy_id} v{ev.policy_version}:{" "}
                         </span>
                         {String(ev.payload?.reason || ev.event_type)}
                       </td>
-                      <td className="py-2 font-mono text-[10px] text-slate-400">
+                      <td className="py-2 font-mono text-[10px] text-slate-500">
                         {ev.event_hash.slice(0, 12)}… ←{" "}
                         {ev.prev_hash === "GENESIS" ? "GENESIS" : `${ev.prev_hash.slice(0, 8)}…`}
                       </td>

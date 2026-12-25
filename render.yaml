@@ -19,6 +19,12 @@ services:
         generateValue: true
       - key: TRACE_CREDENTIAL_HMAC_PEPPER
         generateValue: true
+      - key: TRACE_ADMIN_EMAIL
+        value: admin@trace.sec
+      - key: TRACE_ADMIN_PASSWORD
+        sync: false
+      - key: TRACE_ALLOW_PUBLIC_REGISTRATION
+        value: "false"
       - key: TRACE_LLM_PROVIDER
         value: groq
       - key: TRACE_GROQ_MODEL

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -16,6 +17,7 @@ from fastapi import FastAPI, HTTPException  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
+from sqlalchemy import text  # noqa: E402
 
 from app.api.v1 import (  # noqa: E402
     agents,
@@ -30,8 +32,11 @@ from app.api.v1 import (  # noqa: E402
     playground,
     policies,
     redteam,
+    scim,
     security_events,
+    sso,
     tools,
+    vault,
 )
 from app.core.config import get_settings  # noqa: E402
 from app.core.logging import configure_logging  # noqa: E402
@@ -40,23 +45,47 @@ from app.middleware.security import RateLimitMiddleware, SecurityHeadersMiddlewa
 from app.services.seed_service import ensure_seed_data  # noqa: E402
 
 
+def validate_production_security(settings_obj: object) -> None:
+    """Fail closed if production starts with dev/short JWT or HMAC cryptographic secrets."""
+    env_val = str(getattr(settings_obj, "env", "development") or "development").lower()
+    if env_val != "production":
+        return
+    if not bool(getattr(settings_obj, "enforce_strict_production_secrets", True)):
+        return
+    weak_markers = ("dev-only", "change-me")
+    jwt_secret = str(getattr(settings_obj, "jwt_secret", "") or "")
+    hmac_pepper = str(getattr(settings_obj, "credential_hmac_pepper", "") or "")
+    if (
+        len(jwt_secret) < 32
+        or any(marker in jwt_secret.lower() for marker in weak_markers)
+        or len(hmac_pepper) < 24
+        or any(marker in hmac_pepper.lower() for marker in weak_markers)
+    ):
+        raise RuntimeError(
+            "TRACE production boot aborted: TRACE_JWT_SECRET (>=32 chars) and "
+            "TRACE_CREDENTIAL_HMAC_PEPPER (>=24 chars) must be strong non-default values when TRACE_ENV=production."
+        )
+
+
+async def ensure_schema_extensions(conn: object) -> None:
+    """Apply safe additive column migrations for pre-existing SQLite/PostgreSQL tables."""
+    statements = [
+        "ALTER TABLE policy_versions ADD COLUMN enforcement_mode VARCHAR(16) NOT NULL DEFAULT 'ENFORCE'",
+    ]
+    for stmt in statements:
+        with contextlib.suppress(Exception):
+            await conn.execute(text(stmt))  # type: ignore[attr-defined]
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     settings = get_settings()
-    logger = configure_logging(settings.log_level)
-    if settings.env.lower() == "production" and (
-        "dev-only" in settings.jwt_secret
-        or "change-me" in settings.jwt_secret
-        or "dev-only" in settings.credential_hmac_pepper
-        or "change-me" in settings.credential_hmac_pepper
-    ):
-        logger.warning(
-            "TRACE is running with default development secrets while TRACE_ENV=production. "
-            "Set strong TRACE_JWT_SECRET and TRACE_CREDENTIAL_HMAC_PEPPER before serving production traffic."
-        )
+    configure_logging(settings.log_level)
+    validate_production_security(settings)
     engine = get_engine()
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await ensure_schema_extensions(conn)
     async with get_session_factory()() as db:
         await ensure_seed_data(db)
     yield
@@ -96,6 +125,9 @@ def create_app() -> FastAPI:
     app.include_router(redteam.router, prefix=prefix)
     app.include_router(analytics.router, prefix=prefix)
     app.include_router(playground.router, prefix=prefix)
+    app.include_router(vault.router, prefix=prefix)
+    app.include_router(sso.router, prefix=prefix)
+    app.include_router(scim.router, prefix=prefix)
 
     @app.get("/health", tags=["health"])
     async def health() -> dict[str, str]:

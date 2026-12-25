@@ -26,11 +26,11 @@ from trace.contracts.actions import (
     IntentAssessment,
     SecurityDecision,
     SecurityPolicy,
-    compute_action_hash,
 )
 from trace.contracts.enums import DecisionType, RiskLevel
 from trace.contracts.provenance import SourceEvidence
 from trace.exceptions import AuthenticationError, GatewayUnavailableError, ValidationError
+from trace.observability.spans import build_stage_span, new_trace_id
 from typing import TYPE_CHECKING, Any, Literal, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -66,6 +66,8 @@ class SecurityGraphState(TypedDict, total=False):
     audit_payload: dict[str, Any]
     result: ExecutionResult
     graph_trace: list[str]
+    trace_id: str
+    stage_spans: list[dict[str, Any]]
 
 
 class TraceSecurityGraph:
@@ -114,7 +116,39 @@ class TraceSecurityGraph:
     def _append_trace(self, state: SecurityGraphState, node_name: str) -> list[str]:
         return [*state.get("graph_trace", []), node_name]
 
+    def _with_span(
+        self,
+        state: SecurityGraphState,
+        node_name: str,
+        started_perf: float,
+        started_unix_ns: int,
+        updates: dict[str, Any],
+        *,
+        attributes: dict[str, Any] | None = None,
+        status: str = "OK",
+    ) -> dict[str, Any]:
+        req = state["request"]
+        span = build_stage_span(
+            trace_id=state.get("trace_id", ""),
+            name=node_name,
+            started_perf=started_perf,
+            started_unix_ns=started_unix_ns,
+            attributes={
+                "agent_id": req.agent_id,
+                "tool_name": req.tool_name,
+                "operation": req.operation.value,
+                **(attributes or {}),
+            },
+            status=status,
+        )
+        return {
+            **updates,
+            "graph_trace": self._append_trace(state, node_name),
+            "stage_spans": [*state.get("stage_spans", []), span],
+        }
+
     def _validate_request(self, state: SecurityGraphState) -> dict[str, Any]:
+        t0, ns0 = time.perf_counter(), time.time_ns()
         req = state["request"]
         if self._gw._authenticator is not None and not self._gw._authenticator(req):
             raise AuthenticationError(
@@ -123,38 +157,54 @@ class TraceSecurityGraph:
             )
         tool_def = self._gw.tools.require_registered(req.tool_name)
         tool_def.validate_arguments(req.arguments)
-        return {"graph_trace": self._append_trace(state, "validate_request")}
+        return self._with_span(state, "validate_request", t0, ns0, {})
 
     def _resolve_provenance(self, state: SecurityGraphState) -> dict[str, Any]:
+        t0, ns0 = time.perf_counter(), time.time_ns()
         req = state["request"]
         evidence = self._gw.provenance.evaluate_sources(
             task_id=req.task_id,
             influencing_source_ids=req.influencing_source_ids,
             action_rationale=req.action_rationale,
         )
-        return {
-            "source_evidence": evidence,
-            "graph_trace": self._append_trace(state, "resolve_provenance"),
-        }
+        return self._with_span(
+            state,
+            "resolve_provenance",
+            t0,
+            ns0,
+            {"source_evidence": evidence},
+            attributes={"untrusted_influence": evidence.has_untrusted_influence},
+        )
 
     def _verify_intent(self, state: SecurityGraphState) -> dict[str, Any]:
+        t0, ns0 = time.perf_counter(), time.time_ns()
         req = state["request"]
         anchor = state.get("intent_anchor") or self._gw.intent.get_anchor(req.task_id)
         assessment = self._gw.intent.evaluate(req, anchor=anchor)
-        return {
-            "intent_assessment": assessment,
-            "graph_trace": self._append_trace(state, "verify_intent"),
-        }
+        return self._with_span(
+            state,
+            "verify_intent",
+            t0,
+            ns0,
+            {"intent_assessment": assessment},
+            attributes={"intent_aligned": assessment.aligned},
+        )
 
     def _check_capabilities(self, state: SecurityGraphState) -> dict[str, Any]:
+        t0, ns0 = time.perf_counter(), time.time_ns()
         req = state["request"]
         assessment = self._gw.capabilities.evaluate(req, rules=state.get("capability_rules"))
-        return {
-            "authority_assessment": assessment,
-            "graph_trace": self._append_trace(state, "check_capabilities"),
-        }
+        return self._with_span(
+            state,
+            "check_capabilities",
+            t0,
+            ns0,
+            {"authority_assessment": assessment},
+            attributes={"authorized": assessment.authorized},
+        )
 
     def _assess_risk(self, state: SecurityGraphState) -> dict[str, Any]:
+        t0, ns0 = time.perf_counter(), time.time_ns()
         req = state["request"]
         score, level = self._gw.risk.evaluate(
             req,
@@ -162,70 +212,37 @@ class TraceSecurityGraph:
             state["intent_assessment"],
             state["authority_assessment"],
         )
-        return {
-            "risk_score": score,
-            "risk_level": level,
-            "graph_trace": self._append_trace(state, "assess_risk"),
-        }
+        return self._with_span(
+            state,
+            "assess_risk",
+            t0,
+            ns0,
+            {"risk_score": score, "risk_level": level},
+            attributes={"risk_score": score, "risk_level": level.value},
+        )
 
     def _evaluate_policy(self, state: SecurityGraphState) -> dict[str, Any]:
-        req = state["request"]
-        source_ev = state["source_evidence"]
-        intent_ev = state["intent_assessment"]
-        auth_ev = state["authority_assessment"]
-        risk_level = state["risk_level"]
-        risk_score = state["risk_score"]
-
-        decision_type, active_policy, matched_rules, reason = self._gw.policy.evaluate(
-            req,
-            source_ev,
-            intent_ev,
-            auth_ev,
-            risk_level,
+        t0, ns0 = time.perf_counter(), time.time_ns()
+        decision = self._gw._finalize_security_decision(
+            state["request"],
+            state["source_evidence"],
+            state["intent_assessment"],
+            state["authority_assessment"],
+            state["risk_score"],
+            state["risk_level"],
             policy=state.get("policy"),
         )
-        action_hash = compute_action_hash(
-            agent_id=req.agent_id,
-            task_id=req.task_id,
-            tool_name=req.tool_name,
-            operation=req.operation.value,
-            target_resource=req.target_resource,
-            arguments=req.arguments,
-            policy_version=active_policy.version,
+        return self._with_span(
+            state,
+            "evaluate_policy",
+            t0,
+            ns0,
+            {"decision": decision},
+            attributes={
+                "decision": decision.decision.value,
+                "shadow_mode": decision.shadow_mode,
+            },
         )
-        decision = SecurityDecision(
-            request_id=req.request_id,
-            organization_id=req.organization_id,
-            agent_id=req.agent_id,
-            session_id=req.session_id,
-            task_id=req.task_id,
-            tool_name=req.tool_name,
-            requested_operation=req.operation,
-            target_resource=req.target_resource,
-            decision=decision_type,
-            risk_level=risk_level,
-            risk_score=risk_score,
-            source_evidence=source_ev,
-            intent_assessment=intent_ev,
-            authority_assessment=auth_ev,
-            policy_id=active_policy.policy_id,
-            policy_version=active_policy.version,
-            matched_policy_rules=matched_rules,
-            decision_reason=reason,
-            requires_approval=(decision_type == DecisionType.HUMAN_APPROVAL),
-            action_hash=action_hash,
-        )
-        self._gw._decisions[decision.decision_id] = decision
-        self._gw.provenance.record_action_influence(
-            session_id=req.session_id,
-            task_id=req.task_id,
-            source_ids=source_ev.lineage_chain,
-            action_id=decision.decision_id,
-        )
-        return {
-            "decision": decision,
-            "graph_trace": self._append_trace(state, "evaluate_policy"),
-        }
 
     def _route_decision(
         self, state: SecurityGraphState
@@ -347,6 +364,7 @@ class TraceSecurityGraph:
 
     def _return_result(self, state: SecurityGraphState) -> dict[str, Any]:
         trace_nodes = self._append_trace(state, "return_result")
+        spans = list(state.get("stage_spans", []))
         duration = round((time.perf_counter() - state["started_at"]) * 1000, 2)
         result = ExecutionResult(
             request_id=state["request"].request_id,
@@ -357,10 +375,12 @@ class TraceSecurityGraph:
             approval_request=state.get("approval_record"),
             execution_duration_ms=duration,
             graph_trace=trace_nodes,
+            trace_id=state.get("trace_id", ""),
+            stage_spans=spans,
             response_tainted=bool(state.get("response_tainted", False)),
             response_injection_signals=list(state.get("response_injection_signals", [])),
         )
-        return {"result": result, "graph_trace": trace_nodes}
+        return {"result": result, "graph_trace": trace_nodes, "stage_spans": spans}
 
     async def ainvoke(
         self,
@@ -381,6 +401,8 @@ class TraceSecurityGraph:
                     "policy": policy,
                     "started_at": started,
                     "graph_trace": [],
+                    "trace_id": new_trace_id(),
+                    "stage_spans": [],
                 }
             )
             return final_state["result"]

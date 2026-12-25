@@ -22,7 +22,9 @@ class Settings(BaseSettings):
 
     jwt_secret: str = "dev-only-jwt-secret-replace-in-production-32chars"
     jwt_algorithm: str = "HS256"
-    jwt_expire_minutes: int = 480
+    jwt_expire_minutes: int = 15
+    refresh_token_expire_days: int = 7
+    public_base_url: str = "http://localhost:8000"
     credential_hmac_pepper: str = "dev-only-hmac-pepper-replace-in-production"
     cors_origins: str = (
         "http://localhost:5173,http://127.0.0.1:5173,"
@@ -37,6 +39,14 @@ class Settings(BaseSettings):
 
     rate_limit_requests: int = 240
     rate_limit_window_seconds: int = 60
+
+    admin_email: str = "admin@trace.sec"
+    admin_password: str = ""
+    allow_public_registration: bool = False
+    enforce_strict_production_secrets: bool = True
+    enforce_two_person_approval: bool = True
+    alert_webhook_url: str = ""
+    alert_webhook_secret: str = ""
 
     llm_provider: str = "none"
 

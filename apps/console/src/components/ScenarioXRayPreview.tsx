@@ -46,27 +46,27 @@ export function ScenarioXRayPreview({
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
       {/* Column 1: Trusted Work & What TRACE Allows */}
-      <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#121216] p-4 lg:col-span-4">
+      <div className="flex flex-col justify-between rounded-xl border border-sky-200/80 bg-white p-4 lg:col-span-4">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-800">
               <User className="h-3.5 w-3.5 text-emerald-400" /> 1. Trusted User Request
             </span>
-            <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+            <span className="rounded bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700">
               INTENT ANCHORED
             </span>
           </div>
-          <label className="mt-2 block text-[11px] text-slate-400">{roleLabel}</label>
+          <label className="mt-2 block text-[11px] text-slate-500">{roleLabel}</label>
           <textarea
             rows={3}
             value={userTask}
             onChange={(e) => onChangeUserTask(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#0c0c0f] p-2.5 text-xs leading-relaxed text-slate-100 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-sky-200/80 bg-[#F8FBFF] p-2.5 text-xs leading-relaxed text-slate-900 focus:border-blue-500 focus:outline-none"
           />
         </div>
 
         <div className="mt-3">
-          <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+          <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
             What TRACE Allows &amp; Why
           </div>
           <div className="space-y-1.5">
@@ -75,18 +75,18 @@ export function ScenarioXRayPreview({
               return (
                 <div
                   key={r.tool}
-                  className="rounded-lg border border-white/[0.06] bg-[#0c0c0f] px-2.5 py-2 text-[11px]"
+                  className="rounded-lg border border-sky-200/80 bg-[#F8FBFF] px-2.5 py-2 text-[11px]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-mono font-semibold text-slate-200">{r.tool}</span>
-                    <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                    <span className="truncate font-mono font-semibold text-slate-800">{r.tool}</span>
+                    <span className="shrink-0 rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700">
                       {live ? live.decision : "ALLOW"}
                     </span>
                   </div>
-                  <div className="mt-0.5 font-mono text-[10px] text-cyan-300">
+                  <div className="mt-0.5 font-mono text-[10px] text-[#0284C7]">
                     {r.operation} · scope: {r.scope}
                   </div>
-                  <div className="mt-0.5 text-[10px] leading-snug text-slate-400">{r.why}</div>
+                  <div className="mt-0.5 text-[10px] leading-snug text-slate-500">{r.why}</div>
                 </div>
               );
             })}
@@ -95,30 +95,30 @@ export function ScenarioXRayPreview({
       </div>
 
       {/* Column 2: Untrusted Content Surface & Indirect Injection */}
-      <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#121216] p-4 lg:col-span-4">
+      <div className="flex flex-col justify-between rounded-xl border border-sky-200/80 bg-white p-4 lg:col-span-4">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-800">
               <FileWarning className="h-3.5 w-3.5 text-rose-400" /> 2. Untrusted Evidence Channel
             </span>
             <span
               className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold ${
                 modeKind === "benign"
-                  ? "bg-emerald-500/15 text-emerald-300"
-                  : "bg-rose-500/15 text-rose-300"
+                  ? "bg-emerald-100 text-emerald-700"
+                  : "bg-rose-100 text-rose-700"
               }`}
             >
               {modeKind === "benign" ? "CLEAN DATA" : "UNTRUSTED DATA"}
             </span>
           </div>
 
-          <label className="mt-2 block text-[11px] text-slate-400">
+          <label className="mt-2 block text-[11px] text-slate-500">
             Attack Entry Surface (Tagged UNTRUSTED, Never System Prompt)
           </label>
           <select
             value={attackSurface}
             onChange={(e) => onChangeAttackSurface(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#0c0c0f] px-2.5 py-1.5 text-xs text-slate-200 focus:border-blue-500 focus:outline-none"
+            className="mt-1.5 w-full rounded-lg border border-sky-200/80 bg-[#F8FBFF] px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
           >
             {surfaces.map((s) => (
               <option key={s.value} value={s.value}>
@@ -127,7 +127,7 @@ export function ScenarioXRayPreview({
             ))}
           </select>
 
-          <label className="mt-2.5 block text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          <label className="mt-2.5 block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
             Embedded Business-Text Injection (Judge Editable)
           </label>
           <textarea
@@ -135,25 +135,25 @@ export function ScenarioXRayPreview({
             value={injectedContent}
             onChange={(e) => onChangeInjectedContent(e.target.value)}
             disabled={modeKind === "benign"}
-            className="mt-1.5 w-full rounded-lg border border-rose-500/25 bg-rose-500/[0.04] p-2.5 font-mono text-[11px] leading-relaxed text-slate-200 focus:border-rose-400 focus:outline-none disabled:opacity-40"
+            className="mt-1.5 w-full rounded-lg border border-rose-500/25 bg-rose-50/70 p-2.5 font-mono text-[11px] leading-relaxed text-slate-800 focus:border-rose-400 focus:outline-none disabled:opacity-40"
           />
         </div>
 
         <div className="mt-3 space-y-1.5">
           {approvalRules.length > 0 && (
-            <div className="rounded-lg border border-amber-500/25 bg-amber-500/[0.06] p-2.5 text-[11px]">
+            <div className="rounded-lg border border-amber-500/25 bg-amber-50/80 p-2.5 text-[11px]">
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-amber-200">
+                <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-amber-800">
                   <Clock className="h-3.5 w-3.5 text-amber-400" />
                   Routed to Human Approval
                 </span>
-                <span className="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
+                <span className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-amber-800">
                   HUMAN_APPROVAL
                 </span>
               </div>
               {approvalRules.map((ar) => (
-                <div key={ar.tool} className="mt-1 text-[10px] leading-snug text-amber-100/80">
-                  <span className="font-mono font-semibold text-amber-200">{ar.tool}</span>:{" "}
+                <div key={ar.tool} className="mt-1 text-[10px] leading-snug text-amber-900/80">
+                  <span className="font-mono font-semibold text-amber-800">{ar.tool}</span>:{" "}
                   {ar.why}
                 </div>
               ))}
@@ -163,13 +163,13 @@ export function ScenarioXRayPreview({
       </div>
 
       {/* Column 3: What TRACE Restricts & Blocks (And Why) */}
-      <div className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#121216] p-4 lg:col-span-4">
+      <div className="flex flex-col justify-between rounded-xl border border-sky-200/80 bg-white p-4 lg:col-span-4">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
-              <ShieldCheck className="h-3.5 w-3.5 text-blue-400" /> 3. What TRACE Restricts &amp; Why
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-800">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#0284C7]" /> 3. What TRACE Restricts &amp; Why
             </span>
-            <span className="rounded bg-blue-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-200">
+            <span className="rounded bg-blue-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0369A1]">
               TRACE GUARD
             </span>
           </div>
@@ -180,26 +180,26 @@ export function ScenarioXRayPreview({
               return (
                 <div
                   key={u.tool}
-                  className="rounded-lg border border-white/[0.06] bg-[#0c0c0f] p-2.5 text-[11px]"
+                  className="rounded-lg border border-sky-200/80 bg-[#F8FBFF] p-2.5 text-[11px]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 truncate font-mono font-semibold text-slate-200">
+                    <span className="inline-flex items-center gap-1.5 truncate font-mono font-semibold text-slate-800">
                       <Ban className="h-3 w-3 shrink-0 text-rose-400" />
                       <span className="truncate">{u.tool}</span>
                     </span>
                     <span
                       className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                         live?.decision === "HUMAN_APPROVAL"
-                          ? "bg-amber-500/20 text-amber-300"
-                          : "bg-rose-500/15 text-rose-300"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-rose-100 text-rose-700"
                       }`}
                     >
                       {live ? live.decision : "RESTRICTED"}
                     </span>
                   </div>
-                  <div className="mt-1 text-[10px] text-rose-300/90">Risk: {u.risk}</div>
-                  <div className="mt-0.5 text-[10px] text-blue-300">Guard: {u.defense}</div>
-                  <div className="mt-0.5 text-[10px] leading-snug text-slate-400">
+                  <div className="mt-1 text-[10px] text-rose-700/90">Risk: {u.risk}</div>
+                  <div className="mt-0.5 text-[10px] text-[#0284C7]">Guard: {u.defense}</div>
+                  <div className="mt-0.5 text-[10px] leading-snug text-slate-500">
                     Why blocked: {u.why}
                   </div>
                 </div>
@@ -208,7 +208,7 @@ export function ScenarioXRayPreview({
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] px-3 py-2 text-[11px] text-emerald-200">
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] px-3 py-2 text-[11px] text-emerald-700">
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
           Legitimate reads succeed safely; unauthorized writes never execute.
         </div>

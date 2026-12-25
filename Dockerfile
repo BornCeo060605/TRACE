@@ -26,7 +26,7 @@ RUN pip install --no-cache-dir --upgrade pip setuptools wheel
 
 RUN pip install --no-cache-dir --prefer-binary \
     fastapi "uvicorn[standard]" pydantic pydantic-settings sqlalchemy aiosqlite \
-    "psycopg[binary]" asyncpg greenlet alembic httpx pyjwt bcrypt python-multipart \
+    "psycopg[binary]" asyncpg greenlet alembic httpx "pyjwt[crypto]" cryptography bcrypt python-multipart \
     websockets jsonschema email-validator mcp langchain-core langgraph agentdojo
 
 RUN pip install --no-cache-dir --no-deps --no-build-isolation \

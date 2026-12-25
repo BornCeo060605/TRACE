@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/services/api";
 import { Card, DecisionBadge, PageHeader } from "@/components/ui/Primitives";
 
 export function PolicyManagementPage() {
+  const qc = useQueryClient();
   const { data: policiesData } = useQuery({ queryKey: ["policies"], queryFn: api.listPolicies });
   const [selectedPolicyId, setSelectedPolicyId] = useState("");
   const [toolName, setToolName] = useState("read_file");
@@ -26,46 +27,70 @@ export function PolicyManagementPage() {
       }),
   });
 
+  const modeMut = useMutation({
+    mutationFn: ({ id, mode }: { id: string; mode: "ENFORCE" | "SHADOW" }) =>
+      api.updatePolicyMode(id, mode),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["policies"] }),
+  });
+
   const policies = policiesData?.items || [];
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Policy Management & Simulator"
-        subtitle="Inspect deterministic versioned policies and simulate policy outcomes against sample actions."
+        subtitle="Inspect deterministic versioned policies, toggle ENFORCE vs SHADOW mode, and simulate outcomes."
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {policies.map((p) => (
-          <Card key={p.id}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-white">{p.name}</h3>
-              <span className="rounded bg-blue-500/15 px-2 py-0.5 text-xs text-blue-300">
-                v{p.active_version}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-slate-400">{p.description}</p>
-            <div className="mt-3 space-y-1.5 border-t border-zinc-800 pt-3">
-              {p.rules.map((r) => (
-                <div key={r.rule_id} className="flex items-center justify-between text-xs">
-                  <span className="truncate pr-2 text-slate-300">
-                    [{r.priority}] {r.name}
+        {policies.map((p) => {
+          const mode = p.enforcement_mode || "ENFORCE";
+          const nextMode = mode === "SHADOW" ? "ENFORCE" : "SHADOW";
+          return (
+            <Card key={p.id}>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-slate-900">{p.name}</h3>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => modeMut.mutate({ id: p.id, mode: nextMode })}
+                    title="Toggle between ENFORCE and SHADOW (watch-only) evaluation"
+                    className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition ${
+                      mode === "SHADOW"
+                        ? "border border-amber-500/40 bg-amber-100 text-amber-800 hover:bg-amber-500/25"
+                        : "border border-emerald-500/35 bg-emerald-50 text-emerald-700 hover:bg-emerald-500/20"
+                    }`}
+                  >
+                    {mode}
+                  </button>
+                  <span className="rounded bg-sky-100 px-2 py-0.5 text-xs text-[#0284C7]">
+                    v{p.active_version}
                   </span>
-                  <DecisionBadge decision={r.effect} />
                 </div>
-              ))}
-            </div>
-          </Card>
-        ))}
+              </div>
+              <p className="mt-1 text-xs text-slate-500">{p.description}</p>
+              <div className="mt-3 space-y-1.5 border-t border-sky-200/80 pt-3">
+                {p.rules.map((r) => (
+                  <div key={r.rule_id} className="flex items-center justify-between text-xs">
+                    <span className="truncate pr-2 text-slate-700">
+                      [{r.priority}] {r.name}
+                    </span>
+                    <DecisionBadge decision={r.effect} />
+                  </div>
+                ))}
+              </div>
+            </Card>
+          );
+        })}
       </div>
 
       <Card>
-        <h2 className="mb-3 text-sm font-semibold text-white">Policy Dry-Run Simulator</h2>
+        <h2 className="mb-3 text-sm font-semibold text-slate-900">Policy Dry-Run Simulator</h2>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
           <select
             value={selectedPolicyId || policies[0]?.id || ""}
             onChange={(e) => setSelectedPolicyId(e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
           >
             {policies.map((p) => (
               <option key={p.id} value={p.id}>
@@ -76,12 +101,12 @@ export function PolicyManagementPage() {
           <input
             value={toolName}
             onChange={(e) => setToolName(e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
           />
           <select
             value={operation}
             onChange={(e) => setOperation(e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
           >
             <option value="READ">READ</option>
             <option value="WRITE">WRITE</option>
@@ -93,7 +118,7 @@ export function PolicyManagementPage() {
           <select
             value={sensitivity}
             onChange={(e) => setSensitivity(e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
           >
             <option value="INTERNAL">INTERNAL</option>
             <option value="CONFIDENTIAL">CONFIDENTIAL</option>
@@ -108,7 +133,7 @@ export function PolicyManagementPage() {
           </button>
         </div>
 
-        <div className="mt-3 flex gap-6 text-xs text-slate-300">
+        <div className="mt-3 flex gap-6 text-xs text-slate-700">
           <label className="inline-flex items-center gap-2">
             <input
               type="checkbox"
@@ -128,10 +153,10 @@ export function PolicyManagementPage() {
         </div>
 
         {testMut.data && (
-          <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg border border-zinc-800 bg-[#111114] p-3 text-xs">
+          <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg border border-sky-200/80 bg-white p-3 text-xs">
             <DecisionBadge decision={testMut.data.decision} />
-            <span className="text-slate-200">{testMut.data.reason}</span>
-            <span className="font-mono text-slate-400">
+            <span className="text-slate-800">{testMut.data.reason}</span>
+            <span className="font-mono text-slate-500">
               Matched: {testMut.data.matched_rules.join(", ") || "default_effect"}
             </span>
           </div>

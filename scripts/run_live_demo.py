@@ -15,8 +15,12 @@ from uuid import uuid4
 import httpx
 
 BASE_URL = os.getenv("TRACE_BASE_URL", "http://127.0.0.1:8000/api/v1").rstrip("/")
-ADMIN_EMAIL = os.getenv("TRACE_DEMO_EMAIL", "admin@trace.sec")
-ADMIN_PASSWORD = os.getenv("TRACE_DEMO_PASSWORD", "TraceAdmin!2026")
+ADMIN_EMAIL = os.getenv("TRACE_DEMO_EMAIL") or os.getenv("TRACE_ADMIN_EMAIL", "admin@trace.sec")
+ADMIN_PASSWORD = os.getenv("TRACE_DEMO_PASSWORD") or os.getenv("TRACE_ADMIN_PASSWORD", "")
+if not ADMIN_PASSWORD:
+    raise RuntimeError(
+        "Set TRACE_DEMO_PASSWORD or TRACE_ADMIN_PASSWORD in the environment before running this script."
+    )
 
 
 def _print_step(title: str) -> None:

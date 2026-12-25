@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import secrets
 import sys
 import tempfile
 from pathlib import Path
@@ -35,8 +36,10 @@ from runner.domain_runner import run_domain_llm_suite  # noqa: E402
 async def run_live_demo() -> dict:
     with tempfile.TemporaryDirectory() as tmp_dir:
         db_file = Path(tmp_dir) / "live_demo.db"
+        demo_pw = secrets.token_urlsafe(24)
         os.environ["TRACE_DATABASE_URL"] = f"sqlite+aiosqlite:///{db_file.as_posix()}"
         os.environ["TRACE_DATABASE_SYNC_URL"] = f"sqlite:///{db_file.as_posix()}"
+        os.environ["TRACE_ADMIN_PASSWORD"] = demo_pw
 
         from app.core.config import get_settings
         from app.db import Base, get_engine, get_session_factory, reset_db_engine
@@ -59,7 +62,7 @@ async def run_live_demo() -> dict:
             ) as client:
                 login = await client.post(
                     "/auth/login",
-                    json={"email": "admin@trace.sec", "password": "TraceAdmin!2026"},
+                    json={"email": os.getenv("TRACE_ADMIN_EMAIL", "admin@trace.sec"), "password": demo_pw},
                 )
                 login.raise_for_status()
                 headers = {"Authorization": f"Bearer {login.json()['access_token']}"}

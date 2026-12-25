@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 from datetime import UTC, datetime
 from trace import (
@@ -45,6 +46,7 @@ from app.db import (
     ToolSchema,
 )
 from app.services.event_bus import event_bus
+from app.services.webhook_service import dispatch_security_alert
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -162,6 +164,39 @@ async def append_db_audit_event(
     return record
 
 
+def _wrap_executor_with_vault(
+    db: AsyncSession,
+    organization_id: str,
+    fn: Any,
+) -> Any:
+    """Resolve vault://SECRET_NAME placeholders post-ALLOW and scrub outputs."""
+
+    async def _wrapped(args: dict[str, Any]) -> Any:
+        from app.services.vault_service import (
+            extract_vault_secret_names,
+            inject_vault_secrets,
+            resolve_vault_secrets,
+            scrub_secret_values,
+        )
+
+        secret_names = extract_vault_secret_names(args)
+        resolved: dict[str, str] = {}
+        exec_args = args
+        if secret_names:
+            resolved = await resolve_vault_secrets(db, organization_id, secret_names)
+            exec_args = inject_vault_secrets(args, resolved)
+
+        if inspect.iscoroutinefunction(fn):
+            out = await fn(exec_args)
+        else:
+            out = fn(exec_args)
+            if inspect.isawaitable(out):
+                out = await out
+        return scrub_secret_values(out, resolved)
+
+    return _wrapped
+
+
 async def build_gateway_for_agent(
     db: AsyncSession,
     agent: Agent,
@@ -207,7 +242,7 @@ async def build_gateway_for_agent(
                 requires_approval=tool.requires_approval,
                 allowed_operations=[OperationType(op) for op in (tool.allowed_operations or ["READ"])],
             ),
-            executor=executor,
+            executor=_wrap_executor_with_vault(db, agent.organization_id, executor),
         )
 
     # 2. Load capabilities & resource permissions
@@ -258,6 +293,7 @@ async def build_gateway_for_agent(
             name=pol_model.name,
             version=ver_model.version,
             description=pol_model.description,
+            enforcement_mode=getattr(ver_model, "enforcement_mode", "ENFORCE"),  # type: ignore[arg-type]
             default_effect=PolicyEffect(ver_model.default_effect),
             rules=[PolicyRule.model_validate(r) for r in ver_model.rules_json],
         )
@@ -322,6 +358,7 @@ async def evaluate_and_execute_db(
     *,
     execute_tool: bool = True,
     custom_executors: dict[str, Any] | None = None,
+    requested_by_user_id: str | None = None,
 ) -> ExecutionResult:
     """Evaluate (and optionally execute) an ActionRequest, persisting all DB evidence & live events."""
     gw, anchor, policy = await build_gateway_for_agent(
@@ -351,6 +388,9 @@ async def evaluate_and_execute_db(
             )
         ).scalar_one_or_none()
         if org_tool is not None:
+            raw_exec = (custom_executors or {}).get(org_tool.name) or _default_sandbox_tool_executor(
+                org_tool.name, request.operation.value, org_tool.resource_scope
+            )
             gw.tools.register(
                 ToolDefinition(
                     tool_name=org_tool.name,
@@ -360,10 +400,7 @@ async def evaluate_and_execute_db(
                     default_sensitivity=ResourceSensitivity(org_tool.sensitivity_level),
                     requires_approval=org_tool.requires_approval,
                 ),
-                executor=(custom_executors or {}).get(org_tool.name)
-                or _default_sandbox_tool_executor(
-                    org_tool.name, request.operation.value, org_tool.resource_scope
-                ),
+                executor=_wrap_executor_with_vault(db, agent.organization_id, raw_exec),
             )
         else:
             # Register unknown tool descriptor as unprotected/unregistered so evaluate_only records BLOCK cleanly
@@ -488,6 +525,9 @@ async def evaluate_and_execute_db(
         and not request.approval_id
     ):
         ar = result.approval_request
+        source_ev = ar.source_evidence.model_dump(mode="json")
+        if requested_by_user_id:
+            source_ev["requested_by_user_id"] = requested_by_user_id
         db_ar = ApprovalRequestModel(
             id=ar.approval_id,
             organization_id=agent.organization_id,
@@ -500,7 +540,7 @@ async def evaluate_and_execute_db(
             target_resource=ar.target_resource,
             arguments_json=redact_data(ar.arguments),
             original_user_task=ar.original_user_task,
-            source_evidence_json=ar.source_evidence.model_dump(mode="json"),
+            source_evidence_json=source_ev,
             risk_level=ar.risk_level.value,
             reason=ar.reason,
             policy_id=ar.policy_id,
@@ -574,6 +614,9 @@ async def evaluate_and_execute_db(
             "untrusted_influence": dec.source_evidence.has_untrusted_influence,
             "response_tainted": result.response_tainted,
             "response_injection_signals": result.response_injection_signals,
+            "shadow_mode": dec.shadow_mode,
+            "would_block_decision": dec.would_block_decision.value if dec.would_block_decision else None,
+            "dlp_findings": dec.dlp_findings,
         },
     )
 
@@ -621,7 +664,31 @@ async def evaluate_and_execute_db(
             "has_untrusted_influence": dec.source_evidence.has_untrusted_influence,
             "response_tainted": result.response_tainted,
             "response_injection_signals": result.response_injection_signals,
+            "shadow_mode": dec.shadow_mode,
+            "would_block_decision": dec.would_block_decision.value if dec.would_block_decision else None,
+            "dlp_findings": dec.dlp_findings,
             "timestamp": dec.timestamp.isoformat(),
         },
     )
+
+    if dec.decision == DecisionType.HUMAN_APPROVAL or (
+        dec.decision == DecisionType.BLOCK and dec.risk_level.value in ("HIGH", "CRITICAL")
+    ):
+        await dispatch_security_alert(
+            organization_id=agent.organization_id,
+            event_type=f"trace.decision.{dec.decision.value.lower()}",
+            payload={
+                "decision_id": dec.decision_id,
+                "agent_id": agent.id,
+                "agent_name": agent.name,
+                "tool_name": dec.tool_name,
+                "operation": dec.requested_operation.value,
+                "target_resource": dec.target_resource,
+                "decision": dec.decision.value,
+                "risk_level": dec.risk_level.value,
+                "reason": dec.decision_reason,
+                "approval_id": dec.approval_id,
+                "dlp_findings": dec.dlp_findings,
+            },
+        )
     return result

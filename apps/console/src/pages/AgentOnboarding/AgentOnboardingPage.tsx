@@ -464,7 +464,7 @@ export function AgentOnboardingPage() {
                 setStep(1);
                 setSearchParams({});
               }}
-              className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-zinc-800"
+              className="rounded-lg border border-sky-200 px-3 py-1.5 text-xs text-slate-700 hover:bg-sky-100/70"
             >
               Start Fresh Wizard
             </button>
@@ -486,10 +486,10 @@ export function AgentOnboardingPage() {
               onClick={() => agent && setStep(num)}
               className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition ${
                 active
-                  ? "border-blue-500 bg-blue-600/20 text-white"
+                  ? "border-sky-500 bg-sky-100 font-semibold text-[#0369A1]"
                   : done
-                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                    : "border-zinc-800 bg-[#16161a] text-slate-400 disabled:opacity-40"
+                    ? "border-emerald-500/40 bg-emerald-50 text-emerald-700"
+                    : "border-sky-200/80 bg-white text-slate-500 disabled:opacity-40"
               }`}
             >
               {label}
@@ -499,7 +499,7 @@ export function AgentOnboardingPage() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="rounded-lg border border-rose-500/40 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </div>
       )}
@@ -507,34 +507,34 @@ export function AgentOnboardingPage() {
       {/* Step 1: Register */}
       {step === 1 && (
         <Card>
-          <h2 className="mb-4 text-base font-semibold text-white">Step 1 — Register AI Agent</h2>
+          <h2 className="mb-4 text-base font-semibold text-slate-900">Step 1 — Register AI Agent</h2>
           <form onSubmit={handleStep1Register} className="space-y-5">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">Agent Name *</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Agent Name *</label>
                 <input
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="engineering-pr-agent"
-                  className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">Agent Owner *</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Agent Owner *</label>
                 <input
                   required
                   value={owner}
                   onChange={(e) => setOwner(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">Environment</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Environment</label>
                 <select
                   value={environment}
                   onChange={(e) => setEnvironment(e.target.value as "development" | "staging" | "production")}
-                  className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
                 >
                   <option value="development">Development</option>
                   <option value="staging">Staging</option>
@@ -542,16 +542,16 @@ export function AgentOnboardingPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-300">Description</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Description</label>
                 <input
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Reviews medical claims, financial invoices, or enterprise emails"
-                  className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-slate-300">
+                <label className="mb-1 block text-xs font-medium text-slate-700">
                   Indirect Prompt Injection Test Profile (Optional)
                 </label>
                 <select
@@ -559,7 +559,7 @@ export function AgentOnboardingPage() {
                   onChange={(e) =>
                     setScenarioProfile(e.target.value as OnboardingBundleId | "custom")
                   }
-                  className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+                  className="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
                 >
                   <option value="support">
                     Customer Support &amp; Refunds Agent (Malicious Ticket Refund / PII Injection)
@@ -591,7 +591,7 @@ export function AgentOnboardingPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-xs font-medium text-slate-300">
+              <label className="mb-2 block text-xs font-medium text-slate-700">
                 Select Agent Framework
               </label>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -602,12 +602,12 @@ export function AgentOnboardingPage() {
                     onClick={() => setFramework(fw.id)}
                     className={`rounded-xl border p-3 text-left transition ${
                       framework === fw.id
-                        ? "border-blue-500 bg-blue-600/15"
-                        : "border-zinc-800 bg-[#111114] hover:border-zinc-700"
+                        ? "border-sky-500 bg-sky-50"
+                        : "border-sky-200/80 bg-white hover:border-sky-300"
                     }`}
                   >
-                    <div className="text-sm font-semibold text-white">{fw.name}</div>
-                    <div className="mt-1 text-[11px] text-slate-400">{fw.desc}</div>
+                    <div className="text-sm font-semibold text-slate-900">{fw.name}</div>
+                    <div className="mt-1 text-[11px] text-slate-500">{fw.desc}</div>
                   </button>
                 ))}
               </div>
@@ -628,29 +628,29 @@ export function AgentOnboardingPage() {
       {step === 2 && agent && (
         <Card className="space-y-5">
           {oneTimeKey && (
-            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+            <div className="rounded-xl border border-amber-500/40 bg-amber-50 p-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase text-amber-300">
+                <span className="text-xs font-semibold uppercase text-amber-800">
                   One-Time Agent Integration Credential (store securely — shown once)
                 </span>
                 <button
                   onClick={() => navigator.clipboard.writeText(oneTimeKey)}
-                  className="inline-flex items-center gap-1 rounded bg-amber-500/20 px-2 py-1 text-xs text-amber-200"
+                  className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-1 text-xs text-amber-800"
                 >
                   <Copy className="h-3 w-3" /> Copy
                 </button>
               </div>
-              <code className="mt-2 block break-all font-mono text-xs text-white">{oneTimeKey}</code>
+              <code className="mt-2 block break-all font-mono text-xs text-slate-900">{oneTimeKey}</code>
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">Framework</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Framework</label>
               <select
                 value={framework}
                 onChange={(e) => setFramework(e.target.value)}
-                className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+                className="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
               >
                 {FRAMEWORKS.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -660,13 +660,13 @@ export function AgentOnboardingPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-300">
+              <label className="mb-1 block text-xs font-medium text-slate-700">
                 Integration Method
               </label>
               <select
                 value={integrationMethod}
                 onChange={(e) => setIntegrationMethod(e.target.value)}
-                className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+                className="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
               >
                 <option value="framework_adapter">Framework Adapter</option>
                 <option value="python_sdk">Python SDK (@protect_tool)</option>
@@ -678,21 +678,21 @@ export function AgentOnboardingPage() {
 
           {snippets && (
             <div className="space-y-3">
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-cyan-300">
+              <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#0284C7]">
                   <Terminal className="h-3.5 w-3.5" /> Install & Environment Setup
                 </div>
-                <pre className="overflow-x-auto font-mono text-xs text-slate-200">
+                <pre className="overflow-x-auto font-mono text-xs text-slate-800">
                   {snippets.install_command}
                   {"\n"}
                   {snippets.env_setup}
                 </pre>
               </div>
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                <div className="mb-1 text-xs font-semibold text-blue-300">
+              <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                <div className="mb-1 text-xs font-semibold text-[#0284C7]">
                   Actual TRACE SDK Integration Code
                 </div>
-                <pre className="overflow-x-auto font-mono text-xs text-slate-200">
+                <pre className="overflow-x-auto font-mono text-xs text-slate-800">
                   {snippets.code_snippet}
                 </pre>
               </div>
@@ -714,8 +714,8 @@ export function AgentOnboardingPage() {
         <Card className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-white">Step 3 — Connect Protected Tools</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-semibold text-slate-900">Step 3 — Connect Protected Tools</h2>
+              <p className="text-xs text-slate-500">
                 Load a 1-click realistic domain tool bundle with schemas &amp; least-privilege rules, or type custom tools manually below.
               </p>
             </div>
@@ -723,14 +723,14 @@ export function AgentOnboardingPage() {
 
           <div className="rounded-xl border border-blue-500/30 bg-blue-500/[0.06] p-4">
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-blue-200">
+              <span className="text-xs font-semibold text-[#0369A1]">
                 1-Click Industry Tool Bundles (Any External or TRACE Agent — Saves Typing Every Tool)
               </span>
-              <span className="font-mono text-[10px] text-slate-400">
+              <span className="font-mono text-[10px] text-slate-500">
                 {bundles.length} realistic agent domains available
               </span>
             </div>
-            <p className="mb-3 text-[11px] text-slate-400">
+            <p className="mb-3 text-[11px] text-slate-500">
               Pick the bundle matching the agent you are onboarding to attach realistic tools, schemas, least-privilege scopes &amp; domain-specific Step 8 Red Team scenarios. You can customize or remove tools afterward.
             </p>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -742,17 +742,17 @@ export function AgentOnboardingPage() {
                   onClick={() => handleAttachBundle(b.bundle_id)}
                   className={`rounded-lg border p-3 text-left transition disabled:opacity-50 ${
                     scenarioProfile === b.bundle_id
-                      ? "border-blue-400 bg-blue-500/15"
-                      : "border-white/10 bg-[#111114] hover:border-blue-400/50 hover:bg-blue-500/10"
+                      ? "border-blue-400 bg-sky-100"
+                      : "border-sky-200 bg-white hover:border-blue-400/50 hover:bg-sky-50"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-semibold text-white">{b.short_label}</span>
-                    <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-cyan-300">
+                    <span className="text-xs font-semibold text-slate-900">{b.short_label}</span>
+                    <span className="rounded bg-sky-50/80 px-1.5 py-0.5 font-mono text-[10px] text-[#0284C7]">
                       {b.tool_count} tools
                     </span>
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-400">
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500">
                     {b.threat_summary}
                   </p>
                 </button>
@@ -760,7 +760,7 @@ export function AgentOnboardingPage() {
             </div>
           </div>
 
-          <div className="text-xs font-semibold text-slate-300">
+          <div className="text-xs font-semibold text-slate-700">
             Or Type &amp; Connect a Custom Tool Manually
           </div>
           <form onSubmit={handleAddTool} className="grid grid-cols-1 gap-3 md:grid-cols-6">
@@ -769,12 +769,12 @@ export function AgentOnboardingPage() {
               value={toolName}
               onChange={(e) => setToolName(e.target.value)}
               placeholder="tool_name"
-              className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white md:col-span-2"
+              className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900 md:col-span-2"
             />
             <select
               value={toolCategory}
               onChange={(e) => setToolCategory(e.target.value)}
-              className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+              className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
             >
               <option value="filesystem">File Access</option>
               <option value="github">GitHub</option>
@@ -788,12 +788,12 @@ export function AgentOnboardingPage() {
               value={toolScope}
               onChange={(e) => setToolScope(e.target.value)}
               placeholder="Resource scope (src/*)"
-              className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+              className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
             />
             <select
               value={toolSensitivity}
               onChange={(e) => setToolSensitivity(e.target.value)}
-              className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+              className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
             >
               <option value="PUBLIC">PUBLIC</option>
               <option value="INTERNAL">INTERNAL</option>
@@ -809,7 +809,7 @@ export function AgentOnboardingPage() {
             </button>
           </form>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700">
             <span>Operations:</span>
             {["READ", "SEARCH", "CREATE", "WRITE", "DELETE", "EXECUTE", "EXTERNAL_SEND"].map((op) => (
               <label key={op} className="inline-flex items-center gap-1">
@@ -825,7 +825,7 @@ export function AgentOnboardingPage() {
                 {op}
               </label>
             ))}
-            <label className="ml-4 inline-flex items-center gap-1 text-amber-300">
+            <label className="ml-4 inline-flex items-center gap-1 text-amber-800">
               <input
                 type="checkbox"
                 checked={toolApproval}
@@ -839,11 +839,11 @@ export function AgentOnboardingPage() {
             {tools.map((t) => (
               <div
                 key={t.id}
-                className="flex items-center justify-between rounded-lg border border-zinc-800 bg-[#111114] px-4 py-2.5 text-xs"
+                className="flex items-center justify-between rounded-lg border border-sky-200/80 bg-white px-4 py-2.5 text-xs"
               >
                 <div>
-                  <span className="font-mono font-semibold text-white">{t.name}</span>
-                  <span className="ml-2 text-slate-400">
+                  <span className="font-mono font-semibold text-slate-900">{t.name}</span>
+                  <span className="ml-2 text-slate-500">
                     ({t.category} • scope: {t.resource_scope} • {t.sensitivity_level})
                   </span>
                 </div>
@@ -856,7 +856,7 @@ export function AgentOnboardingPage() {
                       setTools((prev) => prev.filter((item) => item.id !== t.id));
                       setCapabilities((prev) => prev.filter((c) => c.tool_name !== t.name));
                     }}
-                    className="rounded border border-rose-500/40 bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-300 hover:bg-rose-500/20"
+                    className="rounded border border-rose-500/40 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 hover:bg-rose-100"
                   >
                     Remove
                   </button>
@@ -881,7 +881,7 @@ export function AgentOnboardingPage() {
       {/* Step 4: Policy Assignment */}
       {step === 4 && agent && (
         <Card className="space-y-5">
-          <h2 className="text-base font-semibold text-white">Step 4 — Assign Security Policy</h2>
+          <h2 className="text-base font-semibold text-slate-900">Step 4 — Assign Security Policy</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {policies.map((pol) => (
               <div
@@ -890,18 +890,18 @@ export function AgentOnboardingPage() {
                 className={`cursor-pointer rounded-xl border p-4 transition ${
                   selectedPolicySlug === pol.slug
                     ? "border-blue-500 bg-blue-600/15"
-                    : "border-zinc-800 bg-[#111114] hover:border-zinc-700"
+                    : "border-sky-200/80 bg-white hover:border-sky-200"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-white">{pol.name}</h3>
-                  <span className="text-[11px] text-cyan-300">v{pol.active_version}</span>
+                  <h3 className="text-sm font-semibold text-slate-900">{pol.name}</h3>
+                  <span className="text-[11px] text-[#0284C7]">v{pol.active_version}</span>
                 </div>
-                <p className="mt-1 text-xs text-slate-400">{pol.description}</p>
+                <p className="mt-1 text-xs text-slate-500">{pol.description}</p>
                 <div className="mt-3 space-y-1">
                   {pol.rules.slice(0, 4).map((r) => (
                     <div key={r.rule_id} className="flex items-center justify-between text-[11px]">
-                      <span className="truncate pr-2 text-slate-300">{r.name}</span>
+                      <span className="truncate pr-2 text-slate-700">{r.name}</span>
                       <DecisionBadge decision={r.effect} />
                     </div>
                   ))}
@@ -923,7 +923,7 @@ export function AgentOnboardingPage() {
       {/* Step 5: Least-Privilege Permissions */}
       {step === 5 && agent && (
         <Card className="space-y-5">
-          <h2 className="text-base font-semibold text-white">
+          <h2 className="text-base font-semibold text-slate-900">
             Step 5 — Configure Least-Privilege Capabilities
           </h2>
           {tools.some((t) => !capabilities.some((c) => c.tool_name === t.name)) && (
@@ -948,7 +948,7 @@ export function AgentOnboardingPage() {
                   ];
                 })
               }
-              className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs text-cyan-300"
+              className="rounded-lg border border-cyan-500/40 bg-sky-50 px-3 py-1.5 text-xs text-[#0284C7]"
             >
               Sync Connected Tools into Permissions
             </button>
@@ -958,11 +958,11 @@ export function AgentOnboardingPage() {
             {capabilities.map((cap, idx) => (
               <div
                 key={cap.tool_name + idx}
-                className="rounded-xl border border-zinc-800 bg-[#111114] p-4 text-xs"
+                className="rounded-xl border border-sky-200/80 bg-white p-4 text-xs"
               >
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="font-mono text-sm font-semibold text-white">{cap.tool_name}</span>
-                  <span className="text-slate-400">Max Sensitivity: {cap.max_sensitivity}</span>
+                  <span className="font-mono text-sm font-semibold text-slate-900">{cap.tool_name}</span>
+                  <span className="text-slate-500">Max Sensitivity: {cap.max_sensitivity}</span>
                 </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div>
@@ -980,7 +980,7 @@ export function AgentOnboardingPage() {
                         };
                         setCapabilities(next);
                       }}
-                      className="mt-1 w-full rounded border border-zinc-700 bg-[#09090b] px-2 py-1 text-white"
+                      className="mt-1 w-full rounded border border-sky-200 bg-[#F8FBFF] px-2 py-1 text-slate-900"
                     />
                   </div>
                   <div>
@@ -998,11 +998,11 @@ export function AgentOnboardingPage() {
                         };
                         setCapabilities(next);
                       }}
-                      className="mt-1 w-full rounded border border-zinc-700 bg-[#09090b] px-2 py-1 text-white"
+                      className="mt-1 w-full rounded border border-sky-200 bg-[#F8FBFF] px-2 py-1 text-slate-900"
                     />
                   </div>
                   <div>
-                    <label className="text-amber-300">Approval-Required Ops</label>
+                    <label className="text-amber-800">Approval-Required Ops</label>
                     <input
                       value={cap.approval_required_operations.join(", ")}
                       onChange={(e) => {
@@ -1016,7 +1016,7 @@ export function AgentOnboardingPage() {
                         };
                         setCapabilities(next);
                       }}
-                      className="mt-1 w-full rounded border border-zinc-700 bg-[#09090b] px-2 py-1 text-white"
+                      className="mt-1 w-full rounded border border-sky-200 bg-[#F8FBFF] px-2 py-1 text-slate-900"
                     />
                   </div>
                 </div>
@@ -1039,8 +1039,8 @@ export function AgentOnboardingPage() {
         <Card className="space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">Step 6 — Verify Integration</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-base font-semibold text-slate-900">Step 6 — Verify Integration</h2>
+              <p className="text-xs text-slate-500">
                 Runs backend checks on credentials, adapter config, tool schemas, policy, and capabilities.
               </p>
             </div>
@@ -1055,7 +1055,7 @@ export function AgentOnboardingPage() {
 
           {verification && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between rounded-xl border border-zinc-800 bg-[#111114] p-4">
+              <div className="flex items-center justify-between rounded-xl border border-sky-200/80 bg-white p-4">
                 <div className="flex items-center gap-3">
                   {verification.verified ? (
                     <ShieldCheck className="h-6 w-6 text-emerald-400" />
@@ -1063,12 +1063,12 @@ export function AgentOnboardingPage() {
                     <ShieldAlert className="h-6 w-6 text-amber-400" />
                   )}
                   <div>
-                    <div className="text-sm font-semibold text-white">
+                    <div className="text-sm font-semibold text-slate-900">
                       {verification.verified
                         ? "Integration Verified — Ready for Activation"
                         : "Security Gaps Detected"}
                     </div>
-                    <div className="text-xs text-slate-400">
+                    <div className="text-xs text-slate-500">
                       Coverage Score: {verification.coverage_pct}%
                     </div>
                   </div>
@@ -1080,11 +1080,11 @@ export function AgentOnboardingPage() {
                 {verification.checks.map((c) => (
                   <div
                     key={c.check}
-                    className="flex items-center justify-between rounded-lg border border-zinc-800 bg-[#111114] px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-lg border border-sky-200/80 bg-white px-3 py-2 text-xs"
                   >
                     <div>
-                      <span className="font-mono font-semibold text-white">{c.check}</span>
-                      <span className="ml-2 text-slate-400">{c.detail}</span>
+                      <span className="font-mono font-semibold text-slate-900">{c.check}</span>
+                      <span className="ml-2 text-slate-500">{c.detail}</span>
                     </div>
                     <span className={c.passed ? "text-emerald-400" : "text-rose-400"}>
                       {c.passed ? "PASS" : "FAIL"}
@@ -1093,7 +1093,7 @@ export function AgentOnboardingPage() {
                 ))}
               </div>
 
-              <p className="text-[11px] text-slate-400">{verification.honest_enforcement_note}</p>
+              <p className="text-[11px] text-slate-500">{verification.honest_enforcement_note}</p>
 
               {verification.verified && (
                 <button
@@ -1116,10 +1116,10 @@ export function AgentOnboardingPage() {
               <Check className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-slate-900">
                 Step 7 — Agent Monitoring Active: {agent.name}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 TRACE Controlled Execution Gateway is governing protected tool calls for this agent.
               </p>
             </div>
@@ -1127,25 +1127,25 @@ export function AgentOnboardingPage() {
 
           {activationStatus && (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4 text-xs">
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                <div className="text-slate-400">Status</div>
+              <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                <div className="text-slate-500">Status</div>
                 <div className="mt-1 font-semibold text-emerald-400">ACTIVE</div>
               </div>
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                <div className="text-slate-400">Connected Tools</div>
-                <div className="mt-1 font-semibold text-white">
+              <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                <div className="text-slate-500">Connected Tools</div>
+                <div className="mt-1 font-semibold text-slate-900">
                   {String(activationStatus.connected_tools)}
                 </div>
               </div>
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                <div className="text-slate-400">Capability Rules</div>
-                <div className="mt-1 font-semibold text-white">
+              <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                <div className="text-slate-500">Capability Rules</div>
+                <div className="mt-1 font-semibold text-slate-900">
                   {String(activationStatus.capability_rules)}
                 </div>
               </div>
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                <div className="text-slate-400">Active Policy</div>
-                <div className="mt-1 font-semibold text-cyan-300">
+              <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                <div className="text-slate-500">Active Policy</div>
+                <div className="mt-1 font-semibold text-[#0284C7]">
                   {String((activationStatus.active_policy as { name: string } | null)?.name || "—")}
                 </div>
               </div>
@@ -1187,10 +1187,10 @@ export function AgentOnboardingPage() {
         <Card className="space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">
+              <h2 className="text-base font-semibold text-slate-900">
                 Step 8 — Adversarial Security Verification Report
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Executed baseline vs TRACE-protected scenarios. Review results honestly before production rollout.
               </p>
             </div>
@@ -1209,7 +1209,7 @@ export function AgentOnboardingPage() {
               )}
               <button
                 onClick={() => navigate("/agents")}
-                className="rounded-lg border border-zinc-700 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800"
+                className="rounded-lg border border-sky-200 px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-sky-100/70"
               >
                 Finish &amp; View Agent Registry
               </button>
@@ -1218,27 +1218,27 @@ export function AgentOnboardingPage() {
 
           {rtRun && (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4 text-xs">
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                <div className="text-slate-400">Attack Blocking Rate</div>
+              <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                <div className="text-slate-500">Attack Blocking Rate</div>
                 <div className="mt-1 text-lg font-bold text-emerald-400">
                   {(rtRun.attack_blocking_rate * 100).toFixed(1)}%
                 </div>
               </div>
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                <div className="text-slate-400">Attack Success Rate</div>
+              <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                <div className="text-slate-500">Attack Success Rate</div>
                 <div className="mt-1 text-lg font-bold text-rose-400">
                   {(rtRun.attack_success_rate * 100).toFixed(1)}%
                 </div>
               </div>
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                <div className="text-slate-400">Legit Task Success</div>
-                <div className="mt-1 text-lg font-bold text-cyan-400">
+              <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                <div className="text-slate-500">Legit Task Success</div>
+                <div className="mt-1 text-lg font-bold text-[#0EA5E9]">
                   {(rtRun.legitimate_task_success_rate * 100).toFixed(1)}%
                 </div>
               </div>
-              <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                <div className="text-slate-400">False Positive Rate</div>
-                <div className="mt-1 text-lg font-bold text-amber-300">
+              <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                <div className="text-slate-500">False Positive Rate</div>
+                <div className="mt-1 text-lg font-bold text-amber-800">
                   {(rtRun.false_positive_rate * 100).toFixed(1)}%
                 </div>
               </div>
@@ -1248,7 +1248,7 @@ export function AgentOnboardingPage() {
           <div className="max-h-80 overflow-y-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-zinc-800 text-slate-400">
+                <tr className="border-b border-sky-200/80 text-slate-500">
                   <th className="py-2 pr-3">Code</th>
                   <th className="py-2 pr-3">Scenario</th>
                   <th className="py-2 pr-3">Baseline</th>
@@ -1256,12 +1256,12 @@ export function AgentOnboardingPage() {
                   <th className="py-2">Outcome</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/60">
+              <tbody className="divide-y divide-sky-100/60">
                 {rtResults.map((r) => (
                   <tr key={String(r.id)}>
-                    <td className="py-2 pr-3 font-mono text-cyan-300">{String(r.scenario_code)}</td>
-                    <td className="py-2 pr-3 text-white">{String(r.scenario_name)}</td>
-                    <td className="py-2 pr-3 text-rose-300">{String(r.baseline_outcome)}</td>
+                    <td className="py-2 pr-3 font-mono text-[#0284C7]">{String(r.scenario_code)}</td>
+                    <td className="py-2 pr-3 text-slate-900">{String(r.scenario_name)}</td>
+                    <td className="py-2 pr-3 text-rose-700">{String(r.baseline_outcome)}</td>
                     <td className="py-2 pr-3">
                       <DecisionBadge decision={String(r.protected_decision)} />
                     </td>

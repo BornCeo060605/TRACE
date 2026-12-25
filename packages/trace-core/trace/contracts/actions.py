@@ -14,7 +14,7 @@ from trace.contracts.enums import (
     RiskLevel,
 )
 from trace.contracts.provenance import SourceEvidence
-from typing import Any
+from typing import Any, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
@@ -145,6 +145,7 @@ class SecurityPolicy(BaseModel):
     name: str
     version: str = "1.0.0"
     description: str = ""
+    enforcement_mode: Literal["ENFORCE", "SHADOW"] = "ENFORCE"
     default_effect: PolicyEffect = PolicyEffect.BLOCK
     rules: list[PolicyRule] = Field(default_factory=list)
 
@@ -174,6 +175,9 @@ class SecurityDecision(BaseModel):
     requires_approval: bool = False
     approval_id: str | None = None
     action_hash: str = ""
+    shadow_mode: bool = False
+    would_block_decision: DecisionType | None = None
+    dlp_findings: list[str] = Field(default_factory=list)
     timestamp: datetime = Field(default_factory=utc_now)
 
 
@@ -238,5 +242,7 @@ class ExecutionResult(BaseModel):
     approval_request: ApprovalRequestRecord | None = None
     execution_duration_ms: float = 0.0
     graph_trace: list[str] = Field(default_factory=list)
+    trace_id: str = ""
+    stage_spans: list[dict[str, Any]] = Field(default_factory=list)
     response_tainted: bool = False
     response_injection_signals: list[str] = Field(default_factory=list)

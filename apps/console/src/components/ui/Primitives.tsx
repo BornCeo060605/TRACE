@@ -4,20 +4,20 @@ import type { DecisionType, RiskLevel } from "@/types/trace";
 export function DecisionBadge({ decision }: { decision: DecisionType | string }) {
   const map: Record<string, { wrap: string; dot: string }> = {
     ALLOW: {
-      wrap: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25",
-      dot: "bg-emerald-400",
+      wrap: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      dot: "bg-emerald-500",
     },
     BLOCK: {
-      wrap: "bg-rose-500/10 text-rose-300 border-rose-500/25",
-      dot: "bg-rose-400",
+      wrap: "bg-rose-50 text-rose-700 border-rose-200",
+      dot: "bg-rose-500",
     },
     HUMAN_APPROVAL: {
-      wrap: "bg-amber-500/10 text-amber-200 border-amber-500/25",
-      dot: "bg-amber-400",
+      wrap: "bg-amber-50 text-amber-800 border-amber-200",
+      dot: "bg-amber-500",
     },
   };
   const cfg = map[decision] || {
-    wrap: "bg-white/5 text-slate-300 border-white/10",
+    wrap: "bg-sky-50 text-slate-700 border-sky-200",
     dot: "bg-slate-400",
   };
   return (
@@ -32,15 +32,15 @@ export function DecisionBadge({ decision }: { decision: DecisionType | string })
 
 export function RiskBadge({ risk }: { risk: RiskLevel | string }) {
   const styles: Record<string, string> = {
-    LOW: "bg-cyan-500/10 text-cyan-300 border-cyan-500/25",
-    MEDIUM: "bg-amber-500/10 text-amber-200 border-amber-500/25",
-    HIGH: "bg-orange-500/15 text-orange-300 border-orange-500/30",
-    CRITICAL: "bg-rose-500/15 text-rose-300 border-rose-500/35",
+    LOW: "bg-sky-50 text-sky-700 border-sky-200",
+    MEDIUM: "bg-amber-50 text-amber-800 border-amber-200",
+    HIGH: "bg-orange-50 text-orange-700 border-orange-200",
+    CRITICAL: "bg-rose-50 text-rose-700 border-rose-200",
   };
   return (
     <span
       className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${
-        styles[risk] || "bg-white/5 text-slate-300 border-white/10"
+        styles[risk] || "bg-slate-100 text-slate-700 border-slate-200"
       }`}
     >
       {risk}
@@ -50,15 +50,15 @@ export function RiskBadge({ risk }: { risk: RiskLevel | string }) {
 
 export function StatusBadge({ status }: { status: string }) {
   const s = status.toLowerCase();
-  let cls = "bg-white/5 text-slate-300 border-white/10";
+  let cls = "bg-slate-100 text-slate-700 border-slate-200";
   if (
     ["active", "verified", "connected", "protected", "executed", "approved", "completed"].includes(s)
   ) {
-    cls = "bg-emerald-500/10 text-emerald-300 border-emerald-500/25";
+    cls = "bg-emerald-50 text-emerald-700 border-emerald-200";
   } else if (["onboarding", "pending", "pending_verification"].includes(s)) {
-    cls = "bg-amber-500/10 text-amber-200 border-amber-500/25";
+    cls = "bg-amber-50 text-amber-800 border-amber-200";
   } else if (["suspended", "rejected", "invalidated", "open", "gaps_detected"].includes(s)) {
-    cls = "bg-rose-500/10 text-rose-300 border-rose-500/25";
+    cls = "bg-rose-50 text-rose-700 border-rose-200";
   }
   return (
     <span
@@ -78,7 +78,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-xl border border-white/[0.08] bg-[#16161a]/95 p-5 shadow-[0_12px_32px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.04)] ${className}`}
+      className={`rounded-xl border border-sky-200/75 bg-white p-5 shadow-[0_8px_28px_-14px_rgba(2,132,199,0.14)] ${className}`}
     >
       {children}
     </div>
@@ -97,21 +97,21 @@ export function KpiCard({
   accent?: "violet" | "emerald" | "rose" | "amber" | "cyan";
 }) {
   const accentMap = {
-    violet: "bg-blue-400",
-    emerald: "bg-emerald-400",
-    rose: "bg-rose-400",
-    amber: "bg-amber-400",
-    cyan: "bg-cyan-400",
+    violet: "bg-sky-500",
+    emerald: "bg-emerald-500",
+    rose: "bg-rose-500",
+    amber: "bg-amber-500",
+    cyan: "bg-cyan-500",
   };
   return (
-    <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#16161a] p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+    <div className="relative overflow-hidden rounded-xl border border-sky-200/75 bg-white p-4 shadow-[0_6px_22px_-12px_rgba(2,132,199,0.14)]">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
           {label}
         </p>
-        <span className={`h-1.5 w-1.5 rounded-full ${accentMap[accent]}`} />
+        <span className={`h-2 w-2 rounded-full ${accentMap[accent]}`} />
       </div>
-      <p className="tabular-nums mt-2.5 text-2xl font-semibold tracking-tight text-white">
+      <p className="tabular-nums mt-2.5 text-2xl font-semibold tracking-tight text-slate-900">
         {value}
       </p>
       {sublabel && <p className="mt-1 text-xs text-slate-500">{sublabel}</p>}
@@ -129,10 +129,10 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-white/[0.06] pb-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-3 border-b border-sky-200/70 pb-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-xs text-slate-400 sm:text-sm">{subtitle}</p>}
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
+        {subtitle && <p className="mt-1 text-xs text-slate-600 sm:text-sm">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -149,9 +149,9 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#111114] p-10 text-center">
-      <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
-      <p className="mt-1 max-w-md text-xs text-slate-400">{description}</p>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-sky-300/80 bg-white/90 px-6 py-12 text-center shadow-sm">
+      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+      <p className="mt-1 max-w-md text-xs text-slate-500">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

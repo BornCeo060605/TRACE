@@ -53,7 +53,7 @@ export function ApprovalCenterPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs text-slate-900"
           >
             <option value="PENDING">Pending</option>
             <option value="EXECUTED">Executed</option>
@@ -64,7 +64,7 @@ export function ApprovalCenterPage() {
       />
 
       {execFeedback && (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-700">
           {execFeedback}
         </div>
       )}
@@ -81,16 +81,16 @@ export function ApprovalCenterPage() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <h3 className="text-base font-semibold text-white">
-                      {ar.agent_name} → <span className="font-mono text-cyan-300">{ar.tool_name}</span>
+                    <h3 className="text-base font-semibold text-slate-900">
+                      {ar.agent_name} → <span className="font-mono text-[#0284C7]">{ar.tool_name}</span>
                     </h3>
                     <RiskBadge risk={ar.risk_level} />
                     <StatusBadge status={ar.status} />
                   </div>
-                  <p className="mt-1 text-xs text-slate-400">
-                    Operation: <span className="text-slate-200">{ar.requested_operation}</span> •
-                    Target: <span className="font-mono text-slate-200">{ar.target_resource || "—"}</span> •
-                    Policy: <span className="text-blue-300">{ar.policy_id} v{ar.policy_version}</span>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Operation: <span className="text-slate-800">{ar.requested_operation}</span> •
+                    Target: <span className="font-mono text-slate-800">{ar.target_resource || "—"}</span> •
+                    Policy: <span className="text-[#0284C7]">{ar.policy_id} v{ar.policy_version}</span>
                   </p>
                 </div>
                 <span className="font-mono text-[11px] text-slate-500">
@@ -99,15 +99,15 @@ export function ApprovalCenterPage() {
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
-                <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                  <div className="font-semibold text-slate-400">Original User Task</div>
-                  <div className="mt-1 text-slate-200">{ar.original_user_task || "—"}</div>
-                  <div className="mt-2 font-semibold text-slate-400">Approval Trigger Reason</div>
-                  <div className="mt-1 text-amber-300">{ar.reason}</div>
+                <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                  <div className="font-semibold text-slate-500">Original User Task</div>
+                  <div className="mt-1 text-slate-800">{ar.original_user_task || "—"}</div>
+                  <div className="mt-2 font-semibold text-slate-500">Approval Trigger Reason</div>
+                  <div className="mt-1 text-amber-800">{ar.reason}</div>
                 </div>
-                <div className="rounded-lg border border-zinc-800 bg-[#111114] p-3">
-                  <div className="font-semibold text-slate-400">Exact Bound Arguments</div>
-                  <pre className="mt-1 overflow-x-auto font-mono text-[11px] text-cyan-200">
+                <div className="rounded-lg border border-sky-200/80 bg-white p-3">
+                  <div className="font-semibold text-slate-500">Exact Bound Arguments</div>
+                  <pre className="mt-1 overflow-x-auto font-mono text-[11px] text-[#0369A1]">
                     {JSON.stringify(ar.arguments, null, 2)}
                   </pre>
                 </div>
@@ -119,7 +119,7 @@ export function ApprovalCenterPage() {
                     value={comments[ar.id] || ""}
                     onChange={(e) => setComments((c) => ({ ...c, [ar.id]: e.target.value }))}
                     placeholder="Reviewer justification comment..."
-                    className="flex-1 rounded-lg border border-zinc-700 bg-[#111114] px-3 py-1.5 text-xs text-white"
+                    className="flex-1 rounded-lg border border-sky-200 bg-white px-3 py-1.5 text-xs text-slate-900"
                   />
                   <button
                     onClick={() =>

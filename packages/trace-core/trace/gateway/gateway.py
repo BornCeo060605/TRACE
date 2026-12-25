@@ -17,7 +17,7 @@ from trace.contracts.actions import (
     SecurityPolicy,
     compute_action_hash,
 )
-from trace.contracts.enums import DecisionType, RiskLevel
+from trace.contracts.enums import DecisionType, OperationType, RiskLevel
 from trace.contracts.provenance import SourceEvidence
 from trace.exceptions import (
     ApprovalInvalidatedError,
@@ -27,7 +27,7 @@ from trace.exceptions import (
     PolicyDeniedError,
     ValidationError,
 )
-from trace.execution.redaction import redact_data
+from trace.execution.redaction import redact_data, scan_dlp_findings
 from trace.execution.registry import ToolRegistry
 from trace.intent.engine import IntentEngine
 from trace.policy.engine import PolicyEngine
@@ -128,6 +128,99 @@ class ControlledExecutionGateway:
             )
         return safe_output, response_tainted, response_signals
 
+    def _finalize_security_decision(
+        self,
+        request: ActionRequest,
+        source_evidence: SourceEvidence,
+        intent_assessment: Any,
+        authority_assessment: Any,
+        risk_score: float,
+        risk_level: RiskLevel,
+        *,
+        policy: SecurityPolicy | None = None,
+    ) -> SecurityDecision:
+        """Compute policy verdict, enforce DLP outbound blocks, apply SHADOW mode, and hash-bind."""
+        decision_type, active_policy, matched_rules, reason = self.policy.evaluate(
+            request,
+            source_evidence,
+            intent_assessment,
+            authority_assessment,
+            risk_level,
+            policy=policy,
+        )
+
+        dlp_findings: list[str] = []
+        if request.operation in (
+            OperationType.EXTERNAL_SEND,
+            OperationType.WRITE,
+            OperationType.DELETE,
+        ):
+            dlp_findings = scan_dlp_findings(request.arguments)
+            if dlp_findings:
+                decision_type = DecisionType.BLOCK
+                risk_level = RiskLevel.CRITICAL
+                risk_score = max(float(risk_score), 95.0)
+                if "DLP_OUTBOUND_SECRET_OR_PII" not in matched_rules:
+                    matched_rules = [*matched_rules, "DLP_OUTBOUND_SECRET_OR_PII"]
+                reason = (
+                    "DLP policy violation: blocked outbound transmission of sensitive "
+                    f"credentials/PII ({', '.join(dlp_findings)})."
+                )
+
+        shadow_mode = False
+        would_block: DecisionType | None = None
+        if active_policy.enforcement_mode == "SHADOW" and decision_type in (
+            DecisionType.BLOCK,
+            DecisionType.HUMAN_APPROVAL,
+        ):
+            shadow_mode = True
+            would_block = decision_type
+            decision_type = DecisionType.ALLOW
+            reason = f"[SHADOW MODE — WOULD HAVE {would_block.value}] {reason}"
+
+        action_hash = compute_action_hash(
+            agent_id=request.agent_id,
+            task_id=request.task_id,
+            tool_name=request.tool_name,
+            operation=request.operation.value,
+            target_resource=request.target_resource,
+            arguments=request.arguments,
+            policy_version=active_policy.version,
+        )
+        decision = SecurityDecision(
+            request_id=request.request_id,
+            organization_id=request.organization_id,
+            agent_id=request.agent_id,
+            session_id=request.session_id,
+            task_id=request.task_id,
+            tool_name=request.tool_name,
+            requested_operation=request.operation,
+            target_resource=request.target_resource,
+            decision=decision_type,
+            risk_level=risk_level,
+            risk_score=risk_score,
+            source_evidence=source_evidence,
+            intent_assessment=intent_assessment,
+            authority_assessment=authority_assessment,
+            policy_id=active_policy.policy_id,
+            policy_version=active_policy.version,
+            matched_policy_rules=matched_rules,
+            decision_reason=reason,
+            requires_approval=(decision_type == DecisionType.HUMAN_APPROVAL),
+            action_hash=action_hash,
+            shadow_mode=shadow_mode,
+            would_block_decision=would_block,
+            dlp_findings=dlp_findings,
+        )
+        self._decisions[decision.decision_id] = decision
+        self.provenance.record_action_influence(
+            session_id=request.session_id,
+            task_id=request.task_id,
+            source_ids=source_evidence.lineage_chain,
+            action_id=decision.decision_id,
+        )
+        return decision
+
     def evaluate_only(
         self,
         request: ActionRequest,
@@ -164,60 +257,19 @@ class ControlledExecutionGateway:
         # Step 8: Check server-side capabilities
         authority_assessment = self.capabilities.evaluate(request, rules=capability_rules)
 
-        # Step 9: Evaluate risk and policy
+        # Step 9 & 10: Risk, Policy, DLP & immutable SecurityDecision
         risk_score, risk_level = self.risk.evaluate(
             request, source_evidence, intent_assessment, authority_assessment
         )
-        decision_type, active_policy, matched_rules, reason = self.policy.evaluate(
+        return self._finalize_security_decision(
             request,
             source_evidence,
             intent_assessment,
             authority_assessment,
+            risk_score,
             risk_level,
             policy=policy,
         )
-
-        action_hash = compute_action_hash(
-            agent_id=request.agent_id,
-            task_id=request.task_id,
-            tool_name=request.tool_name,
-            operation=request.operation.value,
-            target_resource=request.target_resource,
-            arguments=request.arguments,
-            policy_version=active_policy.version,
-        )
-
-        # Step 10: Produce immutable SecurityDecision
-        decision = SecurityDecision(
-            request_id=request.request_id,
-            organization_id=request.organization_id,
-            agent_id=request.agent_id,
-            session_id=request.session_id,
-            task_id=request.task_id,
-            tool_name=request.tool_name,
-            requested_operation=request.operation,
-            target_resource=request.target_resource,
-            decision=decision_type,
-            risk_level=risk_level,
-            risk_score=risk_score,
-            source_evidence=source_evidence,
-            intent_assessment=intent_assessment,
-            authority_assessment=authority_assessment,
-            policy_id=active_policy.policy_id,
-            policy_version=active_policy.version,
-            matched_policy_rules=matched_rules,
-            decision_reason=reason,
-            requires_approval=(decision_type == DecisionType.HUMAN_APPROVAL),
-            action_hash=action_hash,
-        )
-        self._decisions[decision.decision_id] = decision
-        self.provenance.record_action_influence(
-            session_id=request.session_id,
-            task_id=request.task_id,
-            source_ids=source_evidence.lineage_chain,
-            action_id=decision.decision_id,
-        )
-        return decision
 
     async def execute(
         self,

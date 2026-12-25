@@ -5,13 +5,15 @@ Important: Does NOT seed fabricated security events, invocations, or fake analyt
 
 from __future__ import annotations
 
+import logging
 from trace.policy.presets import (
     build_default_secure_policy,
     build_readonly_policy,
     build_strict_policy,
 )
 
-from app.core.security import hash_password
+from app.core.config import get_settings
+from app.core.security import hash_password, verify_password
 from app.db import (
     AttackScenarioModel,
     Membership,
@@ -510,19 +512,35 @@ async def ensure_seed_data(db: AsyncSession) -> Organization:
         db.add(org)
         await db.flush()
 
+    settings = get_settings()
+    admin_email = settings.admin_email.strip() or "admin@trace.sec"
+    admin_password = settings.admin_password.strip()
+
     admin = (
-        await db.execute(select(User).where(User.email == "admin@trace.sec"))
+        await db.execute(select(User).where(User.email == admin_email))
     ).scalar_one_or_none()
-    if admin is None:
-        admin = User(
-            email="admin@trace.sec",
-            full_name="TRACE Security Admin",
-            password_hash=hash_password("TraceAdmin!2026"),
-            is_active=True,
+    if admin_password:
+        if admin is None:
+            admin = User(
+                email=admin_email,
+                full_name="TRACE Security Admin",
+                password_hash=hash_password(admin_password),
+                is_active=True,
+            )
+            db.add(admin)
+            await db.flush()
+            db.add(Membership(organization_id=org.id, user_id=admin.id, role="admin"))
+        elif not verify_password(admin_password, admin.password_hash):
+            # Sync existing seeded admin password hash whenever TRACE_ADMIN_PASSWORD rotates
+            admin.password_hash = hash_password(admin_password)
+            admin.is_active = True
+    else:
+        logging.getLogger("trace.seed").warning(
+            "TRACE_ADMIN_PASSWORD is not set; skipping admin password provisioning/rotation."
         )
-        db.add(admin)
-        await db.flush()
-        db.add(Membership(organization_id=org.id, user_id=admin.id, role="admin"))
+        if admin is not None:
+            # Fail closed if no admin password is configured in environment
+            admin.is_active = False
 
     # Seed preset policies
     for builder in (build_default_secure_policy, build_strict_policy, build_readonly_policy):

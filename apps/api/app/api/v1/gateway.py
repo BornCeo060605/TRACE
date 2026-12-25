@@ -7,10 +7,11 @@ from trace import ActionRequest, IntentAnchor, OperationType, SourceClassificati
 from trace.provenance.engine import DEFAULT_TRUST_BY_CLASSIFICATION
 from typing import Any
 
+from app.core.security import decode_access_token
 from app.db import AgentTask, ProvenanceEdgeModel, SourceRecordModel, get_db
 from app.dependencies import authenticate_agent_or_user, verify_agent_in_org
 from app.services.gateway_service import evaluate_and_execute_db
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -189,9 +190,21 @@ async def register_source(
     ).model_dump(mode="json")
 
 
+def _optional_user_id_from_request(http_req: Request) -> str | None:
+    auth_header = http_req.headers.get("authorization", "")
+    if not auth_header.lower().startswith("bearer "):
+        return None
+    try:
+        claims = decode_access_token(auth_header.split(" ", 1)[1].strip())
+        return str(claims.get("sub")) if claims.get("sub") else None
+    except Exception:
+        return None
+
+
 @router.post("/authorize")
 async def authorize_action(
     payload: ActionRequest,
+    http_req: Request,
     auth_ctx: tuple[str, str | None] = Depends(authenticate_agent_or_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
@@ -200,13 +213,17 @@ async def authorize_action(
         raise HTTPException(status_code=403, detail="Agent credential cannot authorize another agent.")
     agent = await verify_agent_in_org(db, payload.agent_id, org_id)
     payload.organization_id = org_id
-    res = await evaluate_and_execute_db(db, agent, payload, execute_tool=False)
+    req_user_id = _optional_user_id_from_request(http_req) if auth_agent_id is None else None
+    res = await evaluate_and_execute_db(
+        db, agent, payload, execute_tool=False, requested_by_user_id=req_user_id
+    )
     return res.decision.model_dump(mode="json")
 
 
 @router.post("/gateway/execute")
 async def gateway_execute(
     payload: ActionRequest,
+    http_req: Request,
     auth_ctx: tuple[str, str | None] = Depends(authenticate_agent_or_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
@@ -215,5 +232,8 @@ async def gateway_execute(
         raise HTTPException(status_code=403, detail="Agent credential cannot execute as another agent.")
     agent = await verify_agent_in_org(db, payload.agent_id, org_id)
     payload.organization_id = org_id
-    res = await evaluate_and_execute_db(db, agent, payload, execute_tool=True)
+    req_user_id = _optional_user_id_from_request(http_req) if auth_agent_id is None else None
+    res = await evaluate_and_execute_db(
+        db, agent, payload, execute_tool=True, requested_by_user_id=req_user_id
+    )
     return res.model_dump(mode="json")

@@ -8,6 +8,76 @@ export interface UserInfo {
   organization_id: string;
   organization_name: string;
   role: string;
+  session_id?: string | null;
+  mfa_verified?: boolean;
+  mfa_enabled?: boolean;
+}
+
+export interface LoginResponse {
+  access_token?: string;
+  refresh_token?: string;
+  session_id?: string;
+  expires_in?: number;
+  mfa_required?: boolean;
+  mfa_challenge_token?: string;
+  mfa_methods?: string[];
+  user?: UserInfo;
+}
+
+export interface PublicSSOConnection {
+  id: string;
+  provider: string;
+  protocol: "oidc" | "saml2";
+  display_name: string;
+  organization_name: string;
+  organization_slug: string;
+  require_mfa: boolean;
+}
+
+export interface SSOConnectionItem {
+  id: string;
+  provider: string;
+  protocol: "oidc" | "saml2";
+  display_name: string;
+  enabled: boolean;
+  require_mfa: boolean;
+  auto_provision: boolean;
+  default_role: string;
+  issuer: string;
+  client_id: string;
+  has_client_secret: boolean;
+  authorization_endpoint: string;
+  token_endpoint: string;
+  jwks_uri: string;
+  allowed_domains: string[];
+  idp_entity_id: string;
+  idp_sso_url: string;
+  has_x509_cert: boolean;
+  sp_entity_id: string;
+}
+
+export interface SCIMTokenItem {
+  id: string;
+  name: string;
+  token_prefix: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
+export interface UserSessionItem {
+  id: string;
+  user_id: string;
+  email: string;
+  auth_method: string;
+  sso_provider: string | null;
+  mfa_verified: boolean;
+  is_current: boolean;
+  active: boolean;
+  revoked_at: string | null;
+  revoked_reason: string | null;
+  expires_at: string;
+  created_at: string;
 }
 
 export interface Agent {
@@ -57,6 +127,7 @@ export interface SecurityPolicy {
   is_builtin: boolean;
   active_version: string;
   default_effect: string;
+  enforcement_mode?: "ENFORCE" | "SHADOW";
   rules: Array<{
     rule_id: string;
     name: string;
@@ -70,9 +141,30 @@ export interface SecurityPolicy {
   versions: Array<{
     id: string;
     version: string;
+    enforcement_mode?: "ENFORCE" | "SHADOW";
     is_active: boolean;
     created_at: string;
   }>;
+}
+
+export interface OrgUserItem {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface VaultSecretItem {
+  id: string;
+  name: string;
+  provider: string;
+  description: string;
+  masked_preview: string;
+  created_by_user_id: string | null;
+  last_rotated_at: string | null;
+  created_at: string;
 }
 
 export interface CapabilityRule {

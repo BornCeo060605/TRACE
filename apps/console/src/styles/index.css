@@ -2,15 +2,17 @@
 
 @layer base {
   :root {
-    --trace-bg: #09090b;
-    --trace-surface: #111114;
-    --trace-card: #16161a;
-    --trace-border: rgba(255, 255, 255, 0.08);
+    --trace-bg: #f4f8ff;
+    --trace-surface: #ffffff;
+    --trace-card: #ffffff;
+    --trace-light-blue: #e0f2fe;
+    --trace-bright-blue: #0284c7;
+    --trace-border: rgba(14, 165, 233, 0.18);
   }
 
   body {
     background-color: var(--trace-bg);
-    color: #f4f4f5;
+    color: #0f172a;
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
@@ -28,12 +30,12 @@
 @keyframes traceLetterReveal {
   0% {
     opacity: 0;
-    transform: translate3d(0, 40px, -240px) rotateX(78deg) rotateY(-22deg) scale(0.8);
-    filter: blur(10px);
+    transform: translate3d(0, 36px, -220px) rotateX(72deg) rotateY(-18deg) scale(0.84);
+    filter: blur(8px);
   }
   62% {
     opacity: 1;
-    transform: translate3d(0, -4px, 18px) rotateX(-7deg) rotateY(4deg) scale(1.03);
+    transform: translate3d(0, -4px, 16px) rotateX(-6deg) rotateY(4deg) scale(1.03);
     filter: blur(0px);
   }
   100% {
@@ -46,7 +48,7 @@
 @keyframes traceFadeUp {
   0% {
     opacity: 0;
-    transform: translate3d(0, 16px, 0);
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
@@ -60,10 +62,10 @@
     opacity: 0;
   }
   30% {
-    opacity: 0.7;
+    opacity: 0.75;
   }
   70% {
-    opacity: 0.7;
+    opacity: 0.75;
   }
   100% {
     transform: translateX(260%) skewX(-20deg);
@@ -73,10 +75,25 @@
 
 @keyframes tracePulseRing {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.25);
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.28);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(59, 130, 246, 0);
+    box-shadow: 0 0 0 10px rgba(14, 165, 233, 0);
+  }
+}
+
+@keyframes traceFloat3D {
+  0%, 100% {
+    transform: translateY(0px) translateZ(20px);
+  }
+  50% {
+    transform: translateY(-9px) translateZ(34px);
+  }
+}
+
+@keyframes traceBeamDash {
+  to {
+    stroke-dashoffset: -36;
   }
 }
 
@@ -84,12 +101,12 @@
   opacity: 0;
   display: inline-block;
   transform-style: preserve-3d;
-  animation: traceLetterReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: traceLetterReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-trace-fade-up {
   opacity: 0;
-  animation: traceFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: traceFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-trace-sweep {
@@ -97,14 +114,23 @@
 }
 
 .animate-trace-pulse-ring {
-  animation: tracePulseRing 3s ease-in-out infinite;
+  animation: tracePulseRing 2.8s ease-in-out infinite;
+}
+
+.animate-trace-float {
+  animation: traceFloat3D 5.2s ease-in-out infinite;
+}
+
+.animate-trace-beam {
+  stroke-dasharray: 7 5;
+  animation: traceBeamDash 1.4s linear infinite;
 }
 
 .trace-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
-  background-size: 56px 56px;
+    linear-gradient(to right, rgba(2, 132, 199, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.06) 1px, transparent 1px);
+  background-size: 52px 52px;
 }
 
 ::-webkit-scrollbar {
@@ -112,12 +138,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #eff6ff;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.18);
+  background: rgba(2, 132, 199, 0.25);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.32);
+  background: rgba(2, 132, 199, 0.45);
 }

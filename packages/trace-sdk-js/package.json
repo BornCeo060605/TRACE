@@ -1,0 +1,22 @@
+{
+  "name": "@trace-sec/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript / JavaScript SDK for TRACE — Trust, Risk & Action Control Engine",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "keywords": ["ai-security", "prompt-injection", "trace", "agent-governance"],
+  "engines": {
+    "node": ">=18"
+  }
+}

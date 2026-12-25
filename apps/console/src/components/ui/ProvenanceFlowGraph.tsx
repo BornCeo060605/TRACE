@@ -12,12 +12,12 @@ interface FlowNode {
 }
 
 const TONE_CLASSES: Record<FlowNode["tone"], string> = {
-  trusted: "border-cyan-500/40 bg-cyan-500/10 text-cyan-200",
-  untrusted: "border-rose-500/45 bg-rose-500/10 text-rose-200",
-  check: "border-blue-500/40 bg-blue-500/10 text-blue-200",
-  allow: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
-  block: "border-rose-500/55 bg-rose-500/15 text-rose-200",
-  approval: "border-amber-500/45 bg-amber-500/12 text-amber-200",
+  trusted: "border-cyan-500/40 bg-sky-50 text-[#0369A1]",
+  untrusted: "border-rose-500/45 bg-rose-50 text-rose-700",
+  check: "border-blue-500/40 bg-sky-50 text-[#0369A1]",
+  allow: "border-emerald-500/40 bg-emerald-50 text-emerald-700",
+  block: "border-rose-500/55 bg-rose-100 text-rose-700",
+  approval: "border-amber-500/45 bg-amber-50 text-amber-800",
 };
 
 export function ProvenanceFlowGraph({
@@ -107,15 +107,15 @@ export function ProvenanceFlowGraph({
   const activeNode = nodes.find((n) => n.id === selectedId) || null;
 
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-[#09090b] p-3">
+    <div className="rounded-xl border border-sky-200/80 bg-[#F8FBFF] p-3">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <ShieldAlert className="h-3.5 w-3.5 text-blue-400" />
-          <span className="text-xs font-semibold text-white">Provenance Flow</span>
-          <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] text-cyan-300">
+          <ShieldAlert className="h-3.5 w-3.5 text-[#0284C7]" />
+          <span className="text-xs font-semibold text-slate-900">Provenance Flow</span>
+          <span className="rounded border border-cyan-500/30 bg-sky-50 px-1.5 py-0.5 text-[10px] text-[#0284C7]">
             Observed
           </span>
-          <span className="rounded border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-[10px] text-blue-300">
+          <span className="rounded border border-blue-500/30 bg-sky-50 px-1.5 py-0.5 text-[10px] text-[#0284C7]">
             Inferred Signal
           </span>
         </div>
@@ -149,7 +149,7 @@ export function ProvenanceFlowGraph({
                     )}
                   </span>
                 </div>
-                <div className="mt-1 truncate text-xs font-semibold text-white">{node.title}</div>
+                <div className="mt-1 truncate text-xs font-semibold text-slate-900">{node.title}</div>
                 <div className="mt-0.5 truncate text-[11px] opacity-85">{node.subtitle}</div>
               </div>
             </button>
@@ -158,12 +158,12 @@ export function ProvenanceFlowGraph({
       </div>
 
       {activeNode && (
-        <div className="mt-2.5 rounded-lg border border-white/[0.08] bg-[#09090b] p-3 text-[11px]">
+        <div className="mt-2.5 rounded-lg border border-sky-200/80 bg-[#F8FBFF] p-3 text-[11px]">
           <div className="mb-1.5 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-              <ShieldCheck className="h-3.5 w-3.5 text-cyan-400" />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#0EA5E9]" />
               {activeNode.title}
-              <span className="font-mono text-[10px] font-normal text-slate-400">
+              <span className="font-mono text-[10px] font-normal text-slate-500">
                 (
                 {activeNode.evidenceType === "observed_provenance"
                   ? "Observed Record"
@@ -174,13 +174,13 @@ export function ProvenanceFlowGraph({
             <button
               type="button"
               onClick={() => setSelectedId(null)}
-              className="rounded p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"
+              className="rounded p-0.5 text-slate-500 hover:bg-sky-100 hover:text-white"
               title="Collapse details"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
-          <pre className="max-h-36 overflow-auto font-mono text-[11px] text-slate-300">
+          <pre className="max-h-36 overflow-auto font-mono text-[11px] text-slate-700">
             {JSON.stringify(activeNode.details, null, 2)}
           </pre>
         </div>

@@ -29,10 +29,7 @@ The attack injection box appears on the right workspace **whenever you are in At
 
 1. Open `https://trace-security-platform.onrender.com` (or `http://localhost:8000`).
 2. On the 3D Orbital Landing Page, click **`Open TRACE Console`** (or **`Enter Homepage`**).
-3. Sign in with Demo Credentials:
-   - **Work Email:** `admin@trace.sec`
-   - **Password:** `TraceAdmin!2026`
-   - Click **`Launch Security Console`**.
+3. Sign in with the workspace admin account configured via environment variables (`TRACE_ADMIN_EMAIL` / `TRACE_ADMIN_PASSWORD`) and click **`Launch Security Console`**.
 4. Mention briefly on **`Overview`** (`/`): zero pre-faked agents are seeded — agents onboard with real `trace_sk_...` credentials (via **`Onboard Agent`** `/onboarding` 8-step wizard or 1-click **`Connect Agent`** in **`Agent Playground`**).
 
 ---

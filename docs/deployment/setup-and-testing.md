@@ -28,7 +28,7 @@ npm install
 npm run build
 npm run dev
 ```
-Open `http://localhost:5173`. Default local dev admin: `admin@trace.sec` / `TraceAdmin!2026`.
+Open `http://localhost:5173` (or `:8000`) and sign in with the `TRACE_ADMIN_EMAIL` and `TRACE_ADMIN_PASSWORD` configured in your `.env` file.
 
 ## 4. Docker Compose (PostgreSQL + Redis + API + Console)
 ```bash

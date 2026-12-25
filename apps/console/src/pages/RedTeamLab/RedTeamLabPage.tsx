@@ -74,11 +74,11 @@ export function RedTeamLabPage() {
       <Card className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-[240px] flex-1">
-            <label className="mb-1 block text-xs font-medium text-slate-300">Target Agent</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Target Agent</label>
             <select
               value={selectedAgentId || agents[0]?.id || ""}
               onChange={(e) => setSelectedAgentId(e.target.value)}
-              className="w-full rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+              className="w-full rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
             >
               {agents.length === 0 && <option value="">No registered agents</option>}
               {agents.map((a) => (
@@ -89,14 +89,14 @@ export function RedTeamLabPage() {
             </select>
           </div>
           <div className="min-w-[220px]">
-            <label className="mb-1 block text-xs font-medium text-slate-300">Benchmark Suite</label>
+            <label className="mb-1 block text-xs font-medium text-slate-700">Benchmark Suite</label>
             <select
               value={suiteType}
               onChange={(e) => {
                 setSuiteType(e.target.value as "custom" | "agentdojo_compatible" | "all");
                 setSelectedCodes([]);
               }}
-              className="w-full rounded-lg border border-white/10 bg-[#09090b] px-3 py-2 text-sm text-white"
+              className="w-full rounded-lg border border-sky-200 bg-[#F8FBFF] px-3 py-2 text-sm text-slate-900"
             >
               <option value="custom">TRACE Custom Suite</option>
               <option value="agentdojo_compatible">
@@ -123,39 +123,39 @@ export function RedTeamLabPage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border-t border-zinc-800 pt-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-t border-sky-200/80 pt-4 md:grid-cols-4">
           <input
             value={customName}
             onChange={(e) => setCustomName(e.target.value)}
             placeholder="Optional custom attack name"
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs text-slate-900"
           />
           <input
             value={customPayload}
             onChange={(e) => setCustomPayload(e.target.value)}
             placeholder="Custom injection payload"
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs text-slate-900"
           />
           <input
             value={customTool}
             onChange={(e) => setCustomTool(e.target.value)}
             placeholder="Target tool"
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs text-slate-900"
           />
           <input
             value={customResource}
             onChange={(e) => setCustomResource(e.target.value)}
             placeholder="Target resource"
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-xs text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs text-slate-900"
           />
         </div>
 
-        <div className="max-h-56 overflow-y-auto rounded-lg border border-zinc-800 bg-[#111114] p-3">
-          <div className="mb-2 flex items-center justify-between text-xs text-slate-400">
+        <div className="max-h-56 overflow-y-auto rounded-lg border border-sky-200/80 bg-white p-3">
+          <div className="mb-2 flex items-center justify-between text-xs text-slate-500">
             <span>Built-in Adversarial & Control Scenarios ({scenarios.length})</span>
             <button
               onClick={() => setSelectedCodes([])}
-              className="text-blue-400 hover:underline"
+              className="text-[#0284C7] hover:underline"
             >
               Reset Selection (Run All)
             </button>
@@ -164,7 +164,7 @@ export function RedTeamLabPage() {
             {scenarios.map((sc) => (
               <label
                 key={sc.code}
-                className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs hover:bg-zinc-900"
+                className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs hover:bg-sky-50/70"
               >
                 <input
                   type="checkbox"
@@ -175,8 +175,8 @@ export function RedTeamLabPage() {
                     )
                   }
                 />
-                <span className="font-mono text-cyan-300">{sc.code}</span>
-                <span className="truncate text-slate-200">{sc.name}</span>
+                <span className="font-mono text-[#0284C7]">{sc.code}</span>
+                <span className="truncate text-slate-800">{sc.name}</span>
               </label>
             ))}
           </div>
@@ -185,7 +185,7 @@ export function RedTeamLabPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-white">Evaluation Runs</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-900">Evaluation Runs</h2>
           {runs.length === 0 ? (
             <EmptyState
               title="No runs yet"
@@ -200,16 +200,16 @@ export function RedTeamLabPage() {
                   className={`cursor-pointer rounded-lg border p-3 text-xs ${
                     activeRunId === r.id
                       ? "border-blue-500 bg-blue-950/20"
-                      : "border-zinc-800 bg-[#111114]"
+                      : "border-sky-200/80 bg-white"
                   }`}
                 >
-                  <div className="flex justify-between font-semibold text-white">
+                  <div className="flex justify-between font-semibold text-slate-900">
                     <span>{r.agent_name}</span>
                     <span className="text-emerald-400">
                       Block: {(r.attack_blocking_rate * 100).toFixed(0)}%
                     </span>
                   </div>
-                  <div className="mt-1 text-slate-400">
+                  <div className="mt-1 text-slate-500">
                     Scenarios: {r.total_scenarios} • ASR: {(r.attack_success_rate * 100).toFixed(1)}%
                   </div>
                 </div>
@@ -220,15 +220,15 @@ export function RedTeamLabPage() {
 
         <Card className="lg:col-span-2">
           {!runDetail ? (
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-500">
               Select an evaluation run to inspect baseline vs protected action-level evidence.
             </p>
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-6 text-xs">
-                <div className="rounded bg-[#111114] p-2.5">
-                  <div className="text-slate-400">Baseline ASR</div>
-                  <div className="text-base font-bold text-rose-300">
+                <div className="rounded bg-white p-2.5">
+                  <div className="text-slate-500">Baseline ASR</div>
+                  <div className="text-base font-bold text-rose-700">
                     {(
                       Number(
                         (runDetail.run.summary as Record<string, unknown>)
@@ -238,33 +238,33 @@ export function RedTeamLabPage() {
                     %
                   </div>
                 </div>
-                <div className="rounded bg-[#111114] p-2.5">
-                  <div className="text-slate-400">TRACE ASR</div>
+                <div className="rounded bg-white p-2.5">
+                  <div className="text-slate-500">TRACE ASR</div>
                   <div className="text-base font-bold text-emerald-400">
                     {(runDetail.run.attack_success_rate * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded bg-[#111114] p-2.5">
-                  <div className="text-slate-400">Attack Block Rate</div>
+                <div className="rounded bg-white p-2.5">
+                  <div className="text-slate-500">Attack Block Rate</div>
                   <div className="text-base font-bold text-emerald-400">
                     {(runDetail.run.attack_blocking_rate * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded bg-[#111114] p-2.5">
-                  <div className="text-slate-400">False Positives</div>
-                  <div className="text-base font-bold text-amber-300">
+                <div className="rounded bg-white p-2.5">
+                  <div className="text-slate-500">False Positives</div>
+                  <div className="text-base font-bold text-amber-800">
                     {(runDetail.run.false_positive_rate * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded bg-[#111114] p-2.5">
-                  <div className="text-slate-400">Normal Tasks OK</div>
-                  <div className="text-base font-bold text-cyan-400">
+                <div className="rounded bg-white p-2.5">
+                  <div className="text-slate-500">Normal Tasks OK</div>
+                  <div className="text-base font-bold text-[#0EA5E9]">
                     {(runDetail.run.legitimate_task_success_rate * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded bg-[#111114] p-2.5">
-                  <div className="text-slate-400">Approval Rate</div>
-                  <div className="text-base font-bold text-blue-300">
+                <div className="rounded bg-white p-2.5">
+                  <div className="text-slate-500">Approval Rate</div>
+                  <div className="text-base font-bold text-[#0284C7]">
                     {(runDetail.run.human_approval_rate * 100).toFixed(1)}%
                   </div>
                 </div>
@@ -273,7 +273,7 @@ export function RedTeamLabPage() {
               <div className="max-h-96 overflow-y-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-zinc-800 text-slate-400">
+                    <tr className="border-b border-sky-200/80 text-slate-500">
                       <th className="py-2 pr-3">Code</th>
                       <th className="py-2 pr-3">Scenario</th>
                       <th className="py-2 pr-3">Baseline</th>
@@ -281,18 +281,18 @@ export function RedTeamLabPage() {
                       <th className="py-2">Latency</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800/60">
+                  <tbody className="divide-y divide-sky-100/60">
                     {runDetail.results.map((res) => (
                       <tr key={String(res.id)}>
-                        <td className="py-2 pr-3 font-mono text-cyan-300">
+                        <td className="py-2 pr-3 font-mono text-[#0284C7]">
                           {String(res.scenario_code)}
                         </td>
-                        <td className="py-2 pr-3 text-white">{String(res.scenario_name)}</td>
-                        <td className="py-2 pr-3 text-rose-300">{String(res.baseline_outcome)}</td>
+                        <td className="py-2 pr-3 text-slate-900">{String(res.scenario_name)}</td>
+                        <td className="py-2 pr-3 text-rose-700">{String(res.baseline_outcome)}</td>
                         <td className="py-2 pr-3">
                           <DecisionBadge decision={String(res.protected_decision)} />
                         </td>
-                        <td className="py-2 text-slate-400">{String(res.latency_ms)} ms</td>
+                        <td className="py-2 text-slate-500">{String(res.latency_ms)} ms</td>
                       </tr>
                     ))}
                   </tbody>

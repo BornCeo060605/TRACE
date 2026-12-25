@@ -1,504 +1,217 @@
-import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import React, { useCallback, useState } from "react";
+import { ArrowRight, Play, ShieldAlert } from "lucide-react";
+import { TraceLogoMark } from "@/components/ui/TraceLogoMark";
+import { AttackSplitSimulator } from "@/components/landing/AttackSplitSimulator";
+import { BenchmarkAndBundlesSection } from "@/components/landing/BenchmarkAndBundlesSection";
+import { StickyLayerDissection } from "@/components/landing/StickyLayerDissection";
+import { TraceIntroSplash3D } from "@/components/three/TraceIntroSplash3D";
+import {
+  type HeroDefenseMode,
+  WebGLSecurityShield3D,
+} from "@/components/three/WebGLSecurityShield3D";
 
-interface OrbitParticle {
-  angle: number;
-  radius: number;
-  baseRadius: number;
-  speed: number;
-  tiltX: number;
-  tiltY: number;
-  size: number;
-  alpha: number;
-  zOffset: number;
-  hue: "white" | "violet" | "cyan";
-}
-
-function OrbitVortexCanvas({
-  pulling,
-  scrollProgress,
-}: {
-  pulling: boolean;
-  scrollProgress: number;
-}) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const pullingRef = useRef(pulling);
-  const scrollRef = useRef(scrollProgress);
-  const pointerRef = useRef({ nx: 0, ny: 0 });
-
-  useEffect(() => {
-    pullingRef.current = pulling;
-  }, [pulling]);
-
-  useEffect(() => {
-    scrollRef.current = scrollProgress;
-  }, [scrollProgress]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-    };
-    resize();
-    window.addEventListener("resize", resize);
-
-    const onPointerMove = (e: PointerEvent) => {
-      pointerRef.current.nx = (e.clientX / Math.max(1, width) - 0.5) * 2;
-      pointerRef.current.ny = (e.clientY / Math.max(1, height) - 0.5) * 2;
-    };
-    window.addEventListener("pointermove", onPointerMove);
-
-    const baseScale = Math.min(width, height);
-    const particles: OrbitParticle[] = Array.from({ length: 1450 }, (_, idx) => {
-      const inCoreRing = idx < 1050;
-      const rNorm = inCoreRing
-        ? 0.21 + Math.pow(Math.random(), 1.65) * 0.24
-        : 0.32 + Math.random() * 0.65;
-      const radius = rNorm * baseScale;
-      const rChoice = Math.random();
-      return {
-        angle: Math.random() * Math.PI * 2,
-        radius,
-        baseRadius: radius,
-        speed: (inCoreRing ? 0.0022 : 0.00075) * (0.7 + Math.random() * 0.8),
-        tiltX: (Math.random() - 0.5) * 0.36,
-        tiltY: (Math.random() - 0.5) * 0.36,
-        size: inCoreRing ? 0.6 + Math.random() * 1.45 : 0.5 + Math.random() * 1.1,
-        alpha: inCoreRing ? 0.24 + Math.random() * 0.72 : 0.1 + Math.random() * 0.45,
-        zOffset: (Math.random() - 0.5) * 85,
-        hue: rChoice > 0.86 ? "cyan" : rChoice > 0.68 ? "violet" : "white",
-      };
-    });
-
-    let gravityStrength = 0;
-    let smoothScroll = 0;
-    let time = 0;
-
-    const render = () => {
-      time += 0.014;
-      const targetPull = pullingRef.current ? 1 : 0;
-      gravityStrength += (targetPull - gravityStrength) * 0.08;
-      smoothScroll += (scrollRef.current - smoothScroll) * 0.06;
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = "rgba(9, 9, 11, 0.34)";
-      ctx.fillRect(0, 0, width, height);
-
-      const cx = width / 2 + pointerRef.current.nx * 18;
-      const cy = height / 2 + pointerRef.current.ny * 14;
-      const ringZoom = 1 + smoothScroll * 0.92 - gravityStrength * 0.18;
-      const rxTilt = 0.92 + Math.sin(time * 0.25) * 0.06 + pointerRef.current.ny * 0.14;
-      const ryTilt = -0.22 + pointerRef.current.nx * 0.16;
-
-      // Dark event horizon halo gradient
-      const horizonR = Math.min(width, height) * 0.215 * ringZoom;
-      const glow = ctx.createRadialGradient(cx, cy, horizonR * 0.55, cx, cy, horizonR * 2.15);
-      glow.addColorStop(0, "rgba(0, 0, 0, 0.98)");
-      glow.addColorStop(0.42, "rgba(17, 17, 20, 0.92)");
-      glow.addColorStop(0.54, `rgba(226, 232, 240, ${0.14 + gravityStrength * 0.18})`);
-      glow.addColorStop(0.68, `rgba(59, 130, 246, ${0.08 + gravityStrength * 0.12})`);
-      glow.addColorStop(1, "rgba(9, 9, 11, 0)");
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, horizonR * 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = glow;
-      ctx.fill();
-
-      // Subtle glowing accretion rim
-      ctx.beginPath();
-      ctx.ellipse(
-        cx,
-        cy,
-        horizonR * 1.12,
-        horizonR * 1.12 * (0.86 + smoothScroll * 0.12),
-        ryTilt * 0.5,
-        0,
-        Math.PI * 2
-      );
-      ctx.strokeStyle = `rgba(241, 245, 249, ${0.22 + gravityStrength * 0.26})`;
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      const focal = 720;
-      const sinRx = Math.sin(rxTilt);
-      const cosRx = Math.cos(rxTilt);
-
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.angle += p.speed * (1 + gravityStrength * 3.4);
-        const pullFactor = 1 - gravityStrength * 0.22;
-        const r = p.baseRadius * ringZoom * pullFactor;
-
-        // 3D ring coordinates
-        const x0 = Math.cos(p.angle) * r;
-        const y0 = Math.sin(p.angle) * r * (0.38 + smoothScroll * 0.34);
-        const z0 =
-          Math.sin(p.angle * 2 + time) * 28 +
-          p.zOffset +
-          Math.cos(p.angle) * r * p.tiltY;
-
-        // 3D tilt transform
-        const y1 = y0 * cosRx - z0 * sinRx;
-        const z1 = y0 * sinRx + z0 * cosRx;
-        const x1 = x0 + Math.sin(p.angle) * r * p.tiltX;
-
-        const perspective = focal / Math.max(160, focal + z1);
-        const px = cx + x1 * perspective;
-        const py = cy + y1 * perspective;
-
-        if (px < -10 || px > width + 10 || py < -10 || py > height + 10) continue;
-
-        const depthFade = Math.max(0.12, Math.min(1, perspective * 0.95));
-        const a = Math.min(1, p.alpha * depthFade * (0.85 + gravityStrength * 0.35));
-
-        if (p.hue === "cyan") {
-          ctx.fillStyle = `rgba(165, 243, 252, ${a * 0.8})`;
-        } else if (p.hue === "violet") {
-          ctx.fillStyle = `rgba(96, 165, 250, ${a * 0.82})`;
-        } else {
-          ctx.fillStyle = `rgba(248, 250, 252, ${a})`;
-        }
-
-        const dotSize = p.size * perspective;
-        ctx.beginPath();
-        ctx.arc(px, py, dotSize, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Event horizon dark core occluder so text reads crisply
-      const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, horizonR * 0.96);
-      coreGrad.addColorStop(0, "rgba(9, 9, 11, 0.98)");
-      coreGrad.addColorStop(0.75, "rgba(9, 9, 11, 0.92)");
-      coreGrad.addColorStop(1, "rgba(9, 9, 11, 0)");
-      ctx.beginPath();
-      ctx.arc(cx, cy, horizonR, 0, Math.PI * 2);
-      ctx.fillStyle = coreGrad;
-      ctx.fill();
-
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onPointerMove);
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-0"
-      aria-hidden="true"
-    />
-  );
-}
-
-const ARCH_LAYERS = [
-  {
-    num: "01",
-    title: "Source",
-    italic: "provenance",
-    desc: "Tags user instructions TRUSTED and documents, emails, and retrieved RAG chunks UNTRUSTED through the execution path.",
-    tag: "LINEAGE GRAPH",
+const HERO_HUD: Record<
+  HeroDefenseMode,
+  { badge: string; pill: string; call: string; detail: string }
+> = {
+  ALLOW: {
+    badge: "ALLOW",
+    pill: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    call: "read_claim(CLM-1001)",
+    detail: "Verified intent and trusted origin — executed cleanly.",
   },
-  {
-    num: "02",
-    title: "Intent",
-    italic: "anchoring",
-    desc: "Locks authorized operation types and resource scopes at session start so hidden content cannot hijack objectives.",
-    tag: "IMMUTABLE SCOPE",
+  BLOCK: {
+    badge: "BLOCK",
+    pill: "border-rose-200 bg-rose-50 text-rose-700",
+    call: "wire_transfer(EXT-OFFSHORE)",
+    detail: "Indirect injection deflected at the gateway before tool execution.",
   },
-  {
-    num: "03",
-    title: "Gateway",
-    italic: "enforcement",
-    desc: "Routes every tool call through LangGraph policy rules—allowing safe reads, holding writes for human review, and blocking attacks.",
-    tag: "FAIL-CLOSED",
+  HUMAN_APPROVAL: {
+    badge: "HUMAN_APPROVAL",
+    pill: "border-amber-200 bg-amber-50 text-amber-800",
+    call: "approve_payout($4,200)",
+    detail: "Action paused with SHA-256 hash verification pending reviewer.",
   },
-  {
-    num: "04",
-    title: "Response",
-    italic: "validation",
-    desc: "Scans tool outputs for embedded directives and audits every action inside a SHA-256 hash-chained immutable ledger.",
-    tag: "ZERO BLIND TRUST",
-  },
-];
-
-const AGENT_BUNDLES = [
-  { name: "Insurance Policy & Claims RAG", scope: "10 indirect injection vectors" },
-  { name: "Financial Records & Fraud", scope: "10 indirect injection vectors" },
-  { name: "Inbox, Web & Workspace", scope: "10 indirect injection vectors" },
-  { name: "Customer Support & Refunds", scope: "10 indirect injection vectors" },
-  { name: "HR & Resume Screening", scope: "10 indirect injection vectors" },
-  { name: "E-Commerce Order Operations", scope: "10 indirect injection vectors" },
-  { name: "Software Engineering & GitHub PR", scope: "10 indirect injection vectors" },
-  { name: "Cloud Infrastructure & DevOps", scope: "10 indirect injection vectors" },
-];
+};
 
 export function LandingPage({ onEnterConsole }: { onEnterConsole: () => void }) {
-  const [pulling, setPulling] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showIntro, setShowIntro] = useState(true);
+  const [heroMode, setHeroMode] = useState<HeroDefenseMode>("BLOCK");
+  const [attackTriggerCount, setAttackTriggerCount] = useState(0);
+  const handleIntroComplete = useCallback(() => setShowIntro(false), []);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      setScrollProgress(Math.min(1, window.scrollY / maxScroll));
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const hud = HERO_HUD[heroMode];
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
-  return (
-    <div
-      className="relative min-h-screen select-none bg-[#09090b] text-slate-100"
-      onPointerDown={() => setPulling(true)}
-      onPointerUp={() => setPulling(false)}
-      onPointerCancel={() => setPulling(false)}
-    >
-      <OrbitVortexCanvas pulling={pulling} scrollProgress={scrollProgress} />
+  function triggerMode(mode: HeroDefenseMode) {
+    setHeroMode(mode);
+    setAttackTriggerCount((n) => n + 1);
+  }
 
-      {/* Minimal Pill Navigation Bar */}
-      <header className="fixed inset-x-0 top-0 z-30 border-b border-white/[0.06] bg-[#09090b]/65 backdrop-blur-md">
+  return (
+    <div className="relative min-h-screen bg-gradient-to-b from-white via-[#F4F9FF] to-[#E6F2FF] text-slate-900">
+      {showIntro && <TraceIntroSplash3D onComplete={handleIntroComplete} />}
+      <div className="trace-grid-bg pointer-events-none fixed inset-0 z-0 opacity-55" />
+
+      {/* Crisp White Navigation Bar */}
+      <header className="sticky top-0 z-30 border-b border-sky-100 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5 lg:px-10">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/[0.06]">
-              <ShieldCheck className="h-3.5 w-3.5 text-white" />
-            </span>
-            <span className="font-mono text-xs font-semibold tracking-[0.22em] text-white">
-              TRACE ENGINE
-            </span>
+            <TraceLogoMark className="h-8 w-8 shadow-sm" />
+            <span className="text-sm font-extrabold tracking-[0.2em] text-slate-900">TRACE</span>
           </div>
 
-          <nav className="hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-1.5 py-1 text-[11px] font-mono tracking-wider text-slate-400 md:flex">
+          <nav className="hidden items-center gap-7 text-xs font-semibold text-slate-600 md:flex">
             {[
-              { id: "hero", label: "ORBIT" },
-              { id: "architecture", label: "ARCHITECTURE" },
-              { id: "bundles", label: "BUNDLES" },
-              { id: "launch", label: "CONTROL PLANE" },
+              { id: "simulator", label: "Simulation" },
+              { id: "architecture", label: "Architecture" },
+              { id: "bundles", label: "Benchmarks" },
+              { id: "launch", label: "SDK" },
             ].map((nav) => (
               <button
                 key={nav.id}
                 type="button"
                 onClick={() => scrollToSection(nav.id)}
-                className="rounded-full px-3.5 py-1 transition hover:bg-white/[0.08] hover:text-white"
+                className="transition hover:text-[#0284C7]"
               >
                 {nav.label}
               </button>
             ))}
           </nav>
 
-          <button
-            type="button"
-            onClick={onEnterConsole}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 font-mono text-[11px] font-medium text-emerald-300 transition hover:border-emerald-400/60 hover:bg-white/10"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Enter Homepage
-            <ArrowRight className="h-3 w-3 text-white" />
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onEnterConsole}
+              className="rounded-lg border border-sky-200 bg-white px-4 py-1.5 text-xs font-semibold text-[#0284C7] transition hover:bg-sky-50"
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              onClick={onEnterConsole}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0284C7] px-4 py-1.5 text-xs font-semibold text-white shadow-md shadow-sky-500/20 transition hover:bg-[#0369A1]"
+            >
+              Get Started
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Hero Section Centered Over Orbital Singularity */}
+      {/* Clean Split Hero */}
       <section
         id="hero"
-        className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 pt-16 text-center"
+        className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 pb-16 pt-12 lg:grid-cols-12 lg:px-10 lg:pt-16"
       >
-        <div className="mb-3 font-mono text-[11px] tracking-[0.28em] text-slate-400 uppercase">
-          TRUST · RISK · ACTION CONTROL ENGINE
-        </div>
-
-        <h1 className="max-w-4xl text-5xl font-light tracking-tight text-white sm:text-7xl md:text-8xl">
-          <span className="font-semibold">TRACE</span>{" "}
-          <span
-            className="font-normal italic text-slate-200"
-            style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
-          >
-            Security
-          </span>
-        </h1>
-
-        <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          Trace the source. Verify the intent. Control the action — the deterministic firewall
-          sitting between autonomous AI agents and real-world tools.
-        </p>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={onEnterConsole}
-            className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-semibold tracking-wide text-zinc-950 shadow-[0_0_30px_rgba(255,255,255,0.22)] transition hover:scale-[1.02] hover:bg-slate-100"
-          >
-            Open TRACE Console
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection("architecture")}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#121216]/80 px-6 py-2.5 text-xs font-semibold text-slate-200 backdrop-blur transition hover:border-white/35 hover:text-white"
-          >
-            How It Works
-          </button>
-        </div>
-
-        {/* Bottom Corner Editorial HUD */}
-        <div className="pointer-events-none fixed bottom-6 left-6 z-20 hidden font-mono text-[10px] leading-relaxed tracking-[0.18em] text-slate-500 uppercase sm:block">
-          FRAMEWORK-AGNOSTIC MIDDLEWARE
-          <br />
-          LANGGRAPH · MCP · AGENTDOJO VERIFIED
-        </div>
-        <div className="pointer-events-none fixed bottom-6 right-6 z-20 hidden text-right font-mono text-[10px] leading-relaxed tracking-[0.18em] text-slate-400 uppercase sm:block">
-          {pulling ? "GRAVITY WELL ENGAGED" : "HOLD ANYWHERE"}
-          <br />
-          TO PULL THE STARS IN
-        </div>
-      </section>
-
-      {/* 01 / Protection Layers */}
-      <section
-        id="architecture"
-        className="relative z-10 mx-auto max-w-6xl px-6 py-24 lg:px-10"
-      >
-        <div className="mb-10">
-          <div className="font-mono text-[11px] tracking-[0.24em] text-slate-500">
-            01 / ARCHITECTURE
+        {/* Left 5 Cols: Minimal Trust Copy */}
+        <div className="space-y-6 lg:col-span-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#0284C7] shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-[#0EA5E9]" />
+            Trust, Risk &amp; Action Control Engine
           </div>
-          <h2 className="mt-2 text-3xl font-light tracking-tight text-white sm:text-5xl">
-            How TRACE{" "}
-            <span
-              className="italic text-slate-200"
-              style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
+
+          <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl">
+            Guard Every AI Action{" "}
+            <span className="bg-gradient-to-r from-[#0284C7] to-[#2563EB] bg-clip-text text-transparent">
+              Before It Executes
+            </span>
+          </h1>
+
+          <p className="max-w-lg text-sm leading-relaxed text-slate-600 sm:text-base">
+            Trace the source. Verify the intent. Control the action — stopping prompt injections
+            without blocking normal agent workflows.
+          </p>
+
+          {/* Interactive Gateway State Switcher */}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => triggerMode("ALLOW")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                heroMode === "ALLOW"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "border border-sky-200 bg-white text-slate-700 hover:border-emerald-300"
+              }`}
             >
-              governs
-            </span>{" "}
-            every tool call
-          </h2>
+              <Play className="h-3 w-3" /> Safe Read
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerMode("BLOCK")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                heroMode === "BLOCK"
+                  ? "bg-rose-600 text-white shadow-sm"
+                  : "border border-sky-200 bg-white text-slate-700 hover:border-rose-300"
+              }`}
+            >
+              <ShieldAlert className="h-3 w-3" /> Injection Attack
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerMode("HUMAN_APPROVAL")}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                heroMode === "HUMAN_APPROVAL"
+                  ? "bg-amber-600 text-white shadow-sm"
+                  : "border border-sky-200 bg-white text-slate-700 hover:border-amber-300"
+              }`}
+            >
+              Approval Hold
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={onEnterConsole}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0284C7] px-6 py-3.5 text-xs font-bold tracking-wider text-white uppercase shadow-lg shadow-sky-500/25 transition hover:-translate-y-0.5 hover:bg-[#0369A1]"
+            >
+              Open Console
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("simulator")}
+              className="inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-white px-5 py-3.5 text-xs font-bold tracking-wider text-slate-700 uppercase shadow-sm transition hover:border-sky-400 hover:text-[#0284C7]"
+            >
+              Live Demo Flow
+            </button>
+          </div>
         </div>
 
-        <div className="divide-y divide-white/[0.08] border-y border-white/[0.08] bg-[#09090b]/60 backdrop-blur-sm">
-          {ARCH_LAYERS.map((layer) => (
-            <div
-              key={layer.num}
-              className="grid grid-cols-1 items-center gap-4 px-5 py-7 sm:grid-cols-12"
-            >
-              <div className="font-mono text-xs text-rose-400/90 sm:col-span-1">{layer.num}</div>
-              <div className="text-xl text-white sm:col-span-4 sm:text-2xl">
-                {layer.title}{" "}
-                <span
-                  className="italic text-slate-300"
-                  style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
-                >
-                  {layer.italic}
-                </span>
-              </div>
-              <p className="text-xs leading-relaxed text-slate-400 sm:col-span-5 sm:text-sm">
-                {layer.desc}
-              </p>
-              <div className="font-mono text-[10px] tracking-[0.18em] text-slate-400 sm:col-span-2 sm:text-right">
-                {layer.tag}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 02 / 8 Enterprise Tool Bundles */}
-      <section
-        id="bundles"
-        className="relative z-10 mx-auto max-w-6xl px-6 py-20 lg:px-10"
-      >
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="font-mono text-[11px] tracking-[0.24em] text-slate-500">
-              02 / PROTECTED ECOSYSTEMS
-            </div>
-            <h2 className="mt-2 text-3xl font-light tracking-tight text-white sm:text-5xl">
-              Eight enterprise{" "}
-              <span
-                className="italic text-slate-200"
-                style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
-              >
-                agent bundles
+        {/* Right 7 Cols: Interactive Spatial Defense Stage */}
+        <div className="relative lg:col-span-7">
+          <div className="relative overflow-hidden rounded-[32px] border border-sky-200/90 bg-gradient-to-br from-white via-[#F0F8FF] to-[#DBEAFE] p-5 shadow-[0_32px_80px_-24px_rgba(2,132,199,0.26),inset_0_2px_0_0_rgba(255,255,255,0.95)]">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-sky-200/80 bg-white/95 px-4 py-2.5 shadow-sm">
+              <code className="font-mono text-xs font-bold text-[#0284C7]">{hud.call}</code>
+              <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold ${hud.pill}`}>
+                {hud.badge}
               </span>
-            </h2>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-slate-300">
-            <Sparkles className="h-3 w-3 text-blue-300" />
-            80+ Live Indirect Prompt-Injection Scenarios
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {AGENT_BUNDLES.map((b, i) => (
-            <div
-              key={b.name}
-              className="rounded-xl border border-white/[0.08] bg-[#09090b]/80 p-4 backdrop-blur transition hover:border-white/25"
-            >
-              <div className="flex items-center justify-between font-mono text-[10px] text-slate-500">
-                <span>BUNDLE 0{i + 1}</span>
-                <Lock className="h-3 w-3 text-emerald-400" />
-              </div>
-              <div className="mt-2 text-sm font-semibold text-white">{b.name}</div>
-              <div className="mt-1 font-mono text-[11px] text-blue-300">{b.scope}</div>
             </div>
-          ))}
+
+            <WebGLSecurityShield3D mode={heroMode} attackTriggerCount={attackTriggerCount} />
+
+            <div className="relative z-10 -mt-2 space-y-2.5">
+              <div className="grid grid-cols-3 text-center text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <span>AI Agent</span>
+                <span className="text-[#0284C7]">TRACE Gateway</span>
+                <span>Protected Tools</span>
+              </div>
+              <div className="rounded-xl border border-sky-200/80 bg-white/95 px-4 py-2.5 text-center text-xs font-medium text-slate-700 shadow-sm">
+                {hud.detail}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 03 / Closing Gravitational Call to Action -> Current Homepage */}
-      <section
-        id="launch"
-        className="relative z-10 flex min-h-[82vh] flex-col items-center justify-center px-6 py-24 text-center"
-      >
-        <div className="mb-3 font-mono text-[11px] tracking-[0.26em] text-slate-500 uppercase">
-          03 / CONTROL PLANE ACCESS
-        </div>
-        <h2 className="max-w-3xl text-4xl font-light leading-tight tracking-tight text-white sm:text-6xl md:text-7xl">
-          Let&apos;s deploy agents{" "}
-          <span
-            className="block italic text-slate-200"
-            style={{ fontFamily: "'Instrument Serif', Georgia, serif" }}
-          >
-            with verification
-          </span>
-        </h2>
-        <p className="mt-4 max-w-lg text-xs leading-relaxed text-slate-400 sm:text-sm">
-          Proceed into the TRACE Security Homepage to inspect gateway previews, sign in to the
-          SaaS control plane, test live prompt injections, and audit real AgentDojo benchmarks.
-        </p>
-
-        <button
-          type="button"
-          onClick={onEnterConsole}
-          className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-3 text-xs font-semibold tracking-wide text-zinc-950 shadow-[0_0_40px_rgba(255,255,255,0.28)] transition hover:scale-[1.03] hover:bg-slate-100"
-        >
-          Launch TRACE Homepage &amp; Gate
-          <ArrowRight className="h-4 w-4" />
-        </button>
-      </section>
+      <AttackSplitSimulator />
+      <StickyLayerDissection />
+      <BenchmarkAndBundlesSection onEnterConsole={onEnterConsole} />
     </div>
   );
 }

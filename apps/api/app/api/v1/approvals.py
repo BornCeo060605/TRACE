@@ -6,13 +6,14 @@ from datetime import UTC, datetime
 from trace import ActionRequest, OperationType
 from trace.contracts.actions import compute_action_hash
 
-from app.db import Agent, ApprovalEvent, ApprovalRequestModel, get_db
+from app.core.config import get_settings
+from app.db import Agent, ApprovalEvent, ApprovalRequestModel, Membership, get_db
 from app.dependencies import CurrentUser, get_current_user, require_roles
 from app.services.event_bus import event_bus
 from app.services.gateway_service import append_db_audit_event, evaluate_and_execute_db
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter(prefix="/approvals", tags=["approvals"])
@@ -89,6 +90,24 @@ async def approve_request(
             status_code=409,
             detail=f"Approval request is already '{ar.status}' and cannot be approved again.",
         )
+
+    settings = get_settings()
+    source_meta = ar.source_evidence_json or {}
+    requested_by = source_meta.get("requested_by_user_id")
+    if settings.enforce_two_person_approval and requested_by and requested_by == current_user.user_id:
+        reviewer_count = (
+            await db.execute(
+                select(func.count(Membership.id)).where(
+                    Membership.organization_id == current_user.organization_id,
+                    Membership.role.in_(("admin", "security_analyst", "approver")),
+                )
+            )
+        ).scalar_one()
+        if reviewer_count > 1 or source_meta.get("strict_two_person"):
+            raise HTTPException(
+                status_code=403,
+                detail="Separation of duties violation: another authorized reviewer must approve actions you initiated.",
+            )
 
     # Verify action hash integrity before executing
     recomputed_hash = compute_action_hash(

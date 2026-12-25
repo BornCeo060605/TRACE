@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 from pathlib import Path
 from typing import Any
 
@@ -12,10 +13,11 @@ from trace_integrations import LLMCompletion, LLMConfig, LLMToolCall
 
 
 @pytest.fixture
-async def pg_client(tmp_path: Path):
+async def pg_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     db_file = tmp_path / "pg_test.db"
-    os.environ["TRACE_DATABASE_URL"] = f"sqlite+aiosqlite:///{db_file.as_posix()}"
-    os.environ["TRACE_DATABASE_SYNC_URL"] = f"sqlite:///{db_file.as_posix()}"
+    monkeypatch.setenv("TRACE_DATABASE_URL", f"sqlite+aiosqlite:///{db_file.as_posix()}")
+    monkeypatch.setenv("TRACE_DATABASE_SYNC_URL", f"sqlite:///{db_file.as_posix()}")
+    monkeypatch.setenv("TRACE_ADMIN_PASSWORD", secrets.token_urlsafe(24))
 
     from app.core.config import get_settings
     from app.db import Base, get_engine, get_session_factory, reset_db_engine
@@ -86,7 +88,7 @@ async def test_playground_connect_one_agent_and_persist_live_attack(
 ) -> None:
     login = await pg_client.post(
         "/auth/login",
-        json={"email": "admin@trace.sec", "password": "TraceAdmin!2026"},
+        json={"email": "admin@trace.sec", "password": os.environ["TRACE_ADMIN_PASSWORD"]},
     )
     assert login.status_code == 200
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}

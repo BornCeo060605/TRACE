@@ -74,7 +74,7 @@ export function AgentRegistryPage() {
                 type="button"
                 onClick={() => resetAll.mutate()}
                 disabled={resetAll.isPending}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/20 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 {resetAll.isPending ? "Clearing..." : "Clear Connected Agents"}
@@ -96,12 +96,12 @@ export function AgentRegistryPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search agent name..."
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
           />
           <select
             value={framework}
             onChange={(e) => setFramework(e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
           >
             <option value="">All Frameworks</option>
             <option value="langgraph">LangGraph / LangChain</option>
@@ -116,7 +116,7 @@ export function AgentRegistryPage() {
           <select
             value={environment}
             onChange={(e) => setEnvironment(e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-[#111114] px-3 py-2 text-sm text-white"
+            className="rounded-lg border border-sky-200 bg-white px-3 py-2 text-sm text-slate-900"
           >
             <option value="">All Environments</option>
             <option value="development">Development</option>
@@ -149,30 +149,30 @@ export function AgentRegistryPage() {
                 className={`cursor-pointer rounded-xl border p-4 transition ${
                   selectedAgentId === ag.id
                     ? "border-blue-500 bg-blue-950/20"
-                    : "border-zinc-800 bg-[#16161a] hover:border-zinc-700"
+                    : "border-sky-200/80 bg-white hover:border-sky-200"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-semibold text-white">{ag.name}</h3>
-                    <p className="text-xs text-slate-400">
+                    <h3 className="text-base font-semibold text-slate-900">{ag.name}</h3>
+                    <p className="text-xs text-slate-500">
                       {ag.framework} • {ag.integration_method} • Owner: {ag.owner}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-zinc-800 px-2 py-0.5 text-xs text-slate-300">
+                    <span className="rounded bg-sky-100/70 px-2 py-0.5 text-xs text-slate-700">
                       {ag.environment}
                     </span>
                     <StatusBadge status={ag.status} />
                   </div>
                 </div>
-                <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
+                <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
                   <span>Security Coverage: {ag.security_coverage_pct}%</span>
                   <div className="flex items-center gap-3">
                     {ag.status === "onboarding" && (
                       <Link
                         to={`/onboarding?agentId=${ag.id}`}
-                        className="font-medium text-blue-400 hover:underline"
+                        className="font-medium text-[#0284C7] hover:underline"
                         onClick={(e) => e.stopPropagation()}
                       >
                         Resume Onboarding (Step {ag.onboarding_step}/8) →
@@ -186,11 +186,11 @@ export function AgentRegistryPage() {
 
           <Card>
             {!detail ? (
-              <p className="text-sm text-slate-400">Select an agent to inspect details, credentials, and connected tools.</p>
+              <p className="text-sm text-slate-500">Select an agent to inspect details, credentials, and connected tools.</p>
             ) : (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-semibold text-white">
+                  <h3 className="text-base font-semibold text-slate-900">
                     {(detail.agent as Agent).name}
                   </h3>
                   <div className="flex items-center gap-2">
@@ -202,42 +202,42 @@ export function AgentRegistryPage() {
                           status: ag.status === "active" ? "suspended" : "active",
                         });
                       }}
-                      className="rounded border border-zinc-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-zinc-800"
+                      className="rounded border border-sky-200 px-2.5 py-1 text-xs text-slate-800 hover:bg-sky-100/70"
                     >
                       {(detail.agent as Agent).status === "active" ? "Suspend" : "Activate"}
                     </button>
                     <button
                       onClick={() => removeAgent.mutate((detail.agent as Agent).id)}
                       disabled={removeAgent.isPending}
-                      className="inline-flex items-center gap-1 rounded border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-200 hover:bg-rose-500/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 rounded border border-rose-500/35 bg-rose-50 px-2.5 py-1 text-xs text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                     >
                       <Trash2 className="h-3 w-3" />
                       Remove
                     </button>
                   </div>
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500">
                   Policy:{" "}
-                  <span className="text-cyan-300">
+                  <span className="text-[#0284C7]">
                     {(detail.policy as { name: string } | null)?.name || "Unassigned"}
                   </span>
                   <br />
-                  Capabilities: <span className="text-white">{String(detail.capability_count)}</span>
+                  Capabilities: <span className="text-slate-900">{String(detail.capability_count)}</span>
                 </div>
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase text-slate-400">
+                    <span className="text-xs font-semibold uppercase text-slate-500">
                       Integration Credentials
                     </span>
                     <button
                       onClick={() => rotateKey.mutate((detail.agent as Agent).id)}
-                      className="inline-flex items-center gap-1 text-xs text-blue-400 hover:underline"
+                      className="inline-flex items-center gap-1 text-xs text-[#0284C7] hover:underline"
                     >
                       <RefreshCw className="h-3 w-3" /> Rotate Key
                     </button>
                   </div>
                   {newKeyBanner && (
-                    <div className="mb-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-[11px] text-amber-200">
+                    <div className="mb-2 rounded border border-amber-500/40 bg-amber-50 p-2 text-[11px] text-amber-800">
                       <KeyRound className="mb-1 inline h-3 w-3" /> Save once:{" "}
                       <code className="break-all font-mono">{newKeyBanner}</code>
                     </div>
@@ -246,9 +246,9 @@ export function AgentRegistryPage() {
                     {((detail.credentials as Array<Record<string, unknown>>) || []).map((c) => (
                       <div
                         key={String(c.id)}
-                        className="flex items-center justify-between rounded border border-zinc-800 bg-[#111114] px-2.5 py-1.5 text-xs"
+                        className="flex items-center justify-between rounded border border-sky-200/80 bg-white px-2.5 py-1.5 text-xs"
                       >
-                        <span className="font-mono text-slate-300">{String(c.key_prefix)}...</span>
+                        <span className="font-mono text-slate-700">{String(c.key_prefix)}...</span>
                         <span className={c.revoked_at ? "text-rose-400" : "text-emerald-400"}>
                           {c.revoked_at ? "revoked" : "active"}
                         </span>
@@ -257,16 +257,16 @@ export function AgentRegistryPage() {
                   </div>
                 </div>
                 <div>
-                  <span className="text-xs font-semibold uppercase text-slate-400">
+                  <span className="text-xs font-semibold uppercase text-slate-500">
                     Connected Tools
                   </span>
                   <div className="mt-1.5 space-y-1">
                     {((detail.tools as Array<Record<string, unknown>>) || []).map((t) => (
                       <div
                         key={String(t.id)}
-                        className="flex items-center justify-between rounded border border-zinc-800 bg-[#111114] px-2.5 py-1.5 text-xs"
+                        className="flex items-center justify-between rounded border border-sky-200/80 bg-white px-2.5 py-1.5 text-xs"
                       >
-                        <span className="font-mono text-white">{String(t.name)}</span>
+                        <span className="font-mono text-slate-900">{String(t.name)}</span>
                         <StatusBadge status={String(t.protection_status)} />
                       </div>
                     ))}

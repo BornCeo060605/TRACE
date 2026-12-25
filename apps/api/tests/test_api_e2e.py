@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 from pathlib import Path
 
 import pytest
@@ -10,10 +11,13 @@ from httpx import ASGITransport, AsyncClient
 
 
 @pytest.fixture
-async def api_client(tmp_path: Path):
+async def api_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     db_file = tmp_path / "test_trace.db"
-    os.environ["TRACE_DATABASE_URL"] = f"sqlite+aiosqlite:///{db_file.as_posix()}"
-    os.environ["TRACE_DATABASE_SYNC_URL"] = f"sqlite:///{db_file.as_posix()}"
+    test_admin_pw = secrets.token_urlsafe(24)
+    monkeypatch.setenv("TRACE_DATABASE_URL", f"sqlite+aiosqlite:///{db_file.as_posix()}")
+    monkeypatch.setenv("TRACE_DATABASE_SYNC_URL", f"sqlite:///{db_file.as_posix()}")
+    monkeypatch.setenv("TRACE_ADMIN_PASSWORD", test_admin_pw)
+    monkeypatch.setenv("TRACE_ALLOW_PUBLIC_REGISTRATION", "false")
 
     from app.core.config import get_settings
     from app.db import Base, get_engine, get_session_factory, reset_db_engine
@@ -41,7 +45,7 @@ async def api_client(tmp_path: Path):
 async def _login_admin(client: AsyncClient) -> tuple[dict[str, str], str]:
     resp = await client.post(
         "/auth/login",
-        json={"email": "admin@trace.sec", "password": "TraceAdmin!2026"},
+        json={"email": "admin@trace.sec", "password": os.environ["TRACE_ADMIN_PASSWORD"]},
     )
     assert resp.status_code == 200
     data = resp.json()
@@ -49,7 +53,9 @@ async def _login_admin(client: AsyncClient) -> tuple[dict[str, str], str]:
 
 
 @pytest.mark.asyncio
-async def test_full_onboarding_e2e_gateway_approval_audit_and_redteam(api_client: AsyncClient) -> None:
+async def test_full_onboarding_e2e_gateway_approval_audit_and_redteam(
+    api_client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     headers, org_id = await _login_admin(api_client)
 
     # 1. Register an agent (Step 1)
@@ -332,7 +338,34 @@ async def test_full_onboarding_e2e_gateway_approval_audit_and_redteam(api_client
     revoked_attempt = await api_client.post(f"/onboarding/{agent_id}/verify", headers=agent_headers)
     assert revoked_attempt.status_code == 401
 
-    # 15. Organization tenant isolation: another org cannot see first org's agent
+    # 15. Public registration disabled by default, existing org takeover blocked, and tenant isolation enforced
+    blocked_reg = await api_client.post(
+        "/auth/register",
+        json={
+            "email": "stranger@otherorg.io",
+            "full_name": "Stranger",
+            "password": "StrongPassword!123",
+            "organization_name": "Acme Security Corp",
+        },
+    )
+    assert blocked_reg.status_code == 403
+
+    from app.core.config import get_settings
+
+    monkeypatch.setenv("TRACE_ALLOW_PUBLIC_REGISTRATION", "true")
+    get_settings.cache_clear()
+
+    existing_org_attempt = await api_client.post(
+        "/auth/register",
+        json={
+            "email": "attacker@otherorg.io",
+            "full_name": "Attacker",
+            "password": "StrongPassword!123",
+            "organization_name": "Acme Security Corp",
+        },
+    )
+    assert existing_org_attempt.status_code == 409
+
     other_reg = await api_client.post(
         "/auth/register",
         json={
@@ -343,6 +376,8 @@ async def test_full_onboarding_e2e_gateway_approval_audit_and_redteam(api_client
         },
     )
     assert other_reg.status_code == 201
+    monkeypatch.setenv("TRACE_ALLOW_PUBLIC_REGISTRATION", "false")
+    get_settings.cache_clear()
     other_headers = {"Authorization": f"Bearer {other_reg.json()['access_token']}"}
     iso_resp = await api_client.get(f"/agents/{agent_id}", headers=other_headers)
     assert iso_resp.status_code == 404
@@ -369,3 +404,30 @@ async def test_full_onboarding_e2e_gateway_approval_audit_and_redteam(api_client
     del_resp = await api_client.delete(f"/tools/{temp_tool_id}", headers=headers)
     assert del_resp.status_code == 200
     assert del_resp.json()["deleted"] is True
+
+
+@pytest.mark.asyncio
+async def test_admin_password_rotation_invalidates_previous_password(
+    api_client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.core.config import get_settings
+    from app.db import get_session_factory
+    from app.services.seed_service import ensure_seed_data
+
+    old_pw = os.environ["TRACE_ADMIN_PASSWORD"]
+    new_pw = secrets.token_urlsafe(24)
+    monkeypatch.setenv("TRACE_ADMIN_PASSWORD", new_pw)
+    get_settings.cache_clear()
+
+    async with get_session_factory()() as db:
+        await ensure_seed_data(db)
+
+    old_login = await api_client.post(
+        "/auth/login", json={"email": "admin@trace.sec", "password": old_pw}
+    )
+    assert old_login.status_code == 401
+
+    new_login = await api_client.post(
+        "/auth/login", json={"email": "admin@trace.sec", "password": new_pw}
+    )
+    assert new_login.status_code == 200

@@ -259,6 +259,7 @@ class PolicyVersion(Base, TimestampMixin):
     )
     version: Mapped[str] = mapped_column(String(32), nullable=False)
     default_effect: Mapped[str] = mapped_column(String(32), default="BLOCK", nullable=False)
+    enforcement_mode: Mapped[str] = mapped_column(String(16), default="ENFORCE", nullable=False)
     rules_json: Mapped[list[dict[str, Any]]] = mapped_column(JSONType, default=list, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
@@ -546,3 +547,123 @@ class EvaluationResultModel(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
+
+
+class VaultSecret(Base, TimestampMixin):
+    __tablename__ = "vault_secrets"
+    __table_args__ = (UniqueConstraint("organization_id", "name", name="uq_org_vault_secret_name"),)
+
+    id: Mapped[str] = mapped_column(UUIDStr, primary_key=True, default=new_uuid)
+    organization_id: Mapped[str] = mapped_column(
+        UUIDStr, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    provider: Mapped[str] = mapped_column(String(64), default="custom", nullable=False)
+    description: Mapped[str] = mapped_column(String(300), default="", nullable=False)
+    encrypted_value: Mapped[str] = mapped_column(Text, nullable=False)
+    masked_preview: Mapped[str] = mapped_column(String(32), default="••••••", nullable=False)
+    created_by_user_id: Mapped[str | None] = mapped_column(UUIDStr, nullable=True)
+    last_rotated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class SSOConnection(Base, TimestampMixin):
+    __tablename__ = "sso_connections"
+    __table_args__ = (UniqueConstraint("organization_id", "provider", "display_name", name="uq_org_sso_conn"),)
+
+    id: Mapped[str] = mapped_column(UUIDStr, primary_key=True, default=new_uuid)
+    organization_id: Mapped[str] = mapped_column(
+        UUIDStr, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    provider: Mapped[str] = mapped_column(String(32), nullable=False)  # okta, entra_id, google_workspace, custom_oidc, custom_saml
+    protocol: Mapped[str] = mapped_column(String(16), nullable=False)  # oidc, saml2
+    display_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    require_mfa: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    auto_provision: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    default_role: Mapped[str] = mapped_column(String(50), default="developer", nullable=False)
+
+    # OIDC fields
+    issuer: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    client_id: Mapped[str] = mapped_column(String(300), default="", nullable=False)
+    client_secret_encrypted: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    authorization_endpoint: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    token_endpoint: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    jwks_uri: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    allowed_domains: Mapped[list[str]] = mapped_column(JSONType, default=list, nullable=False)
+
+    # SAML 2.0 fields
+    idp_entity_id: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    idp_sso_url: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+    idp_x509_cert_pem: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    sp_entity_id: Mapped[str] = mapped_column(String(500), default="", nullable=False)
+
+
+class UserSession(Base, TimestampMixin):
+    __tablename__ = "user_sessions"
+    __table_args__ = (Index("ix_user_sessions_user_active", "user_id", "revoked_at"),)
+
+    id: Mapped[str] = mapped_column(UUIDStr, primary_key=True, default=new_uuid)
+    organization_id: Mapped[str] = mapped_column(
+        UUIDStr, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[str] = mapped_column(
+        UUIDStr, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    refresh_token_hash: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    auth_method: Mapped[str] = mapped_column(String(32), default="password", nullable=False)
+    sso_provider: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    mfa_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    user_agent: Mapped[str] = mapped_column(String(300), default="", nullable=False)
+    ip_address: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_refreshed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_reason: Mapped[str | None] = mapped_column(String(160), nullable=True)
+
+
+class SCIMToken(Base, TimestampMixin):
+    __tablename__ = "scim_tokens"
+
+    id: Mapped[str] = mapped_column(UUIDStr, primary_key=True, default=new_uuid)
+    organization_id: Mapped[str] = mapped_column(
+        UUIDStr, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    token_prefix: Mapped[str] = mapped_column(String(32), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
+    created_by_user_id: Mapped[str | None] = mapped_column(UUIDStr, nullable=True)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class UserMFAConfig(Base, TimestampMixin):
+    __tablename__ = "user_mfa_configs"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_user_mfa"),)
+
+    id: Mapped[str] = mapped_column(UUIDStr, primary_key=True, default=new_uuid)
+    organization_id: Mapped[str] = mapped_column(
+        UUIDStr, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[str] = mapped_column(
+        UUIDStr, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    totp_secret_encrypted: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    recovery_codes_hashes: Mapped[list[str]] = mapped_column(JSONType, default=list, nullable=False)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ExternalIdentity(Base, TimestampMixin):
+    __tablename__ = "external_identities"
+    __table_args__ = (UniqueConstraint("organization_id", "provider", "external_id", name="uq_org_ext_id"),)
+
+    id: Mapped[str] = mapped_column(UUIDStr, primary_key=True, default=new_uuid)
+    organization_id: Mapped[str] = mapped_column(
+        UUIDStr, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[str] = mapped_column(
+        UUIDStr, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    provider: Mapped[str] = mapped_column(String(64), nullable=False)
+    external_id: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    groups_json: Mapped[list[str]] = mapped_column(JSONType, default=list, nullable=False)

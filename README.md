@@ -9,7 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688.svg)](./apps/api)
 [![React Console](https://img.shields.io/badge/Console-React%20%2B%20TypeScript-61DAFB.svg)](./apps/console)
 
-**Live Deployment:** https://trace-security-platform.onrender.com *(Demo Login: `admin@trace.sec` / `TraceAdmin!2026`)*  
+**Live Deployment:** https://trace-security-platform.onrender.com  
 **Demo Video & Screenshots:** [Watch Demo Video & View Screenshots (Google Drive)](https://drive.google.com/drive/folders/1Rrb6MIW56lxR6lCZOlcXefTlBgVeOeJq?usp=sharing)
 
 ---
@@ -70,7 +70,7 @@ cd ..\api
 ..\..\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open **`http://localhost:8000`** (`admin@trace.sec` / `TraceAdmin!2026`), open **Agent Playground** or **Onboard Agent** to connect an agent on demand, run live tasks or custom prompt injections side by side, and inspect decisions in **Approval Center** and **Threat Investigation**.
+Open **`http://localhost:8000`** and sign in using the `TRACE_ADMIN_EMAIL` / `TRACE_ADMIN_PASSWORD` configured in `.env`, open **Agent Playground** or **Onboard Agent** to connect an agent on demand, run live tasks or custom prompt injections side by side, and inspect decisions in **Approval Center** and **Threat Investigation**.
 
 *(For Docker Compose, configure `.env` and run `docker compose up --build`.)*
 

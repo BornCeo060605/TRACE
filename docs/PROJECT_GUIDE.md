@@ -141,7 +141,7 @@ React 18 + TypeScript + Vite + Tailwind CSS v4 + React Flow (`@xyflow/react`) + 
 | # | Page | Route / Entry | What It Does |
 | :-: | :--- | :--- | :--- |
 | 1 | **Landing Showcase** (`LandingPage`) | Entry screen | Interactive 3D orbital visual entry (`Open TRACE Console` / `Enter Homepage`) introducing TRACE Triad and universal framework compatibility. |
-| 2 | **Login & Tenant Auth** (`LoginPage`) | Auth gate | Email/password JWT login (`admin@trace.sec` / `TraceAdmin!2026`) or new organization signup (`Provision & Launch Console`). |
+| 2 | **Login & Tenant Auth** (`LoginPage`) | Auth gate | Email/password JWT login provisioned via `TRACE_ADMIN_EMAIL` / `TRACE_ADMIN_PASSWORD` (public self-signup disabled by default). |
 | 3 | **Overview** (`DashboardPage`) | `/` | *Security Posture Overview*: KPI cards, Policy Decision Distribution, Risk & Evaluation Posture, and Recent Gateway Security Decisions computed strictly from persisted DB events. |
 | 4 | **Live Security Monitor** (`SecurityMonitorPage`) | `/monitor` | *Live Security Monitor & Agent Runner*: Real-time `SSE Stream Connected` telemetry table plus an interactive tool-call dispatcher (`Legitimate Read (ALLOW)`, `Indirect Injection Attack (BLOCK)`, `Sensitive Action (HUMAN_APPROVAL)` presets + custom inputs). |
 | 5 | **Approval Center** (`ApprovalCenterPage`) | `/approvals` | Reviewer queue displaying pending `HUMAN_APPROVAL` requests, canonical SHA-256 `action_hash`, justification comment box, **`Approve & Execute`**, and **`Reject`** actions. |

@@ -1,4 +1,4 @@
-name: TRACE Security & Regression Gate
+name: TRACE Security CI Gate
 
 on:
   push:
@@ -7,26 +7,52 @@ on:
     branches: [main]
 
 jobs:
-  security-gate:
+  backend-security-and-benchmark:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install TRACE dependencies
+
+      - name: Install TRACE packages and API dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install fastapi "uvicorn[standard]" pydantic pydantic-settings sqlalchemy aiosqlite "psycopg[binary]" asyncpg greenlet alembic httpx pytest pytest-asyncio pyjwt bcrypt python-multipart websockets jsonschema email-validator ruff mypy mcp langchain-core langgraph agentdojo
+          pip install fastapi "uvicorn[standard]" pydantic pydantic-settings sqlalchemy aiosqlite "psycopg[binary]" asyncpg greenlet alembic httpx pytest pytest-asyncio "pyjwt[crypto]" cryptography bcrypt python-multipart websockets jsonschema email-validator ruff mypy mcp langchain-core langgraph agentdojo
+          pip install --no-deps -e packages/trace-core -e packages/trace-sdk -e packages/trace-adapters -e packages/trace-mcp -e packages/trace-integrations
+
       - name: Lint & Typecheck
         run: |
           ruff check packages apps/api/app attack-lab reference-agents
           mypy packages/trace-core packages/trace-sdk packages/trace-adapters packages/trace-mcp
+
       - name: Run Full Test Suite
         run: pytest packages apps reference-agents attack-lab -v
+
       - name: Lint & Test Lean Guard
         run: |
           ruff check lean-guard/src lean-guard/tests
           pytest lean-guard/tests -v
+
       - name: Run TRACE CI/CD Security Regression Gate (Custom + AgentDojo-Compatible)
         run: python attack-lab/runner/ci_gate.py --min-block-rate 0.99 --max-fpr 0.05 --min-legit-success 0.95
+
+  console-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install & build TRACE Console
+        working-directory: apps/console
+        run: |
+          npm ci
+          npm run build

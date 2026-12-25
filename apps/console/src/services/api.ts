@@ -9,6 +9,18 @@ export function setStoredToken(token: string | null): void {
     localStorage.setItem("trace_access_token", token);
   } else {
     localStorage.removeItem("trace_access_token");
+    localStorage.removeItem("trace_refresh_token");
+    localStorage.removeItem("trace_session_id");
+  }
+}
+
+export function setAuthSession(accessToken: string, refreshToken?: string, sessionId?: string): void {
+  localStorage.setItem("trace_access_token", accessToken);
+  if (refreshToken) {
+    localStorage.setItem("trace_refresh_token", refreshToken);
+  }
+  if (sessionId) {
+    localStorage.setItem("trace_session_id", sessionId);
   }
 }
 
@@ -17,7 +29,39 @@ export function getStreamUrl(): string {
   return `${API_BASE}/security-events/stream?token=${encodeURIComponent(token)}`;
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+let inFlightRefresh: Promise<boolean> | null = null;
+
+async function tryRefreshAccessToken(): Promise<boolean> {
+  if (inFlightRefresh) return inFlightRefresh;
+  const rt = localStorage.getItem("trace_refresh_token");
+  if (!rt) return false;
+  inFlightRefresh = (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          refresh_token: rt,
+          session_id: localStorage.getItem("trace_session_id") || undefined,
+        }),
+      });
+      if (!res.ok) return false;
+      const body = await res.json();
+      if (body?.access_token) {
+        setAuthSession(body.access_token, body.refresh_token, body.session_id);
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+  return inFlightRefresh;
+}
+
+async function request<T>(path: string, options: RequestInit = {}, allowRetry = true): Promise<T> {
   const token = getStoredToken();
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -32,7 +76,19 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers,
   });
 
-  if (res.status === 401) {
+  if (
+    res.status === 401 &&
+    allowRetry &&
+    !path.startsWith("/auth/login") &&
+    !path.startsWith("/auth/refresh")
+  ) {
+    const refreshed = await tryRefreshAccessToken();
+    if (refreshed) {
+      return request<T>(path, options, false);
+    }
+    setStoredToken(null);
+    window.dispatchEvent(new Event("trace:unauthorized"));
+  } else if (res.status === 401) {
     setStoredToken(null);
     window.dispatchEvent(new Event("trace:unauthorized"));
   }
@@ -49,23 +105,73 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  // Auth
+  // Auth, MFA, Refresh & Sessions
   login: (email: string, password: string) =>
-    request<{ access_token: string; user: import("@/types/trace").UserInfo }>("/auth/login", {
+    request<import("@/types/trace").LoginResponse>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     }),
+  logout: () => request<{ logged_out: boolean }>("/auth/logout", { method: "POST" }),
   register: (payload: {
     email: string;
     full_name: string;
     password: string;
     organization_name: string;
   }) =>
-    request<{ access_token: string; user: import("@/types/trace").UserInfo }>("/auth/register", {
+    request<import("@/types/trace").LoginResponse>("/auth/register", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
   me: () => request<import("@/types/trace").UserInfo>("/auth/me"),
+  enrollMFA: () =>
+    request<{ secret: string; otpauth_uri: string; recovery_codes: string[] }>("/auth/mfa/enroll", {
+      method: "POST",
+    }),
+  verifyMFA: (body: { code: string; mfa_challenge_token?: string }) =>
+    request<import("@/types/trace").LoginResponse & { mfa_enabled?: boolean }>("/auth/mfa/verify", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  disableMFA: () => request<{ mfa_enabled: boolean }>("/auth/mfa/disable", { method: "POST" }),
+  listSessions: (allOrg = false) =>
+    request<{ items: import("@/types/trace").UserSessionItem[] }>(
+      `/auth/sessions${allOrg ? "?all_org=true" : ""}`
+    ),
+  revokeSession: (sessionId: string) =>
+    request<{ revoked: boolean }>(`/auth/sessions/${sessionId}/revoke`, { method: "POST" }),
+  revokeAllSessions: () =>
+    request<{ revoked_count: number }>("/auth/sessions/revoke-all", { method: "POST" }),
+
+  // Enterprise SSO & SCIM 2.0
+  listPublicSSOProviders: () =>
+    request<{ connections: import("@/types/trace").PublicSSOConnection[] }>("/auth/sso/providers"),
+  startOIDCAuthorize: (connectionId: string, redirectUri: string) =>
+    request<{ authorization_url: string; state: string }>(
+      `/auth/sso/oidc/${connectionId}/authorize?redirect_uri=${encodeURIComponent(redirectUri)}`
+    ),
+  completeOIDCCallback: (connectionId: string, body: { code: string; state: string }) =>
+    request<import("@/types/trace").LoginResponse>(`/auth/sso/oidc/${connectionId}/callback`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  listSSOConnections: () =>
+    request<{ items: import("@/types/trace").SSOConnectionItem[] }>("/auth/sso/connections"),
+  createSSOConnection: (body: Record<string, unknown>) =>
+    request<{ id: string; provider: string; protocol: string; display_name: string }>(
+      "/auth/sso/connections",
+      { method: "POST", body: JSON.stringify(body) }
+    ),
+  deleteSSOConnection: (connectionId: string) =>
+    request<{ deleted: boolean }>(`/auth/sso/connections/${connectionId}`, { method: "DELETE" }),
+  listSCIMTokens: () =>
+    request<{ items: import("@/types/trace").SCIMTokenItem[] }>("/auth/scim/tokens"),
+  createSCIMToken: (name: string) =>
+    request<{ id: string; name: string; token_prefix: string; token: string }>("/auth/scim/tokens", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+  revokeSCIMToken: (tokenId: string) =>
+    request<{ revoked: boolean }>(`/auth/scim/tokens/${tokenId}`, { method: "DELETE" }),
 
   // Analytics
   getOverview: () =>
@@ -216,6 +322,11 @@ export const api = {
       "/policies/test",
       { method: "POST", body: JSON.stringify(body) }
     ),
+  updatePolicyMode: (policyId: string, enforcementMode: "ENFORCE" | "SHADOW") =>
+    request<{ policy_id: string; slug: string; version: string; enforcement_mode: "ENFORCE" | "SHADOW" }>(
+      `/policies/${policyId}/mode`,
+      { method: "PATCH", body: JSON.stringify({ enforcement_mode: enforcementMode }) }
+    ),
 
   // Gateway simulator / execution
   registerTask: (body: Record<string, unknown>) =>
@@ -272,6 +383,53 @@ export const api = {
     request<{ items: Array<Record<string, unknown>> }>("/audit"),
   verifyAuditChain: () =>
     request<{ valid: boolean; checked_events: number; reason?: string }>("/audit/verify"),
+  exportAuditBundle: (format: "json" | "ndjson" = "json") =>
+    request<{
+      bundle_version: string;
+      organization_id: string;
+      exported_at: string;
+      event_count: number;
+      chain_valid: boolean;
+      head_hash: string;
+      signature_algorithm: string;
+      bundle_signature: string;
+      events: Array<Record<string, unknown>>;
+    }>(`/audit/export?format=${format}`),
+
+  // Enterprise RBAC Users & Encrypted Secret Vault
+  listOrgUsers: () =>
+    request<{ items: import("@/types/trace").OrgUserItem[] }>("/auth/users"),
+  provisionOrgUser: (body: {
+    email: string;
+    full_name: string;
+    password: string;
+    role: string;
+  }) =>
+    request<import("@/types/trace").OrgUserItem>("/auth/users", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  updateOrgUserRole: (userId: string, role: string) =>
+    request<{ user_id: string; role: string }>(`/auth/users/${userId}/role`, {
+      method: "PATCH",
+      body: JSON.stringify({ role }),
+    }),
+  listVaultSecrets: () =>
+    request<{ items: import("@/types/trace").VaultSecretItem[] }>("/vault/secrets"),
+  upsertVaultSecret: (body: {
+    name: string;
+    value: string;
+    provider: string;
+    description: string;
+  }) =>
+    request<import("@/types/trace").VaultSecretItem>("/vault/secrets", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  deleteVaultSecret: (secretId: string) =>
+    request<{ deleted: boolean; id: string; name: string }>(`/vault/secrets/${secretId}`, {
+      method: "DELETE",
+    }),
 
   // Red Team
   listRedTeamScenarios: () =>

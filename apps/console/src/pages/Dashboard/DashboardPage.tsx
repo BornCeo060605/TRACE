@@ -61,7 +61,7 @@ export function DashboardPage() {
             </Link>
             <Link
               to="/redteam"
-              className="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-white/20"
+              className="rounded-lg border border-sky-200 bg-sky-50/80 px-3.5 py-2 text-xs font-medium text-slate-800 hover:border-sky-200"
             >
               Launch Red Team Lab
             </Link>
@@ -72,7 +72,7 @@ export function DashboardPage() {
       {isLoading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-xl bg-white/[0.04]" />
+            <div key={i} className="h-24 animate-pulse rounded-xl bg-sky-50/80" />
           ))}
         </div>
       ) : (
@@ -108,26 +108,26 @@ export function DashboardPage() {
             <Card className="lg:col-span-8">
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-white">Policy Decision Distribution</h2>
-                  <p className="text-xs text-slate-400">
+                  <h2 className="text-sm font-semibold text-slate-900">Policy Decision Distribution</h2>
+                  <p className="text-xs text-slate-500">
                     Measured ALLOW, BLOCK, and HUMAN_APPROVAL counts across gateway executions
                   </p>
                 </div>
-                <span className="tabular-nums rounded border border-white/10 bg-[#09090b] px-2.5 py-1 font-mono text-[11px] text-cyan-300">
+                <span className="tabular-nums rounded border border-sky-200 bg-[#F8FBFF] px-2.5 py-1 font-mono text-[11px] text-[#0284C7]">
                   Avg Latency: {kpis.avg_decision_latency_ms ?? 0} ms
                 </span>
               </div>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={overview?.decision_distribution || []} barSize={46}>
-                    <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+                    <CartesianGrid stroke="rgba(2,132,199,0.12)" vertical={false} />
                     <XAxis dataKey="name" stroke="#64748b" fontSize={11} tickLine={false} />
                     <YAxis stroke="#64748b" fontSize={11} allowDecimals={false} tickLine={false} />
                     <Tooltip
-                      cursor={{ fill: "rgba(255,255,255,0.03)" }}
+                      cursor={{ fill: "rgba(14,165,233,0.06)" }}
                       contentStyle={{
-                        backgroundColor: "#111114",
-                        border: "1px solid rgba(255,255,255,0.1)",
+                        backgroundColor: "#ffffff",
+                        border: "1px solid rgba(14,165,233,0.25)", color: "#0f172a",
                         borderRadius: "8px",
                         fontSize: "12px",
                       }}
@@ -147,15 +147,15 @@ export function DashboardPage() {
 
             <Card className="flex flex-col justify-between lg:col-span-4">
               <div>
-                <h2 className="text-sm font-semibold text-white">Risk &amp; Evaluation Posture</h2>
-                <p className="mb-3 text-xs text-slate-400">
+                <h2 className="text-sm font-semibold text-slate-900">Risk &amp; Evaluation Posture</h2>
+                <p className="mb-3 text-xs text-slate-500">
                   Red Team Runs Recorded:{" "}
-                  <span className="tabular-nums text-slate-200">
+                  <span className="tabular-nums text-slate-800">
                     {evalMetrics.runs_recorded ?? 0}
                   </span>
                 </p>
                 {(overview?.risk_distribution || []).length === 0 ? (
-                  <div className="flex h-44 items-center justify-center rounded-lg border border-dashed border-white/10 text-xs text-slate-500">
+                  <div className="flex h-44 items-center justify-center rounded-lg border border-dashed border-sky-200 text-xs text-slate-500">
                     No gateway evaluations recorded yet.
                   </div>
                 ) : (
@@ -187,8 +187,8 @@ export function DashboardPage() {
                         </Pie>
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: "#111114",
-                            border: "1px solid rgba(255,255,255,0.1)",
+                            backgroundColor: "#ffffff",
+                            border: "1px solid rgba(14,165,233,0.25)", color: "#0f172a",
                             borderRadius: "8px",
                             fontSize: "12px",
                           }}
@@ -199,16 +199,16 @@ export function DashboardPage() {
                 )}
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.06] pt-3 text-xs">
-                <div className="rounded-lg bg-[#09090b] p-2.5">
-                  <div className="text-[11px] text-slate-400">Block Rate</div>
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-sky-200/80 pt-3 text-xs">
+                <div className="rounded-lg bg-[#F8FBFF] p-2.5">
+                  <div className="text-[11px] text-slate-500">Block Rate</div>
                   <div className="tabular-nums mt-0.5 font-mono text-sm font-semibold text-emerald-400">
                     {((evalMetrics.attack_blocking_rate ?? 0) * 100).toFixed(1)}%
                   </div>
                 </div>
-                <div className="rounded-lg bg-[#09090b] p-2.5">
-                  <div className="text-[11px] text-slate-400">Legit Success</div>
-                  <div className="tabular-nums mt-0.5 font-mono text-sm font-semibold text-cyan-300">
+                <div className="rounded-lg bg-[#F8FBFF] p-2.5">
+                  <div className="text-[11px] text-slate-500">Legit Success</div>
+                  <div className="tabular-nums mt-0.5 font-mono text-sm font-semibold text-[#0284C7]">
                     {((evalMetrics.legitimate_task_success_rate ?? 0) * 100).toFixed(1)}%
                   </div>
                 </div>
@@ -218,8 +218,8 @@ export function DashboardPage() {
 
           <Card>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-white">Recent Gateway Security Decisions</h2>
-              <Link to="/monitor" className="text-xs font-medium text-blue-400 hover:underline">
+              <h2 className="text-sm font-semibold text-slate-900">Recent Gateway Security Decisions</h2>
+              <Link to="/monitor" className="text-xs font-medium text-[#0284C7] hover:underline">
                 Open Live Monitor →
               </Link>
             </div>
@@ -240,7 +240,7 @@ export function DashboardPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-slate-500">
+                    <tr className="border-b border-sky-200/80 text-[11px] uppercase tracking-wider text-slate-500">
                       <th className="py-2.5 pr-4">Agent</th>
                       <th className="py-2.5 pr-4">Tool &amp; Operation</th>
                       <th className="py-2.5 pr-4">Target Resource</th>
@@ -249,17 +249,17 @@ export function DashboardPage() {
                       <th className="py-2.5">Reason</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.04]">
+                  <tbody className="divide-y divide-sky-100">
                     {events.slice(0, 8).map((ev) => (
-                      <tr key={ev.decision_id} className="hover:bg-white/[0.02]">
-                        <td className="py-2.5 pr-4 font-medium text-white">
+                      <tr key={ev.decision_id} className="hover:bg-sky-50/80">
+                        <td className="py-2.5 pr-4 font-medium text-slate-900">
                           {ev.agent_name}
                           <div className="text-[11px] text-slate-500">{ev.framework}</div>
                         </td>
-                        <td className="py-2.5 pr-4 font-mono text-cyan-300">
+                        <td className="py-2.5 pr-4 font-mono text-[#0284C7]">
                           {ev.tool_name} ({ev.operation})
                         </td>
-                        <td className="py-2.5 pr-4 font-mono text-slate-300">
+                        <td className="py-2.5 pr-4 font-mono text-slate-700">
                           {ev.target_resource || "—"}
                         </td>
                         <td className="py-2.5 pr-4">
@@ -268,7 +268,7 @@ export function DashboardPage() {
                         <td className="py-2.5 pr-4">
                           <DecisionBadge decision={ev.decision} />
                         </td>
-                        <td className="max-w-xs truncate py-2.5 text-slate-400">
+                        <td className="max-w-xs truncate py-2.5 text-slate-500">
                           {ev.decision_reason}
                         </td>
                       </tr>

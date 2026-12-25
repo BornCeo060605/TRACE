@@ -16,7 +16,7 @@ from trace import (
     SourceEvidence,
     TrustLevel,
 )
-from typing import Any
+from typing import Any, Literal
 
 from app.db import (
     PolicyAssignment,
@@ -39,13 +39,19 @@ class PolicyCreateRequest(BaseModel):
     description: str = ""
     version: str = "1.0.0"
     default_effect: str = "BLOCK"
+    enforcement_mode: Literal["ENFORCE", "SHADOW"] = "ENFORCE"
     rules: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class PolicyVersionCreateRequest(BaseModel):
     version: str
     default_effect: str = "BLOCK"
+    enforcement_mode: Literal["ENFORCE", "SHADOW"] = "ENFORCE"
     rules: list[dict[str, Any]]
+
+
+class PolicyModeUpdateRequest(BaseModel):
+    enforcement_mode: Literal["ENFORCE", "SHADOW"]
 
 
 class PolicyAssignRequest(BaseModel):
@@ -96,11 +102,13 @@ async def list_policies(
                 "is_builtin": p.is_builtin,
                 "active_version": active_ver.version if active_ver else "1.0.0",
                 "default_effect": active_ver.default_effect if active_ver else "BLOCK",
+                "enforcement_mode": getattr(active_ver, "enforcement_mode", "ENFORCE") if active_ver else "ENFORCE",
                 "rules": active_ver.rules_json if active_ver else [],
                 "versions": [
                     {
                         "id": v.id,
                         "version": v.version,
+                        "enforcement_mode": getattr(v, "enforcement_mode", "ENFORCE"),
                         "is_active": v.is_active,
                         "created_at": v.created_at.isoformat(),
                     }
@@ -141,12 +149,19 @@ async def create_policy(
         policy_id=pol.id,
         version=payload.version,
         default_effect=payload.default_effect,
+        enforcement_mode=payload.enforcement_mode,
         rules_json=[PolicyRule.model_validate(r).model_dump(mode="json") for r in payload.rules],
         is_active=True,
     )
     db.add(ver)
     await db.commit()
-    return {"id": pol.id, "slug": pol.slug, "name": pol.name, "version": ver.version}
+    return {
+        "id": pol.id,
+        "slug": pol.slug,
+        "name": pol.name,
+        "version": ver.version,
+        "enforcement_mode": ver.enforcement_mode,
+    }
 
 
 @router.post("/policies/{policy_id}/versions", status_code=201)
@@ -177,12 +192,54 @@ async def create_policy_version(
         policy_id=pol.id,
         version=payload.version,
         default_effect=payload.default_effect,
+        enforcement_mode=payload.enforcement_mode,
         rules_json=[PolicyRule.model_validate(r).model_dump(mode="json") for r in payload.rules],
         is_active=True,
     )
     db.add(ver)
     await db.commit()
-    return {"policy_id": pol.id, "version_id": ver.id, "version": ver.version}
+    return {
+        "policy_id": pol.id,
+        "version_id": ver.id,
+        "version": ver.version,
+        "enforcement_mode": ver.enforcement_mode,
+    }
+
+
+@router.patch("/policies/{policy_id}/mode")
+async def update_policy_enforcement_mode(
+    policy_id: str,
+    payload: PolicyModeUpdateRequest,
+    current_user: CurrentUser = Depends(require_roles("admin", "security_analyst")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    pol = (
+        await db.execute(
+            select(SecurityPolicyModel).where(
+                SecurityPolicyModel.id == policy_id,
+                SecurityPolicyModel.organization_id == current_user.organization_id,
+            )
+        )
+    ).scalar_one_or_none()
+    if pol is None:
+        raise HTTPException(status_code=404, detail="Policy not found.")
+    ver = (
+        await db.execute(
+            select(PolicyVersion)
+            .where(PolicyVersion.policy_id == pol.id, PolicyVersion.is_active.is_(True))
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    if ver is None:
+        raise HTTPException(status_code=400, detail="Policy has no active version.")
+    ver.enforcement_mode = payload.enforcement_mode
+    await db.commit()
+    return {
+        "policy_id": pol.id,
+        "slug": pol.slug,
+        "version": ver.version,
+        "enforcement_mode": ver.enforcement_mode,
+    }
 
 
 @router.post("/agents/{agent_id}/policies")
